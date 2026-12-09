@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 /**
  * ほかのテストや、前に実行したテストと重ならないユーザー名（ユーザー名はほかの人と同じものを使えないため）。
@@ -30,4 +30,10 @@ export async function login(page: Page, name: string) {
   await page.getByLabel("ユーザー名").fill(name);
   await page.getByRole("button", { name: "ログイン" }).click();
   await expect(page).toHaveURL(/\/$/);
+}
+
+/** 画像が実際に読み込まれて表示されている（配信元から届き、ブラウザに止められていない）ことを確かめる */
+export async function expectImageLoaded(img: Locator) {
+  await expect(img).toBeVisible();
+  await expect.poll(() => img.evaluate((el: HTMLImageElement) => (el.complete ? el.naturalWidth : 0))).toBeGreaterThan(0);
 }

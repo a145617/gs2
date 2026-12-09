@@ -133,14 +133,20 @@ npm run dev                    # http://localhost:3000
 | --- | --- |
 | `DATABASE_URL` | PostgreSQL の接続文字列（ローカルは `npm run db` の組み込みPostgreSQL、本番は Neon） |
 | `TEST_DATABASE_URL` | 統合テスト用のDB |
-| `STORAGE_DRIVER` | 画像の保存先。`local`（`.data/uploads`）または `blob`（Vercel Blob） |
+| `STORAGE_DRIVER` | 画像の保存先。`local`（`.data/uploads`）、`blob`（Vercel Blob）、`s3`（Cloudflare R2 などの S3 互換ストレージ） |
 | `BLOB_READ_WRITE_TOKEN` | Vercel Blob のトークン（Storage の接続で自動設定） |
 | `BLOB_ACCESS` | Blob ストアの公開設定。`public`（既定）または `private`（ストアを private で作った場合） |
+| `S3_ENDPOINT` | `s3` のときの接続先。R2 は `https://<アカウントID>.r2.cloudflarestorage.com` |
+| `S3_REGION` | `s3` のときのリージョン。R2 は `auto`（既定）。Supabase Storage などはプロジェクトのリージョン |
+| `S3_BUCKET` | `s3` のときのバケット名 |
+| `S3_ACCESS_KEY_ID`・`S3_SECRET_ACCESS_KEY` | `s3` のときのアクセスキー（R2 は「Object Read & Write」の API トークンで作る） |
+| `S3_PUBLIC_URL` | バケットの公開URL（R2 は `https://pub-….r2.dev`）。設定すると、保存した画像をブラウザがそこから直接読みます。変えたらビルドし直す（画像の読み込みを許可する設定に使うため） |
 | `LOCAL_STORAGE_DIR` | `local` のときの保存先（既定は `.data/uploads`） |
 | `ADMIN_NAME` | 初期管理者のユーザー名（`npm run seed` で、その名前のアカウントがなければ作成） |
 | `DEBUG_MODE` | `true` でデバッグモード |
 
-画像はどちらの保存先でも、同じオリジンの `/media/...` から配信します（位置情報などのメタデータは保存しません）。
+保存した画像は、同じオリジンの `/media/...` から配信します（位置情報などのメタデータは保存しません）。
+`s3` で `S3_PUBLIC_URL` を設定したときだけ、ブラウザがバケットの公開URLから直接読み込みます（アプリのサーバーの転送量を使いません）。
 
 ### Vercel Blob の無料枠について
 

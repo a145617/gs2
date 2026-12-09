@@ -5,7 +5,7 @@ import { renderDemoMedia } from "@/server/debug/demo-media";
 /** ブラウザには1年置いてもらう（画像のキーには推測できない文字列が含まれ、内容も変わらない） */
 const BROWSER_CACHE = "public, max-age=31536000, immutable";
 /**
- * Vercel の CDN に置いておく時間。関数の応答は max-age だけでは CDN に置かれないため、別に指定する。
+ * Vercel の CDN に置いておく時間（Vercel で公開するときだけ使われる）。関数の応答は max-age だけでは CDN に置かれないため、別に指定する。
  * CDN に置いた画像は保存先（Vercel Blob）から読み直さないので、Blob の読み出し回数が減る。
  * 削除した投稿の画像が CDN に残り続けないよう、保存先の画像は1日にする（同梱の写真は変わらないので1年）。
  */

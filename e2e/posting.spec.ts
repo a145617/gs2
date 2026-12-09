@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import path from "node:path";
-import { open, signup } from "./helpers";
+import { expectImageLoaded, open, signup } from "./helpers";
 
 const fixture = (name: string) => path.join(import.meta.dirname, "fixtures", name);
 
@@ -131,8 +131,8 @@ test.describe("撮影・投稿", () => {
     expect(json.post.image.width).toBe(json.post.image.height);
     // 写真は飾りや効果を付けず、そのまま（元の縦横比で）表示される
     const photo = page.getByTestId("post-image").getByTestId("post-photo");
-    await expect(photo).toBeVisible();
     await expect(photo).toHaveAttribute("src", json.post.image.lg);
+    await expectImageLoaded(photo);
     const box = await photo.boundingBox();
     expect(Math.abs(box!.width - box!.height)).toBeLessThan(2);
   });
