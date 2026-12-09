@@ -1,0 +1,39 @@
+# Render の Blueprint（設定ファイル）。Render のダッシュボードの「New → Blueprint」でこのリポジトリを選ぶと、
+# この内容で Web サービスが作られる。sync: false の値は、作るときに画面で入力する（あとからは Environment で変える）。
+# 手順は README の「デプロイ（Render + Neon + Cloudflare R2）」を参照。
+services:
+  - type: web
+    name: frame
+    runtime: node
+    plan: free # 0.1 CPU・メモリ 512MB。15分アクセスが無いと止まり、次に開くと起動に1分ほどかかる
+    region: singapore # 日本から近い。あとから変えられないので、Neon も同じシンガポールに作る
+    branch: main
+    # 開発用のパッケージ（TypeScript・Tailwind など）もビルドに使うので入れる
+    # render-build: DBのマイグレーション → 初期データ → next build → デバッグ用の写真の縮小版
+    buildCommand: npm ci --include=dev && npm run render-build
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: DATABASE_URL # Neon の接続文字列（Pooled connection）
+        sync: false
+      - key: STORAGE_DRIVER
+        value: s3
+      - key: S3_ENDPOINT # https://<アカウントID>.r2.cloudflarestorage.com
+        sync: false
+      - key: S3_REGION
+        value: auto
+      - key: S3_BUCKET
+        sync: false
+      - key: S3_ACCESS_KEY_ID
+        sync: false
+      - key: S3_SECRET_ACCESS_KEY
+        sync: false
+      - key: S3_PUBLIC_URL # バケットの公開URL（https://pub-….r2.dev）
+        sync: false
+      - key: ADMIN_NAME # 初期管理者のユーザー名（推測されにくい名前にする）
+        sync: false
+      - key: DEBUG_MODE # 動作確認が終わって一般に公開するときは false
+        value: "true"
+      - key: DEMO_MEDIA_DIR # ビルドのときに作るデバッグ用の写真の縮小版の置き場所
+        value: .data/demo-media
