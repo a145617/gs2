@@ -8,6 +8,7 @@ import { CalendarClock, ChevronRight, Palette } from "lucide-react";
 import { PageHeader } from "@/components/shell/page-header";
 import { Card, SectionTitle } from "@/components/ui/card";
 import { StatusChip } from "@/components/admin/parts";
+import { DebugAccessCard } from "@/components/debug/debug-access-card";
 import type { AdminStats } from "@/components/admin/types";
 import { formatJstDateTime } from "@/lib/time";
 import type { CurrentEventResponse, CurrentThemeResponse } from "@/lib/types";
@@ -94,6 +95,10 @@ function AdminHomeContent() {
             </span>
           </Card>
         </Link>
+      </section>
+
+      <section aria-label="デバッグモード">
+        <DebugAccessCard openAfter />
       </section>
     </div>
   );

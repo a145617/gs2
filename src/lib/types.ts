@@ -22,8 +22,15 @@ export type Me = PublicUser & {
 
 export type MeResponse = {
   user: Me;
-  /** デバッグモードが有効か */
+  /** このログインでデバッグモードを使えるか */
   debugMode: boolean;
+  /**
+   * デバッグモードを使える理由。env: 環境変数 DEBUG_MODE=true で全員が使える。
+   * password: 管理者がパスワードを入力して、このログインでだけ使えるようにした（時計は使えない）
+   */
+  debugAccess: "env" | "password" | null;
+  /** 管理者がパスワードを入力すれば、このログインでデバッグモードを使えるようになるか */
+  debugUnlockAvailable: boolean;
   /** サーバーの現在時刻（デバッグの仮想時計を反映） */
   serverNow: string;
   /** デバッグのユーザー切り替え中なら、切り替え元のユーザー */

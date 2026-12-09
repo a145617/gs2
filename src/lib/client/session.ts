@@ -14,6 +14,8 @@ export function useMe() {
   return {
     me: data?.user ?? null,
     debugMode: data?.debugMode ?? false,
+    debugAccess: data?.debugAccess ?? null,
+    debugUnlockAvailable: data?.debugUnlockAvailable ?? false,
     serverNow: data?.serverNow ?? null,
     impersonator: data?.impersonator ?? null,
     unread: data?.unreadNotifications ?? 0,

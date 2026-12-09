@@ -1,0 +1,1 @@
+ALTER TABLE "sessions" ADD COLUMN "debug_unlocked_at" timestamp with time zone;

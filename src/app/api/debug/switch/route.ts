@@ -3,7 +3,7 @@ import { z } from "zod";
 import { route, json, readJson, badRequest, notFound } from "@/server/http/respond";
 import { assertSameOrigin } from "@/server/http/csrf";
 import { requireDebug } from "@/server/http/debug";
-import { setSessionCookie } from "@/server/http/viewer";
+import { requireViewer, setSessionCookie } from "@/server/http/viewer";
 import { createSession, deleteSessionByToken, SESSION_COOKIE } from "@/server/auth/session";
 import { getUserById, toMe } from "@/server/services/users";
 
@@ -21,6 +21,8 @@ export const POST = route(async (req: NextRequest) => {
   const { token } = await createSession(target.id, {
     userAgent: req.headers.get("user-agent"),
     impersonatorId: target.id === original ? null : original,
+    // 管理者がパスワードで使えるようにしたデバッグモードは、切り替えたあとも続ける
+    debugUnlockedAt: viewer.session.debugUnlockedAt,
   });
   const old = req.cookies.get(SESSION_COOKIE)?.value;
   if (old) await deleteSessionByToken(old);
@@ -29,14 +31,21 @@ export const POST = route(async (req: NextRequest) => {
   return res;
 });
 
-/** デバッグ: 元のアカウントに戻る */
+/**
+ * デバッグ: 元のアカウントに戻る。
+ * 自分が切り替える前のアカウントに戻るだけなので、デバッグモードが終わったあとでも戻れるようにする
+ * （パスワードで使っていたデバッグモードを、テスト用ユーザーのまま終えたときなど）。
+ */
 export const DELETE = route(async (req: NextRequest) => {
   assertSameOrigin(req);
-  const viewer = await requireDebug(req);
+  const viewer = await requireViewer(req);
   if (!viewer.session.impersonatorId) throw badRequest("テスト用ユーザーに切り替えていません");
   const original = await getUserById(viewer.session.impersonatorId);
   if (!original || original.status !== "active") throw notFound("元のアカウントが見つかりません。ログインし直してください");
-  const { token } = await createSession(original.id, { userAgent: req.headers.get("user-agent") });
+  const { token } = await createSession(original.id, {
+    userAgent: req.headers.get("user-agent"),
+    debugUnlockedAt: viewer.session.debugUnlockedAt,
+  });
   const old = req.cookies.get(SESSION_COOKIE)?.value;
   if (old) await deleteSessionByToken(old);
   const res = json({ user: toMe(original) });
