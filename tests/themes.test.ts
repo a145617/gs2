@@ -6,6 +6,7 @@ import {
   getCurrentTheme,
   getNextChangeAt,
   listPastThemes,
+  listThemeArchive,
   scheduleTheme,
   seedThemePool,
   startThemeNow,
@@ -114,5 +115,35 @@ describe("毎朝5時のお題（仕様: 一日に1回朝5時に抽象的なお�
     });
     const list = await listPastThemes(jst("2026-11-17T12:00:00"));
     expect(list.map((t) => t.dayKey)).toEqual(["2026-11-17", "2026-11-16"]);
+  });
+
+  it("これまでのお題: あとから始まって終わったお題が30件より多くても、開催中のお題が先頭に出る", async () => {
+    const daily = await getCurrentTheme(jst("2026-11-18T06:00:00"));
+    // 今日のお題のあとに、デバッグで30秒だけのお題を1分おきに31件開いて終わらせる
+    for (let i = 1; i <= 31; i++) {
+      const startsAt = new Date(jst("2026-11-18T06:00:00").getTime() + i * 60_000);
+      await startThemeNow(
+        { title: `短いお題${i}`, source: "debug", endsAt: new Date(startsAt.getTime() + 30_000) },
+        startsAt,
+      );
+    }
+    const at = jst("2026-11-18T07:00:00");
+    expect((await getCurrentTheme(at)).id).toBe(daily.id);
+    // 始まった順に30件だけ取ると、開催中の今日のお題は入らない（この状況を作れていることの確認）
+    expect((await listPastThemes(at, { limit: 30 })).some((t) => t.id === daily.id)).toBe(false);
+
+    const first = await listThemeArchive(at);
+    expect(first.rows[0].id).toBe(daily.id);
+    expect(first.rows[1].title).toBe("短いお題31");
+    expect(first.rows).toHaveLength(31);
+    expect(first.nextCursor).not.toBeNull();
+
+    const second = await listThemeArchive(at, { before: first.nextCursor! });
+    expect(second.rows.map((t) => t.title)).toEqual(["短いお題1"]);
+    expect(second.nextCursor).toBeNull();
+    // 開催中のお題は続きのページに重ねて出ず、全件が1回ずつ並ぶ
+    const ids = [...first.rows, ...second.rows].map((t) => t.id);
+    expect(ids.filter((id) => id === daily.id)).toHaveLength(1);
+    expect(new Set(ids).size).toBe(32);
   });
 });
