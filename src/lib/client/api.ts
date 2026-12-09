@@ -43,5 +43,10 @@ export async function api<T = unknown>(url: string, opts: Options = {}): Promise
   return data as T;
 }
 
+/** 入力欄ごとのエラー（サーバーの入力チェックに引っかかったとき）。なければ空 */
+export function fieldErrors(err: unknown): Record<string, string> {
+  return err instanceof ApiError ? ((err.details as { fields?: Record<string, string> } | undefined)?.fields ?? {}) : {};
+}
+
 /** SWR 用の fetcher */
 export const fetcher = <T,>(url: string) => api<T>(url);

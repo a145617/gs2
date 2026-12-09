@@ -51,6 +51,12 @@ test.describe("ホームのフィード", () => {
     await expect(firstAfter.getByTestId("locked-post")).toHaveCount(0);
     await expect(firstAfter.getByRole("heading", { level: 3 })).toContainText("フォロー先の写真");
 
+    // お題とモザイクアートの下に、フォロー中の人のアイコンが並ぶ（今日投稿した人は、押すとその写真を開ける）
+    await expect(page.getByTestId("home-mosaic")).toBeVisible();
+    const row = page.getByTestId("following-row");
+    await expect(row.locator("a[data-posted='true']")).toHaveCount(1);
+    await expect(row.locator("a[data-posted='true']")).toHaveAttribute("href", `/p/${theirs.id}`);
+
     // スクロールしてしばらく表示していると閲覧として記録される
     await firstAfter.getByRole("heading", { level: 3 }).scrollIntoViewIfNeeded();
     await expect
@@ -62,5 +68,14 @@ test.describe("ホームのフィード", () => {
         { timeout: 15_000 },
       )
       .toBeGreaterThanOrEqual(1);
+
+    // 写真の一覧のハートから、そのままいいねできる
+    await open(page, `/u/${theirs.author.handle}`);
+    const heart = page.getByTestId("tile-like").first();
+    await heart.click();
+    await expect(heart).toHaveAttribute("aria-pressed", "true");
+    await expect
+      .poll(async () => (await (await page.request.get(`/api/posts/${theirs.id}`)).json()).post.counts.likes as number)
+      .toBe(1);
   });
 });

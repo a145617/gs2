@@ -2,11 +2,13 @@
 
 import { useParams } from "next/navigation";
 import useSWR from "swr";
+import { Camera } from "lucide-react";
 import { PageHeader } from "@/components/shell/page-header";
-import { Card } from "@/components/ui/card";
+import { LinkButton } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty";
 import { PageSpinner } from "@/components/ui/spinner";
 import { PostGrid } from "@/components/post/post-grid";
+import { TEMPLATES } from "@/lib/templates";
 import { formatDayKey, formatJstDateTime } from "@/lib/time";
 import type { ApiError } from "@/lib/client/api";
 import type { ThemeDTO } from "@/lib/types";
@@ -16,20 +18,31 @@ export function ThemePage() {
   const { id } = useParams<{ id: string }>();
   const { data, error, isLoading } = useSWR<{ theme: ThemeDTO }, ApiError>(`/api/themes/${id}`);
   if (isLoading) return <PageSpinner />;
-  if (error || !data) return <EmptyState title="お題が見つかりませんでした" />;
+  if (error || !data) {
+    return (
+      <div className="mx-auto w-full max-w-md">
+        <PageHeader title="お題" />
+        <EmptyState title="お題が見つかりませんでした" />
+      </div>
+    );
+  }
   const t = data.theme;
   return (
-    <div className="flex flex-col gap-6 animate-fade-up">
+    <div className="animate-fade-up mx-auto flex w-full max-w-md flex-col gap-5 px-[7px]">
       <PageHeader title={`「${t.title}」`} subtitle={`${formatDayKey(t.dayKey)}のお題`} />
-      <Card className="flex flex-col gap-2">
-        <p className="font-display text-3xl font-bold" style={{ color: `color-mix(in oklab, ${t.accent} 78%, var(--text))` }}>
-          {t.title}
+      <div className="flex flex-col items-center gap-3 text-center">
+        {t.description && <p className="font-display text-[15px] leading-relaxed font-medium text-ink">{t.description}</p>}
+        <p className="text-xs leading-relaxed text-ink-3">
+          写真の見せ方: {t.templateName}（{TEMPLATES[t.template].description}）
+          <br />
+          {formatJstDateTime(t.startsAt)} 〜 {formatJstDateTime(t.endsAt)}
         </p>
-        {t.description && <p className="font-display text-ink-2">{t.description}</p>}
-        <p className="text-xs text-ink-3">
-          表示テンプレート: {t.templateName} ・ {formatJstDateTime(t.startsAt)} 〜 {formatJstDateTime(t.endsAt)}
-        </p>
-      </Card>
+        {t.isCurrent && (
+          <LinkButton href="/camera" variant="accent" size="sm" icon={<Camera size={16} />}>
+            このお題で撮る
+          </LinkButton>
+        )}
+      </div>
       <PostGrid endpoint={`/api/themes/${t.id}/posts`} emptyText="このお題の投稿はまだありません" />
     </div>
   );

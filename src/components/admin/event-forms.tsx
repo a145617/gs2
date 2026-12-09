@@ -147,8 +147,8 @@ export function EventCreateForm({ serverNow, suggestedSize = 12, onCreated }: { 
               aria-checked={preset === k}
               onClick={() => setPreset(k)}
               className={clsx(
-                "flex flex-col items-center gap-1.5 rounded-[16px] p-2 text-[11px]",
-                preset === k ? "neu-inset neu-sm text-accent" : "neu neu-sm neu-convex neu-press text-ink-2",
+                "neu neu-sm neu-press flex flex-col items-center gap-1.5 p-2 text-[11px]",
+                preset === k ? "font-bold text-accent outline-2 outline-accent" : "text-ink-2",
               )}
             >
               <ArtPreview art={PRESETS[k].build(12, 12)} size={56} />
@@ -157,7 +157,7 @@ export function EventCreateForm({ serverNow, suggestedSize = 12, onCreated }: { 
           ))}
         </div>
       ) : (
-        <label className="neu-inset neu-sm flex cursor-pointer items-center gap-3 rounded-[16px] px-4 py-3 text-sm text-ink-2">
+        <label className="neu-inset neu-sm flex cursor-pointer items-center gap-3 px-4 py-3 text-sm text-ink-2">
           <ImagePlus size={20} className="shrink-0 text-accent" />
           <span className="min-w-0 flex-1 truncate">{file ? file.name : "絵の元にする画像を選ぶ（JPEG・PNG・WebP）"}</span>
           <input
@@ -170,7 +170,7 @@ export function EventCreateForm({ serverNow, suggestedSize = 12, onCreated }: { 
         </label>
       )}
 
-      <div className="neu-inset neu-sm flex flex-col items-center gap-3 rounded-[20px] p-4" data-testid="event-art-preview">
+      <div className="neu-inset neu-sm flex flex-col items-center gap-3 p-4" data-testid="event-art-preview">
         {art ? (
           <>
             <ArtPreview art={art} size={180} />
@@ -215,7 +215,7 @@ export function EventCreateForm({ serverNow, suggestedSize = 12, onCreated }: { 
         <span className="flex justify-between text-[13px] font-bold text-ink-2">
           合格ライン（写真の中の指定色の割合）<span className="text-accent tabular-nums">{threshold}%</span>
         </span>
-        <input type="range" min={5} max={90} step={5} value={threshold} onChange={(e) => setThreshold(Number(e.target.value))} className="accent-[var(--accent)]" />
+        <input type="range" min={5} max={90} step={5} value={threshold} onChange={(e) => setThreshold(Number(e.target.value))} className="neu-range" />
       </label>
 
       <TextField

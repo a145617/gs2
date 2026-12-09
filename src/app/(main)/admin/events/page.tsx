@@ -6,7 +6,7 @@ import Link from "next/link";
 import useSWR, { useSWRConfig } from "swr";
 import { CircleStop, ExternalLink, Pencil, Trash } from "lucide-react";
 import { PageHeader } from "@/components/shell/page-header";
-import { Button } from "@/components/ui/button";
+import { Button, buttonClass } from "@/components/ui/button";
 import { Card, SectionTitle } from "@/components/ui/card";
 import { Sheet } from "@/components/ui/sheet";
 import { PageSpinner } from "@/components/ui/spinner";
@@ -26,7 +26,7 @@ function EventCard({ ev, onEdit, onEnd, onCancel }: { ev: EventDTO; onEdit: () =
   const pct = ev.totalCells > 0 ? Math.round((ev.filledCells / ev.totalCells) * 100) : 0;
   const running = ev.status === "active" || ev.status === "completed";
   return (
-    <div className="neu neu-sm flex flex-col gap-3 rounded-[20px] p-4" data-testid="admin-event-row">
+    <div className="neu neu-sm flex flex-col gap-3 p-4" data-testid="admin-event-row">
       <div className="flex items-center gap-2">
         <p className="min-w-0 flex-1 truncate font-bold text-ink">{ev.title}</p>
         <StatusChip tone={ev.status === "active" ? "accent" : ev.status === "completed" ? "ok" : "neutral"}>{STATUS[ev.status]}</StatusChip>
@@ -53,7 +53,7 @@ function EventCard({ ev, onEdit, onEnd, onCancel }: { ev: EventDTO; onEdit: () =
       </ul>
       <div className="flex flex-wrap gap-2">
         {ev.status !== "upcoming" && (
-          <Link href={`/events/${ev.id}`} className="neu neu-sm neu-convex neu-press inline-flex h-9 items-center gap-1.5 rounded-[12px] px-3.5 text-sm text-ink">
+          <Link href={`/events/${ev.id}`} className={buttonClass("neu", "sm")}>
             <ExternalLink size={14} />
             見る
           </Link>

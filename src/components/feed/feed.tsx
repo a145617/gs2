@@ -1,8 +1,9 @@
 "use client";
 
 import { Fragment, useEffect, useRef, useState } from "react";
+import clsx from "clsx";
 import useSWRInfinite from "swr/infinite";
-import { RefreshCw, Sparkles, Users } from "lucide-react";
+import { ImageUp, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty";
 import { Spinner } from "@/components/ui/spinner";
@@ -55,7 +56,11 @@ export function Feed({ debug = false }: { debug?: boolean }) {
     );
   }
   if (items.length === 0) {
-    return <EmptyState icon={<Sparkles size={24} />} title="まだ投稿がありません">今日のお題で、最初の一枚を撮ってみましょう。</EmptyState>;
+    return (
+      <EmptyState icon={<ImageUp size={26} />} title="まだ投稿がありません">
+        今日のお題で、最初の一枚を撮ってみましょう。
+      </EmptyState>
+    );
   }
 
   return (
@@ -64,16 +69,8 @@ export function Feed({ debug = false }: { debug?: boolean }) {
         const prev = items[i - 1];
         const header =
           i === 0 || prev?.feedSection !== p.feedSection ? (
-            <h2 className="flex items-center gap-1.5 px-1 text-[13px] font-bold tracking-wider text-ink-3" data-testid={`feed-section-${p.feedSection}`}>
-              {p.feedSection === "following" ? (
-                <>
-                  <Users size={14} /> フォロー中の人の投稿
-                </>
-              ) : (
-                <>
-                  <Sparkles size={14} /> おすすめ
-                </>
-              )}
+            <h2 className={clsx("title px-1.5", i > 0 && "mt-4")} data-testid={`feed-section-${p.feedSection}`}>
+              {p.feedSection === "following" ? "フォロー中の人の投稿" : "おすすめ"}
             </h2>
           ) : null;
         return (

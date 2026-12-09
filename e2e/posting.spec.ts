@@ -35,6 +35,10 @@ test.describe("撮影・投稿", () => {
     await useFakeCamera(page, "fake-manual");
     await signup(page);
     await open(page, "/camera");
+    // 撮影の設定は、映像の上の帯にいつも出ていて、押すと詳しい対応状況が開く
+    const strip = page.getByTestId("exposure-strip");
+    await expect(strip).toContainText("シャッター");
+    await strip.click();
     const panel = page.getByTestId("capability-panel");
     await expect(panel).toContainText("シャッタースピード");
     await expect(panel.getByText("手動で設定できます")).toHaveCount(2);
@@ -59,6 +63,36 @@ test.describe("撮影・投稿", () => {
     await expect(page.getByRole("link", { name: "#夕焼け" })).toBeVisible();
     await expect(page.getByRole("link", { name: "空", exact: true })).toBeVisible();
     await expect(page.getByTestId("post-image")).toBeVisible();
+
+    // 撮影のタブに戻ると、投稿の内容ではなく撮影画面が出る
+    await page.getByRole("navigation", { name: "メインメニュー" }).getByRole("link", { name: /^撮る/ }).click();
+    await expect(page.getByTestId("shutter")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "投稿の内容" })).toHaveCount(0);
+  });
+
+  test("フラッシュ: 対応する端末では点けたり消したりでき、対応しない端末ではそのことを知らせる", async ({ page }) => {
+    await skipIfNoCameraApi(page);
+    await useFakeCamera(page, "fake-manual");
+    await signup(page);
+    await open(page, "/camera");
+    const flash = page.getByTestId("flash");
+    await expect(flash).toBeEnabled();
+    await expect(flash).toHaveAttribute("aria-disabled", "false");
+    await flash.click();
+    await expect(flash).toHaveAttribute("aria-pressed", "true");
+    await flash.click();
+    await expect(flash).toHaveAttribute("aria-pressed", "false");
+
+    // 手動設定もフラッシュもない疑似カメラに替える
+    await page.addInitScript(() => localStorage.setItem("hk:debugCamera", "fake"));
+    await open(page, "/camera");
+    // カメラが動き出してから押す（起動中はフラッシュも押せない）
+    await expect(page.getByTestId("shutter")).toBeEnabled();
+    await expect(flash).toHaveAttribute("aria-disabled", "true");
+    // 使えないことを読み上げに伝えつつ（aria-disabled）、押すと理由を表示する。Playwright は aria-disabled のものを押さないので強制する
+    await flash.click({ force: true });
+    await expect(page.getByText("この端末・ブラウザでは、フラッシュを使えません")).toBeVisible();
+    await expect(flash).toHaveAttribute("aria-pressed", "false");
   });
 
   test("手動設定に対応していない端末: そのことが撮影画面に表示され、通常の撮影になる", async ({ page }) => {
@@ -78,6 +112,13 @@ test.describe("撮影・投稿", () => {
     await useFakeCamera(page, "fake");
     await signup(page);
     await open(page, "/camera");
+    // 右上のボタンから、写真・RAW・標準カメラを選べる
+    await page.getByTestId("import-open").click();
+    const sheet = page.getByRole("dialog", { name: "写真を取り込む" });
+    await expect(sheet.getByRole("button", { name: "写真を選ぶ" })).toBeVisible();
+    await expect(sheet.getByRole("button", { name: "RAWファイルを取り込む" })).toBeVisible();
+    await expect(sheet.getByRole("button", { name: "標準カメラで撮る" })).toBeVisible();
+    await sheet.getByRole("button", { name: "閉じる" }).click();
     await page.getByTestId("library-input").setInputFiles(fixture("photo.jpg"));
     await expect(page.getByRole("heading", { name: "現像" })).toBeVisible();
     await page.getByRole("tab", { name: "切り抜き" }).click();

@@ -34,7 +34,7 @@ function AdminUsersContent() {
               <button
                 type="button"
                 onClick={() => setSelected(u.id)}
-                className="neu neu-sm neu-press flex w-full items-center gap-3 rounded-[18px] px-3 py-2.5 text-left"
+                className="neu neu-sm neu-press flex w-full items-center gap-3 px-3 py-2.5 text-left"
                 data-testid="admin-user-row"
               >
                 <Avatar src={u.avatarUrl} name={u.displayName} size={44} />

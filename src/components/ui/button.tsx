@@ -10,20 +10,20 @@ type Variant = "neu" | "accent" | "ghost" | "danger" | "glass";
 type Size = "sm" | "md" | "lg";
 
 const base =
-  "inline-flex select-none items-center justify-center gap-2 font-medium transition-[box-shadow,transform,opacity] disabled:pointer-events-none disabled:opacity-50";
+  "inline-flex select-none items-center justify-center gap-1.5 rounded-full font-bold whitespace-nowrap transition-[box-shadow,transform,opacity] disabled:pointer-events-none disabled:opacity-45";
 
 const sizes: Record<Size, string> = {
-  sm: "h-9 px-3.5 text-sm rounded-[12px] neu-sm",
-  md: "h-11 px-5 text-[15px] rounded-[16px]",
-  lg: "h-14 px-7 text-base rounded-[20px]",
+  sm: "h-9 px-4 text-[13px]",
+  md: "h-11 px-6 text-[15px]",
+  lg: "h-[54px] px-8 text-base",
 };
 
 const variants: Record<Variant, string> = {
-  neu: "neu neu-convex neu-press text-ink",
-  accent: "neu-accent neu-press",
-  ghost: "text-ink-2 hover:text-ink active:opacity-70",
-  danger: "neu neu-convex neu-press text-danger",
-  glass: "glass glass-sheen text-ink active:scale-[0.98]",
+  neu: "neu neu-sm neu-convex neu-press rounded-full text-ink",
+  accent: "neu-accent neu-sm neu-press",
+  ghost: "text-ink-2 active:opacity-60",
+  danger: "neu neu-sm neu-convex neu-press rounded-full text-danger",
+  glass: "glass-dark active:scale-[0.98]",
 };
 
 export function buttonClass(variant: Variant = "neu", size: Size = "md", extra?: string) {
@@ -37,6 +37,7 @@ type ButtonProps = ComponentProps<"button"> & {
   icon?: ReactNode;
 };
 
+/** 押しボタン。accent は画面の主な操作、glass は写真や映像の上に置くとき */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   { variant = "neu", size = "md", loading, icon, className, children, disabled, type = "button", ...rest },
   ref,
@@ -67,15 +68,22 @@ export function LinkButton({ variant = "neu", size = "md", icon, className, chil
   );
 }
 
-type IconButtonProps = ComponentProps<"button"> & {
-  label: string;
-  variant?: "neu" | "glass" | "ghost" | "accent";
-  size?: number;
-  active?: boolean;
+type IconVariant = "neu" | "ghost" | "accent" | "glass";
+
+const iconBase =
+  "inline-flex shrink-0 items-center justify-center rounded-full transition-[box-shadow,transform,color,opacity] disabled:opacity-45";
+
+const iconVariants: Record<IconVariant, string> = {
+  neu: "neu neu-sm neu-convex neu-press rounded-full text-ink-2",
+  ghost: "text-ink-2 active:opacity-50",
+  accent: "neu-accent neu-sm neu-press",
+  glass: "glass-dark active:scale-95",
 };
 
+type IconButtonProps = ComponentProps<"button"> & { label: string; variant?: IconVariant; size?: number; active?: boolean };
+
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
-  { label, variant = "neu", size = 40, active, className, children, type = "button", ...rest },
+  { label, variant = "neu", size = 42, active, className, children, type = "button", ...rest },
   ref,
 ) {
   return (
@@ -85,15 +93,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
       aria-label={label}
       title={label}
       aria-pressed={active}
-      className={clsx(
-        "inline-flex shrink-0 items-center justify-center rounded-full transition-[box-shadow,transform,color]",
-        variant === "neu" && "neu neu-sm neu-convex neu-press text-ink-2",
-        variant === "glass" && "glass text-ink active:scale-95",
-        variant === "ghost" && "text-ink-2 active:opacity-60",
-        variant === "accent" && "neu-accent neu-sm neu-press",
-        active && variant === "neu" && "text-accent",
-        className,
-      )}
+      className={clsx(iconBase, iconVariants[variant], active && variant === "neu" && "text-accent", className)}
       style={{ width: size, height: size }}
       {...rest}
     >
@@ -101,3 +101,14 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
     </button>
   );
 });
+
+type IconLinkProps = ComponentProps<typeof Link> & { label: string; variant?: IconVariant; size?: number };
+
+/** ほかの画面へ移る、アイコンだけのボタン */
+export function IconLink({ label, variant = "neu", size = 42, className, children, ...rest }: IconLinkProps) {
+  return (
+    <Link aria-label={label} title={label} className={clsx(iconBase, iconVariants[variant], className)} style={{ width: size, height: size }} {...rest}>
+      {children}
+    </Link>
+  );
+}

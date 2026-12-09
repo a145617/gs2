@@ -41,7 +41,7 @@ export function SelfTestPanel() {
       {data && (
         <ul className="flex flex-col gap-2" data-testid="debug-selftest-results">
           {data.results.map((r) => (
-            <li key={r.id} className={clsx("rounded-[14px] px-3 py-2", r.ok ? "neu-inset neu-sm" : "bg-[color-mix(in_oklab,var(--danger)_12%,transparent)]")}>
+            <li key={r.id} className={clsx("rounded-frame px-3 py-2", r.ok ? "neu-inset neu-sm" : "bg-[color-mix(in_oklab,var(--danger)_12%,transparent)]")}>
               <p className="flex items-start justify-between gap-2 text-sm">
                 <span className={clsx("font-bold", r.ok ? "text-ink" : "text-danger")}>
                   <span aria-hidden="true" className={clsx("mr-1.5", r.ok ? "text-ok" : "text-danger")}>

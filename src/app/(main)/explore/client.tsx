@@ -25,9 +25,9 @@ function TagChips({ items, testId }: { items: TagItem[]; testId?: string }) {
         <li key={t.name}>
           <Link
             href={`/tags/${encodeURIComponent(t.name)}`}
-            className="neu neu-sm neu-convex neu-press inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-sm text-ink-2"
+            className="neu neu-sm neu-press inline-flex h-10 items-center gap-1 rounded-full px-4 text-sm text-ink"
           >
-            <Hash size={13} className="text-accent" />
+            <Hash size={14} className="text-accent" />
             {t.name}
             <span className="text-xs text-ink-3">{t.postCount}</span>
           </Link>
@@ -37,7 +37,7 @@ function TagChips({ items, testId }: { items: TagItem[]; testId?: string }) {
   );
 }
 
-/** 検索欄（すりガラス）。非制御の入力欄にして、画面の準備前に入力した文字も消えないようにする */
+/** 検索欄。非制御の入力欄にして、画面の準備前に入力した文字も消えないようにする */
 function SearchForm({ initial, onSearch }: { initial: string; onSearch: (q: string) => void }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [hasText, setHasText] = useState(initial.length > 0);
@@ -46,18 +46,22 @@ function SearchForm({ initial, onSearch }: { initial: string; onSearch: (q: stri
     onSearch(String(new FormData(e.currentTarget).get("q") ?? ""));
   }
   return (
-    <form onSubmit={onSubmit} role="search" className="glass glass-sheen flex items-center gap-2 rounded-[20px] py-1.5 pr-1.5 pl-4">
-      <Search size={18} className="shrink-0 text-ink-3" />
+    <form
+      onSubmit={onSubmit}
+      role="search"
+      className="neu-inset neu-sm flex items-center gap-1 rounded-full py-1.5 pr-1.5 pl-4 has-focus-visible:outline-2 has-focus-visible:outline-accent"
+    >
+      <Search size={20} className="mr-1 shrink-0 text-ink-3" />
       <input
         ref={inputRef}
         type="search"
         name="q"
         defaultValue={initial}
         onChange={(e) => setHasText(e.target.value.length > 0)}
-        placeholder="タイトル・キャプション・#ハッシュタグ・ユーザー"
+        placeholder="ことば・#タグ・ユーザー"
         aria-label="検索"
         enterKeyHint="search"
-        className="h-10 min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-ink-3"
+        className="h-10 min-w-0 flex-1 appearance-none bg-transparent text-base text-ink outline-none placeholder:text-ink-3 [&::-webkit-search-cancel-button]:hidden"
         data-testid="search-input"
       />
       {hasText && (
@@ -69,12 +73,12 @@ function SearchForm({ initial, onSearch }: { initial: string; onSearch: (q: stri
             setHasText(false);
             onSearch("");
           }}
-          className="flex h-8 w-8 items-center justify-center rounded-full text-ink-3"
+          className="flex h-10 w-9 items-center justify-center rounded-full text-ink-3"
         >
-          <X size={16} />
+          <X size={18} />
         </button>
       )}
-      <button type="submit" className="neu-accent neu-sm neu-press h-10 rounded-[14px] px-4 text-sm font-bold">
+      <button type="submit" className="neu-accent neu-sm neu-press h-10 shrink-0 rounded-full px-5 text-sm font-bold">
         検索
       </button>
     </form>
@@ -100,10 +104,12 @@ export function ExplorePage() {
   const tagResults = useSWR<{ items: TagItem[] }>(q && tab === "tags" ? `/api/search?type=tags&q=${encodeURIComponent(q)}` : null);
 
   return (
-    <div className="flex flex-col gap-6 animate-fade-up">
-      <PageHeader title="さがす" back={false} />
+    <div className="animate-fade-up mx-auto flex w-full max-w-md flex-col gap-6">
+      <PageHeader title="さがす" />
       {/* URL の検索語が変わったときだけ入力欄を作り直す（入力中の文字を上書きしない） */}
-      <SearchForm key={q} initial={q} onSearch={(v) => go(v)} />
+      <div className="-mt-3">
+        <SearchForm key={q} initial={q} onSearch={(v) => go(v)} />
+      </div>
 
       {q ? (
         <>

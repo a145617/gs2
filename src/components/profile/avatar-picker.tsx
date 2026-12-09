@@ -1,27 +1,31 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { PointerEvent as ReactPointerEvent } from "react";
-import { ImageUp, Trash } from "lucide-react";
-import { Avatar } from "@/components/ui/avatar";
+import type { PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 import { useToast } from "@/components/ui/toast";
 import { api, ApiError } from "@/lib/client/api";
+import { useUpdateMe } from "@/lib/client/session";
 import type { Me } from "@/lib/types";
 
 const VIEW = 260; // 切り抜き枠の大きさ（px）
 const OUT = 512; // 書き出すアイコン画像の大きさ（px）
 
-/** アイコン画像の変更（選んだ画像を円形に切り抜いてアップロード） */
-export function AvatarEditor({ me, onUpdated }: { me: Me; onUpdated: (me: Me) => void }) {
-  const fileRef = useRef<HTMLInputElement>(null);
+/**
+ * アイコン画像の変更（選んだ画像を丸く切り抜いて保存する）。
+ * children には、押すと画像選びが始まるボタンを渡す。
+ */
+export function AvatarPicker({ children }: { children: (pick: () => void) => ReactNode }) {
+  // 画像を選ぶ入力欄（描画中に読まないよう、ref ではなく state に持つ）
+  const [fileInput, setFileInput] = useState<HTMLInputElement | null>(null);
   const [src, setSrc] = useState<string | null>(null);
   const [img, setImg] = useState<HTMLImageElement | null>(null);
   const [zoom, setZoom] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [saving, setSaving] = useState(false);
   const drag = useRef<{ x: number; y: number; ox: number; oy: number } | null>(null);
+  const updateMe = useUpdateMe();
   const toast = useToast();
 
   useEffect(() => {
@@ -77,7 +81,7 @@ export function AvatarEditor({ me, onUpdated }: { me: Me; onUpdated: (me: Me) =>
       const form = new FormData();
       form.append("image", blob, "avatar.jpg");
       const res = await api<{ user: Me }>("/api/me/avatar", { method: "POST", body: form });
-      onUpdated(res.user);
+      await updateMe(res.user);
       toast.success("アイコンを変更しました");
       setSrc(null);
       setImg(null);
@@ -88,31 +92,11 @@ export function AvatarEditor({ me, onUpdated }: { me: Me; onUpdated: (me: Me) =>
     }
   }
 
-  async function remove() {
-    try {
-      const res = await api<{ user: Me }>("/api/me/avatar", { method: "DELETE" });
-      onUpdated(res.user);
-      toast.success("アイコンを削除しました");
-    } catch (err) {
-      toast.error(err instanceof ApiError ? err.message : "削除できませんでした");
-    }
-  }
-
   return (
-    <div className="flex items-center gap-5">
-      <Avatar src={me.avatarUrl} name={me.displayName} size={76} ring />
-      <div className="flex flex-col gap-2">
-        <Button size="sm" icon={<ImageUp size={15} />} onClick={() => fileRef.current?.click()}>
-          アイコンを変更
-        </Button>
-        {me.avatarUrl && (
-          <Button size="sm" variant="ghost" icon={<Trash size={15} />} onClick={remove}>
-            削除
-          </Button>
-        )}
-      </div>
+    <>
+      {children(() => fileInput?.click())}
       <input
-        ref={fileRef}
+        ref={setFileInput}
         type="file"
         accept="image/*"
         className="hidden"
@@ -128,9 +112,9 @@ export function AvatarEditor({ me, onUpdated }: { me: Me; onUpdated: (me: Me) =>
         }}
       />
       <Sheet open={!!src} onClose={() => setSrc(null)} title="アイコンの切り抜き">
-        <div className="flex flex-col items-center gap-5">
+        <div className="flex flex-col items-center gap-4">
           <div
-            className="neu-inset relative touch-none overflow-hidden rounded-full"
+            className="relative touch-none overflow-hidden rounded-full bg-mat ring-8 ring-beige"
             style={{ width: VIEW, height: VIEW }}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
@@ -152,7 +136,8 @@ export function AvatarEditor({ me, onUpdated }: { me: Me; onUpdated: (me: Me) =>
               />
             )}
           </div>
-          <label className="flex w-full items-center gap-3 text-sm text-ink-2">
+          <p className="mt-2 text-xs text-ink-3">写真を動かして、位置を合わせられます</p>
+          <label className="flex w-full items-center gap-3 text-sm font-bold text-ink-2">
             拡大
             <input
               type="range"
@@ -165,15 +150,14 @@ export function AvatarEditor({ me, onUpdated }: { me: Me; onUpdated: (me: Me) =>
                 setZoom(z);
                 setOffset((o) => clampOffset(o.x, o.y, z));
               }}
-              className="flex-1 accent-[var(--accent)]"
+              className="neu-range flex-1"
             />
           </label>
-          <p className="text-xs text-ink-3">ドラッグで位置を調整できます</p>
           <Button variant="accent" size="lg" className="w-full" loading={saving} disabled={!img} onClick={save}>
             この範囲で保存
           </Button>
         </div>
       </Sheet>
-    </div>
+    </>
   );
 }

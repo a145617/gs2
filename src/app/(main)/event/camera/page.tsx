@@ -5,9 +5,9 @@ import { useRouter } from "next/navigation";
 import useSWR, { useSWRConfig } from "swr";
 import { CameraFlow, type SubmitPayload } from "@/components/camera/camera-flow";
 import { ColorMeter } from "@/components/event/color-meter";
-import { ColorSwatch } from "@/components/event/event-view";
 import { LinkButton } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty";
+import { Plate } from "@/components/ui/plate";
 import { PageSpinner } from "@/components/ui/spinner";
 import { useToast } from "@/components/ui/toast";
 import { api } from "@/lib/client/api";
@@ -28,7 +28,7 @@ async function coverageOf(blob: Blob, hex: string, deltaE: number) {
   return colorCoverage(ctx.getImageData(0, 0, canvas.width, canvas.height).data, 4, hex, deltaE);
 }
 
-/** イベントの撮影（担当の色が多く写った写真で、ピクセルアートの1マスを埋める） */
+/** モザイクアートの撮影（担当の色が多く写った写真で、絵の1マスを埋める） */
 export default function EventCameraPage() {
   const { data, error } = useSWR<CurrentEventResponse>("/api/events/current");
   const router = useRouter();
@@ -43,34 +43,25 @@ export default function EventCameraPage() {
     return () => setFakeSceneColor(null);
   }, [hex]);
 
-  if (error) return <EmptyState title="イベントを読み込めませんでした" />;
+  if (error) return <EmptyState title="モザイクアートを読み込めませんでした" />;
   if (!data) return <PageSpinner />;
   const { event, myColor } = data;
   if (!event || event.status !== "active" || !myColor) {
     return (
-      <EmptyState title={event?.status === "completed" ? "この絵はもう完成しました" : "開催中のイベントはありません"}>
+      <EmptyState title={event?.status === "completed" ? "この絵はもう完成しました" : "いまは開催していません"}>
         <LinkButton href="/event" size="sm" className="mt-3">
-          イベントを見る
+          モザイクアートを見る
         </LinkButton>
       </EmptyState>
     );
   }
 
-  const chip = (
-    <div className="glass flex items-center gap-3 rounded-[20px] px-4 py-3" data-testid="event-color-chip">
-      <ColorSwatch hex={myColor.hex} size={40} />
-      <div className="min-w-0">
-        <p className="text-xs text-ink-3">イベント「{event.title}」・あなたの色</p>
-        <p className="font-display truncate text-lg font-bold" style={{ color: `color-mix(in oklab, ${myColor.hex} 80%, var(--text))` }}>
-          {myColor.name}
-        </p>
-      </div>
-      <span className="ml-auto text-right text-[11px] text-ink-3">
-        画面の{Math.round(event.threshold * 100)}%
-        <br />
-        以上をこの色に
-      </span>
-    </div>
+  const plate = (
+    <Plate label="あなたの色" testId="event-color-chip">
+      <span className="h-5 w-5 shrink-0 rounded-[2px] ring-1 ring-black/10" style={{ background: myColor.hex }} aria-hidden="true" />
+      <span className="min-w-0 flex-1 truncate">{myColor.name}</span>
+      <span className="shrink-0 font-sans text-[11px] font-medium tracking-normal text-ink-3">写真の{Math.round(event.threshold * 100)}%以上</span>
+    </Plate>
   );
 
   async function submit({ fields, developed, meta }: SubmitPayload) {
@@ -88,19 +79,19 @@ export default function EventCameraPage() {
     form.append("meta", JSON.stringify(meta));
     const res = await api<EventPostResult>(`/api/events/${event!.id}/posts`, { method: "POST", body: form });
     await mutate((key) => typeof key === "string" && key.startsWith("/api/events"));
-    toast.success(res.completed ? "あなたの1枚で絵が完成しました！" : "あなたの1ピクセルが絵に加わりました");
+    toast.success(res.completed ? "あなたの1枚で絵が完成しました！" : "あなたの1枚が絵に加わりました");
     router.replace("/event");
   }
 
   return (
     <CameraFlow
-      header={chip}
-      context={chip}
+      header={plate}
+      context={plate}
       overlay={(video) => <ColorMeter video={video} hex={myColor.hex} name={myColor.name} threshold={event.threshold} deltaE={event.deltaE} />}
       onSubmit={submit}
       streamFactory={debugCamera.streamFactory}
       capabilityOverride={debugCamera.capabilityOverride}
-      defaultTitle={`${myColor.name}のひとこま`}
+      defaultTitle={`${myColor.name}の一枚`}
     />
   );
 }

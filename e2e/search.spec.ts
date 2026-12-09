@@ -30,7 +30,7 @@ test.describe("検索", () => {
 
     await open(page, "/explore");
     await page.getByTestId("search-input").fill(word);
-    await page.getByRole("button", { name: "検索" }).click();
+    await page.getByRole("button", { name: "検索", exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`q=${encodeURIComponent(word)}`));
     const grid = page.getByTestId("post-grid");
     await expect(grid.locator("a")).toHaveCount(3);
@@ -40,7 +40,7 @@ test.describe("検索", () => {
 
     // ハッシュタグで絞り込む
     await page.getByTestId("search-input").fill(`#${word}タグ`);
-    await page.getByRole("button", { name: "検索" }).click();
+    await page.getByRole("button", { name: "検索", exact: true }).click();
     await expect(page).toHaveURL(/q=%23/);
     await expect(page.getByTestId("post-grid").locator("a")).toHaveCount(1);
     await expect(page.getByTestId("post-grid").locator(`a[href="/p/${byTag.id}"]`)).toHaveCount(1);
@@ -51,7 +51,7 @@ test.describe("検索", () => {
 
     // ユーザーのタブ
     await page.getByTestId("search-input").fill("検索する人");
-    await page.getByRole("button", { name: "検索" }).click();
+    await page.getByRole("button", { name: "検索", exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`q=${encodeURIComponent("検索する人")}`));
     await page.getByRole("tab", { name: "ユーザー" }).click();
     await expect(page.getByTestId("user-list")).toContainText("検索する人");

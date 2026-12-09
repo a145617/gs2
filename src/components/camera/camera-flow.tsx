@@ -1,12 +1,12 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { CaptureStep, type Captured, type StreamFactory } from "./capture-step";
 import { DevelopStep, type Developed } from "./develop-step";
 import { DetailsStep, type PostFields } from "./details-step";
 import { useToast } from "@/components/ui/toast";
-import { ApiError } from "@/lib/client/api";
+import { fieldErrors } from "@/lib/client/api";
 import { compactMeta } from "@/lib/client/exif";
 import type { CameraCapabilities } from "@/lib/client/camera";
 import type { PhotoMeta } from "@/lib/photo-meta";
@@ -17,7 +17,7 @@ export type SubmitPayload = { fields: PostFields; developed: Developed; meta: Ph
 
 /**
  * 撮影 → 現像 → 投稿内容の入力 の流れ。
- * 投稿先（今日のお題 / イベント）は onSubmit で切り替える。
+ * 投稿先（今日のお題 / モザイクアート）は onSubmit で切り替える。
  */
 export function CameraFlow({
   header,
@@ -42,6 +42,20 @@ export function CameraFlow({
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const toast = useToast();
+  const posted = useRef(false);
+
+  // 投稿したあとに別の画面へ移っても、この画面は隠れたまま残る。次に開いたときは撮影から始める
+  // （投稿せずに移ったときは、途中の内容を残しておく）
+  useLayoutEffect(
+    () => () => {
+      if (!posted.current) return;
+      posted.current = false;
+      setStep("capture");
+      setCaptured(null);
+      setDeveloped(null);
+    },
+    [],
+  );
 
   const onCaptured = useCallback((c: Captured) => {
     setCaptured(c);
@@ -56,9 +70,9 @@ export function CameraFlow({
     setErrors({});
     try {
       await onSubmit({ fields, developed, meta });
+      posted.current = true;
     } catch (err) {
-      const fieldErrors = err instanceof ApiError ? (err.details as { fields?: Record<string, string> } | undefined)?.fields : undefined;
-      if (fieldErrors) setErrors(fieldErrors);
+      setErrors(fieldErrors(err));
       toast.error(err instanceof Error ? err.message : "投稿できませんでした");
     } finally {
       setSubmitting(false);
@@ -66,7 +80,7 @@ export function CameraFlow({
   }
 
   return (
-    <div className="animate-fade-up">
+    <div className="animate-fade-up mx-auto w-full max-w-md">
       {step === "capture" && (
         <CaptureStep
           header={header}

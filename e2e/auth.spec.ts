@@ -60,4 +60,23 @@ test.describe("アカウント・ログイン", () => {
     await expect(page.getByText("空の写真をよく撮ります")).toBeVisible();
     await expect(page.locator("img[src^='/media/avatars/']").first()).toBeVisible();
   });
+
+  test("マイページの鉛筆で名前を、＋でアイコンを変えられる", async ({ page }) => {
+    await signup(page, { name: "鉛筆の前" });
+    await open(page, "/me");
+    await page.getByRole("button", { name: "プロフィールを編集" }).click();
+    const sheet = page.getByRole("dialog", { name: "プロフィールを編集" });
+    await sheet.getByLabel("ユーザー名").fill("鉛筆のあと");
+    await sheet.getByRole("button", { name: "保存する" }).click();
+    await expect(sheet).toHaveCount(0);
+    await expect(page.getByTestId("profile-name")).toHaveText("鉛筆のあと");
+
+    const chooser = page.waitForEvent("filechooser");
+    await page.getByRole("button", { name: "アイコンを変更" }).click();
+    await (await chooser).setFiles(path.join(import.meta.dirname, "fixtures", "photo.jpg"));
+    await expect(page.getByRole("dialog", { name: "アイコンの切り抜き" })).toBeVisible();
+    await page.getByRole("button", { name: "この範囲で保存" }).click();
+    await expect(page.getByText("アイコンを変更しました")).toBeVisible();
+    await expect(page.locator("img[src^='/media/avatars/']").first()).toBeVisible();
+  });
 });

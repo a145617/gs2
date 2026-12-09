@@ -52,11 +52,11 @@ function AdminPostsContent() {
               <button
                 type="button"
                 onClick={() => setSelected(p.id)}
-                className="neu neu-sm neu-press flex w-full items-center gap-3 rounded-[18px] p-2.5 text-left"
+                className="neu neu-sm neu-press flex w-full items-center gap-3 p-2.5 text-left"
                 data-testid="admin-post-row"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element -- 同一オリジンで配信する縮小画像 */}
-                <img src={p.thumb ?? ""} alt="" className="h-14 w-14 shrink-0 rounded-xl object-cover" loading="lazy" />
+                <img src={p.thumb ?? ""} alt="" className="h-14 w-14 shrink-0 rounded-[3px] object-cover" loading="lazy" />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[15px] font-bold text-ink">{p.title}</span>
                   <span className="block truncate text-xs text-ink-3">

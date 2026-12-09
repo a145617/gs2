@@ -57,15 +57,15 @@ export function ReportSheet({
   return (
     <Sheet open={open} onClose={onClose} title={`この${TARGET_LABEL[targetType]}を通報`}>
       <form onSubmit={submit} className="flex flex-col gap-3">
-        <p className="text-xs text-ink-2">理由を選んでください。管理者が確認します（相手には伝わりません）。</p>
+        <p className="text-sm text-ink-2">理由を選んでください。管理者が確認します（相手には伝わりません）。</p>
         <fieldset className="grid grid-cols-2 gap-2">
           <legend className="sr-only">通報の理由</legend>
           {REPORT_REASONS.map((r) => (
             <label
               key={r}
               className={clsx(
-                "flex min-h-11 cursor-pointer items-center rounded-2xl px-3 py-2 text-[13px] leading-snug",
-                reason === r ? "neu-inset neu-sm font-bold text-accent" : "neu neu-sm neu-convex text-ink-2",
+                "flex min-h-12 cursor-pointer items-center justify-center rounded-full px-4 py-2 text-center text-[13px] leading-snug font-bold has-focus-visible:outline-2 has-focus-visible:outline-accent",
+                reason === r ? "neu-accent neu-sm" : "neu neu-sm text-ink-2",
               )}
             >
               <input
@@ -87,7 +87,7 @@ export function ReportSheet({
           rows={2}
           maxLength={500}
         />
-        <Button type="submit" variant="danger" icon={<Flag size={16} />} loading={sending} disabled={!reason}>
+        <Button type="submit" variant="danger" icon={<Flag size={17} />} loading={sending} disabled={!reason}>
           通報する
         </Button>
       </form>

@@ -10,12 +10,12 @@ type ToggleProps = {
   disabled?: boolean;
 };
 
-/** ニューモーフィズムのスイッチ */
+/** くぼんだ溝の中を、つまみが動くスイッチ */
 export function Toggle({ checked, onChange, label, description, disabled }: ToggleProps) {
   return (
-    <label className={clsx("flex items-center justify-between gap-4 py-2", disabled && "opacity-50")}>
+    <label className={clsx("flex items-center justify-between gap-4 py-1", disabled && "opacity-50")}>
       <span className="flex flex-col">
-        <span className="text-[15px] text-ink">{label}</span>
+        <span className="text-[15px] font-bold text-ink">{label}</span>
         {description && <span className="text-xs text-ink-3">{description}</span>}
       </span>
       <button
@@ -25,12 +25,12 @@ export function Toggle({ checked, onChange, label, description, disabled }: Togg
         aria-label={label}
         disabled={disabled}
         onClick={() => onChange(!checked)}
-        className="neu-inset neu-sm relative h-8 w-14 shrink-0 rounded-full"
+        className={clsx("neu-inset neu-sm relative h-8 w-14 shrink-0 rounded-full transition-colors", checked && "bg-accent shadow-none")}
       >
         <span
           className={clsx(
-            "absolute top-1 left-1 h-6 w-6 rounded-full transition-transform duration-200",
-            checked ? "neu-accent neu-sm translate-x-6" : "neu neu-sm neu-convex",
+            "neu neu-sm neu-convex absolute top-1 left-1 h-6 w-6 rounded-full shadow-[0_1px_4px_rgba(64,46,46,.3)] transition-transform duration-200",
+            checked && "translate-x-6",
           )}
         />
       </button>

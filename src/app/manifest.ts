@@ -2,16 +2,16 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "ひとこま",
-    short_name: "ひとこま",
-    description: "毎朝5時に届くお題で、日常のひとこまを撮る写真SNS",
+    name: "FRAME",
+    short_name: "FRAME",
+    description: "毎朝5時に届くお題で、日常の中の芸術を撮る写真SNS",
     lang: "ja",
     start_url: "/",
     scope: "/",
     display: "standalone",
     orientation: "portrait",
-    background_color: "#e6e9ef",
-    theme_color: "#e6e9ef",
+    background_color: "#f7f5f0",
+    theme_color: "#0f766e",
     categories: ["photo", "social", "art"],
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },

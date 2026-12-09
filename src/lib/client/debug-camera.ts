@@ -7,7 +7,7 @@ import { EXPOSURE_UNIT_PER_SECOND, type CameraCapabilities } from "./camera";
 // デバッグモード用の「疑似カメラ」。
 // カメラの無いPCや自動テストでも撮影の流れを確認できるよう、Unsplash の写真（assets/demo-photos）を
 // ゆっくり動かした映像をカメラの代わりに流す。
-// 「疑似カメラ（手動設定あり）」では、シャッタースピード・ISOに対応した端末のふりをする。
+// 「疑似カメラ（手動設定あり）」では、シャッタースピード・ISO・フラッシュに対応した端末のふりをする。
 
 export type DebugCameraMode = "off" | "fake" | "fake-manual";
 const KEY = "hk:debugCamera";
@@ -70,6 +70,7 @@ async function createFakeStream(): Promise<MediaStream> {
   canvas.height = 960;
   const ctx = canvas.getContext("2d")!;
   let exposure = 1;
+  let torch = false;
   let running = true;
   const t0 = performance.now();
   // 最初の写真を読み込んでから映し始める（イベントの撮影では担当の色に近い写真）
@@ -99,8 +100,9 @@ async function createFakeStream(): Promise<MediaStream> {
       const dh = scene.naturalHeight * s;
       ctx.drawImage(scene, (w - dw) / 2 + Math.sin(t / 7) * w * 0.02, (h - dh) / 2 + Math.cos(t / 9) * h * 0.02, dw, dh);
     }
-    if (exposure !== 1) {
-      ctx.fillStyle = exposure > 1 ? `rgba(255,255,255,${Math.min(0.75, (exposure - 1) * 0.25)})` : `rgba(0,0,0,${Math.min(0.85, 1 - exposure)})`;
+    const light = exposure * (torch ? 1.8 : 1);
+    if (light !== 1) {
+      ctx.fillStyle = light > 1 ? `rgba(255,255,255,${Math.min(0.75, (light - 1) * 0.25)})` : `rgba(0,0,0,${Math.min(0.85, 1 - light)})`;
       ctx.fillRect(0, 0, w, h);
     }
     requestAnimationFrame(draw);
@@ -110,9 +112,10 @@ async function createFakeStream(): Promise<MediaStream> {
   const stream = canvas.captureStream(30);
   const track = stream.getVideoTracks()[0];
   let settings = { exposureTime: 80, iso: 100 };
-  // 手動設定の反映を疑似的に再現する（明るさが変わる）
+  // 手動設定とライトの反映を疑似的に再現する（明るさが変わる）
   track.applyConstraints = async (c?: MediaTrackConstraints) => {
-    const adv = (c?.advanced?.[0] ?? {}) as { exposureTime?: number; iso?: number; exposureMode?: string };
+    const adv = (c?.advanced?.[0] ?? {}) as { exposureTime?: number; iso?: number; exposureMode?: string; torch?: boolean };
+    torch = adv.torch === true;
     if (adv.exposureMode === "continuous") {
       exposure = 1;
       settings = { exposureTime: 80, iso: 100 };
@@ -136,6 +139,7 @@ const fakeManual = (c: CameraCapabilities): CameraCapabilities => ({
   ...c,
   shutter: { min: 1, max: 5000, step: 1 },
   iso: { min: 50, max: 3200, step: 1 },
+  torch: true,
   current: { exposureTime: 80, iso: 100 },
 });
 

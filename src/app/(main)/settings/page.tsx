@@ -4,37 +4,34 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useSWRConfig } from "swr";
-import { KeyRound, LogOut, Monitor, Moon, Sun, Trash } from "lucide-react";
+import { ImageUp, KeyRound, LogOut, Trash } from "lucide-react";
+import { AvatarPicker } from "@/components/profile/avatar-picker";
+import { ProfileForm } from "@/components/profile/profile-form";
 import { PageHeader } from "@/components/shell/page-header";
-import { AvatarEditor } from "@/components/settings/avatar-editor";
 import { MutedUsers } from "@/components/settings/muted-users";
+import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, SectionTitle } from "@/components/ui/card";
-import { TextArea, TextField } from "@/components/ui/field";
-import { Segmented } from "@/components/ui/segmented";
+import { TextField } from "@/components/ui/field";
 import { Sheet } from "@/components/ui/sheet";
 import { PageSpinner } from "@/components/ui/spinner";
 import { Toggle } from "@/components/ui/toggle";
 import { useToast } from "@/components/ui/toast";
 import { requestMotionPermission } from "@/components/shell/light-source";
-import { api, ApiError } from "@/lib/client/api";
-import { useDynamicLight, useThemeMode, type ThemeMode } from "@/lib/client/prefs";
-import { useMe } from "@/lib/client/session";
+import { api, ApiError, fieldErrors } from "@/lib/client/api";
+import { useDynamicLight } from "@/lib/client/prefs";
+import { useMe, useUpdateMe } from "@/lib/client/session";
 import { LIMITS } from "@/lib/validation";
-import type { Me, MeResponse } from "@/lib/types";
-
-type Fields = Record<string, string>;
-const fieldsOf = (err: unknown): Fields =>
-  err instanceof ApiError ? ((err.details as { fields?: Fields } | undefined)?.fields ?? {}) : {};
+import type { Me } from "@/lib/types";
 
 export default function SettingsPage() {
-  const { me, mutate } = useMe();
+  const { me } = useMe();
   if (!me) return <PageSpinner />;
-  const update = (user: Me) => mutate((d) => (d ? ({ ...d, user } satisfies MeResponse) : d), { revalidate: false });
   return (
-    <div className="flex flex-col gap-8 animate-fade-up">
+    // 操作する人が変わったら、入力途中の内容を引き継がずに作り直す
+    <div key={me.id} className="animate-fade-up mx-auto flex w-full max-w-md flex-col gap-8">
       <PageHeader title="設定" />
-      <ProfileSection me={me} onUpdated={update} />
+      <ProfileSection me={me} />
       <DisplaySection />
       <MutedUsers />
       <AccountSection me={me} />
@@ -42,28 +39,17 @@ export default function SettingsPage() {
   );
 }
 
-function ProfileSection({ me, onUpdated }: { me: Me; onUpdated: (me: Me) => void }) {
-  const [displayName, setDisplayName] = useState(me.displayName);
-  const [bio, setBio] = useState(me.bio);
-  const [errors, setErrors] = useState<Fields>({});
-  const [saving, setSaving] = useState(false);
+function ProfileSection({ me }: { me: Me }) {
+  const updateMe = useUpdateMe();
   const toast = useToast();
-  const { mutate } = useSWRConfig();
 
-  async function onSubmit(e: FormEvent) {
-    e.preventDefault();
-    setSaving(true);
-    setErrors({});
+  async function removeAvatar() {
     try {
-      const res = await api<{ user: Me }>("/api/me", { method: "PATCH", json: { displayName, bio } });
-      onUpdated(res.user);
-      await mutate(`/api/users/${me.handle}`);
-      toast.success("プロフィールを保存しました");
+      const res = await api<{ user: Me }>("/api/me/avatar", { method: "DELETE" });
+      await updateMe(res.user);
+      toast.success("アイコンを削除しました");
     } catch (err) {
-      setErrors(fieldsOf(err));
-      toast.error(err instanceof ApiError ? err.message : "保存できませんでした");
-    } finally {
-      setSaving(false);
+      toast.error(err instanceof ApiError ? err.message : "削除できませんでした");
     }
   }
 
@@ -71,58 +57,39 @@ function ProfileSection({ me, onUpdated }: { me: Me; onUpdated: (me: Me) => void
     <section>
       <SectionTitle>プロフィール</SectionTitle>
       <Card className="flex flex-col gap-5">
-        <AvatarEditor
-          me={me}
-          onUpdated={async (u) => {
-            onUpdated(u);
-            await mutate(`/api/users/${me.handle}`);
-          }}
-        />
-        <form onSubmit={onSubmit} className="flex flex-col gap-4">
-          <TextField
-            label="ユーザー名"
-            value={displayName}
-            onChange={(e) => setDisplayName(e.target.value)}
-            maxLength={LIMITS.displayName}
-            counter={`${displayName.length} / ${LIMITS.displayName}`}
-            error={errors.displayName}
-          />
+        <div className="flex items-center gap-5">
+          <Avatar src={me.avatarUrl} name={me.displayName} size={84} ring="beige" />
+          <div className="flex flex-col items-start gap-1.5">
+            <AvatarPicker>
+              {(pick) => (
+                <Button size="sm" icon={<ImageUp size={16} />} onClick={pick}>
+                  アイコンを変更
+                </Button>
+              )}
+            </AvatarPicker>
+            {me.avatarUrl && (
+              <Button size="sm" variant="ghost" icon={<Trash size={16} />} onClick={removeAvatar}>
+                削除
+              </Button>
+            )}
+          </div>
+        </div>
+        {/* プロフィール画面で編集されたときも、新しい内容で作り直す */}
+        <ProfileForm key={`${me.displayName}
+${me.bio}`} me={me}>
           <TextField label="ユーザーID（自動で割り振られ、変更できません）" value={`@${me.handle}`} readOnly disabled />
-          <TextArea
-            label="自己紹介"
-            value={bio}
-            onChange={(e) => setBio(e.target.value)}
-            maxLength={LIMITS.bio}
-            counter={`${bio.length} / ${LIMITS.bio}`}
-            error={errors.bio}
-            rows={3}
-          />
-          <Button type="submit" variant="accent" loading={saving}>
-            保存する
-          </Button>
-        </form>
+        </ProfileForm>
       </Card>
     </section>
   );
 }
 
 function DisplaySection() {
-  const [mode, setMode] = useThemeMode();
   const [light, setLight] = useDynamicLight();
   return (
     <section>
       <SectionTitle>表示</SectionTitle>
-      <Card className="flex flex-col gap-4">
-        <Segmented<ThemeMode>
-          ariaLabel="配色"
-          value={mode}
-          onChange={setMode}
-          options={[
-            { value: "system", label: <span className="inline-flex items-center gap-1"><Monitor size={14} />自動</span> },
-            { value: "light", label: <span className="inline-flex items-center gap-1"><Sun size={14} />ライト</span> },
-            { value: "dark", label: <span className="inline-flex items-center gap-1"><Moon size={14} />ダーク</span> },
-          ]}
-        />
+      <Card>
         <Toggle
           checked={light}
           onChange={async (v) => {
@@ -130,7 +97,7 @@ function DisplaySection() {
             setLight(v);
           }}
           label="光の向きを動かす"
-          description="端末の傾きや指の位置に合わせて、影とガラスの反射が動きます"
+          description="端末の傾きや指の位置に合わせて、影の向きが動きます"
         />
       </Card>
     </section>
@@ -177,7 +144,7 @@ function AccountSection({ me }: { me: Me }) {
 function PasswordSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [currentPassword, setCurrent] = useState("");
   const [newPassword, setNext] = useState("");
-  const [errors, setErrors] = useState<Fields>({});
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const toast = useToast();
 
@@ -192,8 +159,9 @@ function PasswordSheet({ open, onClose }: { open: boolean; onClose: () => void }
       setNext("");
       onClose();
     } catch (err) {
-      setErrors(fieldsOf(err));
-      if (!Object.keys(fieldsOf(err)).length) toast.error(err instanceof ApiError ? err.message : "変更できませんでした");
+      const fields = fieldErrors(err);
+      setErrors(fields);
+      if (!Object.keys(fields).length) toast.error(err instanceof ApiError ? err.message : "変更できませんでした");
     } finally {
       setSaving(false);
     }

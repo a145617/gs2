@@ -3,7 +3,6 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { KeyRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { TextField } from "@/components/ui/field";
@@ -34,16 +33,11 @@ export function AccessForm() {
 
   return (
     <Card className="flex flex-col gap-5 p-6">
-      <div className="flex items-start gap-3">
-        <span className="neu-inset neu-sm flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] text-accent">
-          <KeyRound size={20} />
-        </span>
-        <div>
-          <h1 className="text-lg font-bold text-ink">合言葉を入力してください</h1>
-          <p className="mt-0.5 text-xs leading-relaxed text-ink-3">
-            このサービスは試験公開中です。招待された方にお伝えしている合言葉を入力すると使えるようになります。
-          </p>
-        </div>
+      <div className="text-center">
+        <h1 className="title text-lg">合言葉を入力してください</h1>
+        <p className="mt-1.5 text-[13px] leading-relaxed text-ink-2">
+          このサービスは試験公開中です。招待された方にお伝えしている合言葉を入力すると使えるようになります。
+        </p>
       </div>
       <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
         <TextField
@@ -57,7 +51,7 @@ export function AccessForm() {
           required
           data-testid="access-code"
         />
-        <Button type="submit" variant="accent" loading={loading} data-testid="access-submit">
+        <Button type="submit" variant="accent" size="lg" loading={loading} data-testid="access-submit">
           はじめる
         </Button>
       </form>

@@ -53,7 +53,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               <div
                 key={t.id}
                 role={t.kind === "error" ? "alert" : "status"}
-                className="glass-strong animate-fade-up pointer-events-auto flex max-w-md items-center gap-3 rounded-2xl px-4 py-3 text-sm text-ink"
+                className="glass-strong animate-fade-up pointer-events-auto flex max-w-md items-center gap-3 rounded-[26px] py-3 pr-5 pl-3.5 text-sm text-ink"
               >
                 <span
                   className={clsx(

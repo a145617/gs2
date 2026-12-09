@@ -99,7 +99,7 @@ export type ThemeDTO = {
   template: import("./templates").TemplateKey;
   /** 表示テンプレートの名前（窓・額縁 など） */
   templateName: string;
-  /** お題の色（UIのアクセント色にも使う） */
+  /** お題の色（写真の表示テンプレートの効果に使う） */
   accent: string;
   startsAt: string;
   endsAt: string;
@@ -181,6 +181,9 @@ export type FeedItemDebug = {
 };
 
 export type FeedPost = PostDTO & { feedSection: "following" | "discover"; feedDebug?: FeedItemDebug };
+
+/** ホームの上に並べる、フォロー中の人。todayPostId は今日のお題への最新の投稿（まだなら null） */
+export type FollowingToday = PostAuthor & { todayPostId: string | null };
 
 // ------------------------------------------------------------------ イベント
 export type EventColor = {

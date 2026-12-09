@@ -3,8 +3,9 @@ import { db } from "../db/client";
 import { bookmarks, comments, follows, hashtags, likes, mutes, postHashtags, postViews, posts, themes, users } from "../db/schema";
 import { getCurrentTheme } from "./themes";
 import { getGateInfo, hydratePosts, isLocked, type ViewerCtx } from "./posts";
+import { mediaUrl } from "../storage";
 import { colorSimilarity, type ColorFeatures } from "@/lib/color";
-import type { FeedItemDebug, FeedPage } from "@/lib/types";
+import type { FeedItemDebug, FeedPage, FollowingToday } from "@/lib/types";
 
 // =============================================================================
 // フィード（ホームのスクロール表示）
@@ -20,6 +21,8 @@ const FOLLOW_WINDOW = 3 * DAY;
 const CANDIDATE_WINDOW = 14 * DAY;
 const MAX_CANDIDATES = 400;
 const MAX_FOLLOWING = 60;
+/** ホームの上に並べるアイコンの数 */
+const MAX_FOLLOWING_ICONS = 30;
 export const FEED_PAGE = 8;
 
 // ------------------------------------------------------------------ 乱数
@@ -306,4 +309,28 @@ export async function getFeedPage(
     total: order.ids.length,
     lockedCount: ordered.filter((r) => isLocked(r, viewer, gate)).length,
   };
+}
+
+/**
+ * ホームの上に並べる、フォロー中の人。
+ * 今日のお題に投稿した人を先に（新しい順）、まだの人はその後に（フォローした順に新しい人から）並べる。
+ */
+export async function listFollowingToday(viewer: ViewerCtx, at: Date): Promise<FollowingToday[]> {
+  const theme = await getCurrentTheme(at);
+  const latest = db
+    .selectDistinctOn([posts.userId], { userId: posts.userId, postId: posts.id, postedAt: posts.createdAt })
+    .from(posts)
+    .where(and(eq(posts.themeId, theme.id), eq(posts.status, "visible"), lte(posts.createdAt, at)))
+    .orderBy(posts.userId, desc(posts.createdAt))
+    .as("latest");
+  const mutedSub = db.select({ id: mutes.mutedUserId }).from(mutes).where(eq(mutes.userId, viewer.id));
+  const rows = await db
+    .select({ id: users.id, handle: users.handle, displayName: users.displayName, avatarKey: users.avatarKey, todayPostId: latest.postId })
+    .from(follows)
+    .innerJoin(users, eq(users.id, follows.followeeId))
+    .leftJoin(latest, eq(latest.userId, users.id))
+    .where(and(eq(follows.followerId, viewer.id), eq(users.status, "active"), notInArray(users.id, mutedSub)))
+    .orderBy(sql`${latest.postedAt} desc nulls last`, desc(follows.createdAt))
+    .limit(MAX_FOLLOWING_ICONS);
+  return rows.map(({ avatarKey, ...u }) => ({ ...u, avatarUrl: mediaUrl(avatarKey) }));
 }
