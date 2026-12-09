@@ -7,6 +7,9 @@ test.describe("毎朝5時のお題", () => {
     const card = page.getByTestId("today-theme");
     await expect(card).toBeVisible();
     await expect(page.getByTestId("theme-title")).not.toBeEmpty();
+    // お題は白い札の中央に表示する
+    await expect(page.getByTestId("theme-title")).toHaveCSS("justify-content", "center");
+    await expect(page.getByTestId("theme-title")).toHaveCSS("text-align", "center");
     await expect(card).toContainText("のお題");
     await expect(card).toContainText(/次のお題まで\s*\d+:\d{2}:\d{2}/);
     await expect(card.getByRole("link", { name: "このお題で撮る" })).toHaveAttribute("href", "/camera");
