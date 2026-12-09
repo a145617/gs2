@@ -2,10 +2,24 @@ import type { NextConfig } from "next";
 
 const isProd = process.env.NODE_ENV === "production";
 
+/**
+ * 保存した画像を S3 互換ストレージ（Cloudflare R2 など）の公開URLから直接読むときは、その配信元の画像も許可する。
+ * （ビルドのときの値が使われるので、S3_PUBLIC_URL を変えたらビルドし直す）
+ */
+function mediaOrigin(): string | null {
+  if (process.env.STORAGE_DRIVER !== "s3" || !process.env.S3_PUBLIC_URL) return null;
+  try {
+    const url = new URL(process.env.S3_PUBLIC_URL.trim());
+    return url.protocol === "https:" || url.protocol === "http:" ? url.origin : null;
+  } catch {
+    return null;
+  }
+}
+
 // 本番のみ Content-Security-Policy を付ける（開発時はHMRがevalを使うため）
 const csp = [
   "default-src 'self'",
-  "img-src 'self' data: blob:",
+  ["img-src 'self' data: blob:", mediaOrigin()].filter(Boolean).join(" "),
   "media-src 'self' blob:",
   "connect-src 'self'",
   "font-src 'self'",

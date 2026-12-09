@@ -27,8 +27,15 @@ import { nextThemeChange, themeDayKey } from "@/lib/time";
 
 export type SelfTestResult = { id: string; name: string; ok: boolean; detail: string; ms: number };
 
-/** 保存先が使えないときの、原因と対処の説明 */
+/** 保存先が使えないときの、原因と対処の説明（デバッグモードでは誰でも見られるので、接続先や鍵は書かない） */
 function storageAdvice(e: StorageUnavailableError): string {
+  if (env.storageDriver === "s3") {
+    return (
+      `S3 互換ストレージを使えません（${e.original}）。` +
+      "S3_ENDPOINT・S3_REGION・S3_BUCKET・S3_ACCESS_KEY_ID・S3_SECRET_ACCESS_KEY を確認してください" +
+      "（Cloudflare R2 なら S3_REGION は auto、API トークンには対象のバケットへの Object Read & Write の権限が必要です）"
+    );
+  }
   if (e.reason === "suspended") {
     return (
       `Vercel Blob のストアが停止しています（${e.original}）。` +
@@ -38,6 +45,30 @@ function storageAdvice(e: StorageUnavailableError): string {
     );
   }
   return `Vercel Blob に接続できません（${e.original}）。BLOB_READ_WRITE_TOKEN と BLOB_ACCESS の設定を確認してください`;
+}
+
+/** 公開URL（S3_PUBLIC_URL）から、保存したファイルをブラウザと同じように（署名なしで）読めるか */
+async function checkPublicUrl(base: string, key: string, expected: Buffer) {
+  const hint =
+    "バケットの公開設定（Cloudflare R2 なら、バケットの Settings で Public Development URL を有効にする）と、" +
+    "表示された URL が S3_PUBLIC_URL と同じかを確認してください";
+  let res: Response;
+  try {
+    res = await fetch(`${base}/${key}`, { cache: "no-store", signal: AbortSignal.timeout(15_000) });
+  } catch (e) {
+    throw new Error(`公開用の URL（S3_PUBLIC_URL）に接続できません（${e instanceof Error ? e.message : String(e)}）。${hint}`);
+  }
+  assert(res.ok, `公開用の URL（S3_PUBLIC_URL）から読み出せません（HTTP ${res.status}）。${hint}`);
+  const bytes = Buffer.from(await res.arrayBuffer());
+  assert(bytes.equals(expected), "公開用の URL（S3_PUBLIC_URL）から読んだ内容が、保存した内容と違います。同じバケットを指しているか確認してください");
+}
+
+/** 保存した画像をどこから配信しているか */
+function storageDeliveryNote(publicUrl: string | null): string {
+  if (publicUrl) return "。画像はブラウザが公開URLから直接読み込みます（公開URLからの読み出しも確認）";
+  if (env.storageDriver !== "s3") return "";
+  if (process.env.S3_PUBLIC_URL?.trim()) return "。S3_PUBLIC_URL が https:// で始まっていないため使わず、画像はアプリの /media から配信しています";
+  return "。S3_PUBLIC_URL が無いため、画像はアプリの /media から配信しています（アプリのサーバーの転送量を使います）";
 }
 
 type Check = { id: string; name: string; run: () => Promise<string> };
@@ -70,6 +101,7 @@ const CHECKS: Check[] = [
     run: async () => {
       const key = `selftest/${randomId(16)}.txt`;
       const body = Buffer.from(`hitokoma selftest ${Date.now()}`);
+      const publicUrl = env.mediaPublicUrl;
       try {
         await putObject(key, body, "text/plain");
         const got = await getObject(key);
@@ -77,12 +109,16 @@ const CHECKS: Check[] = [
         const bytes =
           got.body instanceof Uint8Array ? Buffer.from(got.body) : Buffer.from(await new Response(got.body as ReadableStream).arrayBuffer());
         assert(bytes.equals(body), "読み出した内容が保存した内容と違います");
-        await deleteObject(key);
+        // ブラウザが直接読みに行く公開URLからも、同じ内容が読めるか
+        if (publicUrl) await checkPublicUrl(publicUrl, key, body);
       } catch (e) {
         if (e instanceof StorageUnavailableError) throw new Error(storageAdvice(e));
         throw e;
+      } finally {
+        await deleteObject(key);
       }
-      return `${env.storageDriver === "blob" ? "Vercel Blob" : "ローカル（.data/uploads）"} に ${body.length} バイトを保存して読み出し、削除`;
+      const where = { blob: "Vercel Blob", s3: "S3 互換ストレージ", local: "ローカル（.data/uploads）" }[env.storageDriver];
+      return `${where} に ${body.length} バイトを保存して読み出し、削除${storageDeliveryNote(publicUrl)}`;
     },
   },
   {
