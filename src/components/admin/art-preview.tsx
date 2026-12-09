@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import type { PixelArt } from "@/lib/pixel-art";
+import { CELL_ASPECT, type PixelArt } from "@/lib/pixel-art";
 
-/** ピクセルアートの見本（マス目を色で塗った小さな絵） */
+/** ピクセルアートの見本（縦長のマス目を色で塗った小さな絵。size は長いほうの辺） */
 export function ArtPreview({ art, size = 160, className }: { art: PixelArt; size?: number; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
@@ -19,14 +19,15 @@ export function ArtPreview({ art, size = 160, className }: { art: PixelArt; size
     }
   }, [art]);
 
-  const scale = size / Math.max(art.w, art.h);
+  const h = art.h / CELL_ASPECT;
+  const scale = size / Math.max(art.w, h);
   return (
     <canvas
       ref={ref}
       role="img"
       aria-label={`${art.w}×${art.h}マスの絵（${art.palette.map((p) => p.name).join("・")}）`}
       className={className}
-      style={{ width: art.w * scale, height: art.h * scale, imageRendering: "pixelated", borderRadius: 10 }}
+      style={{ width: art.w * scale, height: h * scale, imageRendering: "pixelated", borderRadius: 6 }}
     />
   );
 }

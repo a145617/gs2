@@ -4,13 +4,13 @@ import { assertSameOrigin } from "@/server/http/csrf";
 import { requireDebug } from "@/server/http/debug";
 import { now } from "@/server/clock";
 import { toEventDTO } from "@/server/services/events";
-import { triggerAutoEvent } from "@/server/services/debug";
+import { triggerDailyEvent } from "@/server/services/debug";
 
-/** デバッグ: 「不定期の自動開催」を今すぐ発生させる */
+/** デバッグ: 毎朝5時に始まるモザイクアートを、今すぐ新しい絵で始める */
 export const POST = route(async (req: NextRequest) => {
   assertSameOrigin(req);
   await requireDebug(req);
   const at = await now();
-  const ev = await triggerAutoEvent(at);
+  const ev = await triggerDailyEvent(at);
   return json({ event: await toEventDTO(ev, at) }, { status: 201 });
 });

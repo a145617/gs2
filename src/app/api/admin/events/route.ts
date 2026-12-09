@@ -12,7 +12,7 @@ import {
   createEvent,
   DEFAULT_EVENT_HOURS,
   endActiveEvents,
-  getAutoSchedule,
+  getDailySchedule,
   listAllEvents,
   notifyEventStart,
   toEventDTO,
@@ -22,14 +22,14 @@ import { PRESET_KEYS, PRESETS, type PixelArt } from "@/lib/pixel-art";
 
 const HOUR = 3600_000;
 
-/** イベントの一覧（予約・開催中・終了）と自動開催の予定 */
+/** イベントの一覧（予約・開催中・終了）と、毎日のモザイクアートの設定 */
 export const GET = route(async (req: NextRequest) => {
   await requireAdmin(req);
   const at = await now();
-  const [items, auto] = await Promise.all([listAllEvents(at), getAutoSchedule()]);
+  const [items, daily] = await Promise.all([listAllEvents(at), getDailySchedule(at)]);
   return json({
     items,
-    auto,
+    daily,
     presets: PRESET_KEYS.map((key) => ({ key, name: PRESETS[key].name, description: PRESETS[key].description })),
     serverNow: at.toISOString(),
   });

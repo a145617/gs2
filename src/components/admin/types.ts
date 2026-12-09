@@ -41,7 +41,7 @@ export type PoolEntry = {
 
 export type AdminEvents = {
   items: EventDTO[];
-  auto: { enabled: boolean; nextAutoAt: string | null };
+  daily: { enabled: boolean; nextAt: string | null };
   presets: { key: string; name: string; description: string }[];
   serverNow: string;
 };
@@ -49,7 +49,7 @@ export type AdminEvents = {
 export type AdminSettings = {
   dailyPostLimit: number | null;
   autoHideReports: number;
-  eventAuto: { enabled: boolean; nextAutoAt: string | null };
+  dailyMosaic: boolean;
 };
 
 export type ArtPreviewResponse = { art: PixelArt };

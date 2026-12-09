@@ -12,9 +12,9 @@ import { Sheet } from "@/components/ui/sheet";
 import { PageSpinner } from "@/components/ui/spinner";
 import { PostGrid } from "@/components/post/post-grid";
 import { PostAuthorRow } from "@/components/post/post-parts";
-import { useServerSkew } from "@/lib/client/theme";
-import { formatJstDateTime } from "@/lib/time";
-import type { EventCellDTO, EventDetailResponse, PostDTO } from "@/lib/types";
+import { useEventDetail } from "@/lib/client/event";
+import { formatJstDateTime, formatJstTime } from "@/lib/time";
+import type { EventCellDTO, PostDTO } from "@/lib/types";
 
 const STATUS_LABEL = { upcoming: "開催前", active: "開催中", completed: "完成！", ended: "終了" } as const;
 
@@ -54,8 +54,7 @@ function CellPostSheet({ cell, onClose }: { cell: EventCellDTO | null; onClose: 
 
 /** イベントの画面（ピクセルアート・担当色・進み具合） */
 export function EventView({ eventId, showCamera = true }: { eventId: string; showCamera?: boolean }) {
-  const { data, error } = useSWR<EventDetailResponse>(`/api/events/${eventId}`, { refreshInterval: 20_000 });
-  const skew = useServerSkew(data?.serverNow);
+  const { data, error, skew } = useEventDetail(eventId);
   const [tapped, setTapped] = useState<EventCellDTO | null>(null);
   if (error) return <p className="text-sm text-danger">イベントを読み込めませんでした</p>;
   if (!data) return <PageSpinner label="ピクセルアートを読み込み中…" />;
@@ -95,6 +94,7 @@ export function EventView({ eventId, showCamera = true }: { eventId: string; sho
         </div>
         <p className="text-[11px] text-ink-3">
           {formatJstDateTime(event.startsAt)} 〜 {formatJstDateTime(event.endsAt)}
+          {event.source === "auto" && ` ・ 完成予定 ${formatJstTime(event.dueAt)}`}
         </p>
       </Card>
 

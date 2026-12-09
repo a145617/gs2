@@ -87,6 +87,9 @@ test.describe("デバッグモード", () => {
 
   test("イベントを今すぐ開始し、テスト用ユーザーの写真でマスを埋めて完成させられる", async ({ page }) => {
     await signup(page, { name: "イベントを確認する人" });
+    // 今日のモザイクアートを先に開催済みにしておく（まだなら、イベントを終えたあとに始まるため）
+    expect((await page.request.delete("/api/debug/events")).status()).toBe(200);
+    expect((await page.request.get("/api/events/current")).status()).toBe(200);
     await open(page, "/debug");
     await page.getByLabel("マス目の大きさ").selectOption("4");
     await page.getByTestId("debug-event-start").click();

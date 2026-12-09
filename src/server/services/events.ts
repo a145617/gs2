@@ -1,20 +1,26 @@
-import { and, asc, desc, eq, gt, gte, isNotNull, isNull, lte, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, gte, isNotNull, isNull, lt, lte, ne, sql } from "drizzle-orm";
 import sharp from "sharp";
 import { db } from "../db/client";
 import { eventCells, eventParticipants, events, notifications, posts, users, type EventRow } from "../db/schema";
 import { badRequest, conflict, notFound } from "../http/respond";
-import { processPostImage } from "../images";
+import { mosaicTileWidth, processPostImage } from "../images";
 import { getSetting, setSetting } from "../settings";
 import { insertPost, deletePostImages, hydratePosts, type CreatePostInput, type ViewerCtx } from "./posts";
 import { colorCoverage } from "@/lib/color";
-import { pixelize, PRESETS, PRESET_KEYS, type PixelArt } from "@/lib/pixel-art";
+import { CELL_ASPECT, pixelize, PRESETS, PRESET_KEYS, type PixelArt } from "@/lib/pixel-art";
+import { currentThemeDayStart, MOSAIC_DUE_HOUR, nextThemeChange, THEME_CHANGE_HOUR } from "@/lib/time";
 import type { CurrentEventResponse, EventCellDTO, EventColor, EventDTO, EventDetailResponse, EventPostResult, MyEventColor } from "@/lib/types";
 
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
-export const DEFAULT_EVENT_HOURS = 72;
-const NEXT_AUTO_KEY = "events.nextAutoAt";
-const AUTO_ENABLED_KEY = "events.autoEnabled";
+/** 管理者がイベントを開催するときの既定の長さ */
+export const DEFAULT_EVENT_HOURS = 24;
+const DAILY_ENABLED_KEY = "events.autoEnabled";
+/** 毎日のモザイクアートを二重に作らないためのロックの番号（値に意味はない） */
+const DAILY_LOCK = 20261209;
+
+/** トランザクションの中でも外でも使えるDB */
+type Executor = Pick<typeof db, "select" | "insert" | "transaction">;
 
 // ------------------------------------------------------------------ 状態・表示用データ
 export function eventStatus(e: Pick<EventRow, "startsAt" | "endsAt" | "completedAt">, at: Date): EventDTO["status"] {
@@ -22,6 +28,16 @@ export function eventStatus(e: Pick<EventRow, "startsAt" | "endsAt" | "completed
   if (e.endsAt <= at) return "ended";
   if (e.completedAt) return "completed";
   return "active";
+}
+
+/**
+ * 完成予定時刻。毎日のモザイクアートはその日の16時（間に合わなければ、翌朝5時まで受け付ける）、
+ * 管理者・デバッグのイベントは終了時刻。
+ */
+export function eventDueAt(e: Pick<EventRow, "source" | "startsAt" | "endsAt">): Date {
+  if (e.source !== "auto") return e.endsAt;
+  const due = new Date(currentThemeDayStart(e.startsAt).getTime() + (MOSAIC_DUE_HOUR - THEME_CHANGE_HOUR) * HOUR);
+  return due > e.startsAt && due < e.endsAt ? due : e.endsAt;
 }
 
 async function colorStats(eventId: string) {
@@ -41,9 +57,9 @@ export async function toEventDTO(e: EventRow, at: Date): Promise<EventDTO> {
   const [stats, [p]] = await Promise.all([
     colorStats(e.id),
     db
-      .select({ n: sql<number>`count(*)::int` })
-      .from(eventParticipants)
-      .where(eq(eventParticipants.eventId, e.id)),
+      .select({ n: sql<number>`count(distinct ${eventCells.userId})::int` })
+      .from(eventCells)
+      .where(and(eq(eventCells.eventId, e.id), isNotNull(eventCells.postId))),
   ]);
   const palette: EventColor[] = e.palette.map((c, index) => ({
     index,
@@ -63,6 +79,7 @@ export async function toEventDTO(e: EventRow, at: Date): Promise<EventDTO> {
     deltaE: e.deltaE,
     startsAt: e.startsAt.toISOString(),
     endsAt: e.endsAt.toISOString(),
+    dueAt: eventDueAt(e).toISOString(),
     completedAt: e.completedAt?.toISOString() ?? null,
     status: eventStatus(e, at),
     totalCells: palette.reduce((a, c) => a + c.total, 0),
@@ -86,12 +103,12 @@ export type EventInput = {
   createdById?: string | null;
 };
 
-export async function createEvent(input: EventInput): Promise<EventRow> {
+export async function createEvent(input: EventInput, ex: Executor = db): Promise<EventRow> {
   const { art } = input;
   if (art.w < 2 || art.h < 2 || art.w > 64 || art.h > 64) throw badRequest("マス目は 2〜64 の範囲で指定してください");
   if (art.cells.length !== art.w * art.h) throw badRequest("絵のデータが正しくありません");
   if (input.endsAt <= input.startsAt) throw badRequest("終了時刻は開始時刻より後にしてください");
-  return db.transaction(async (tx) => {
+  return ex.transaction(async (tx) => {
     const [ev] = await tx
       .insert(events)
       .values({
@@ -125,19 +142,21 @@ export function buildPreset(presetKey: string, w: number, h: number): PixelArt {
 /** 管理者がアップロードした画像から、ピクセルアートを作る */
 export async function artFromImage(image: Buffer, w: number, h: number, colors: number): Promise<PixelArt> {
   try {
-    const { data } = await sharp(image, { limitInputPixels: 80_000_000 })
+    // マスは縦長なので、先に出来上がりの縦横比で切り抜いてから、1マス1画素に縮める（絵がゆがまないように）
+    const scale = 16;
+    const cropped = await sharp(image, { limitInputPixels: 80_000_000 })
       .rotate()
-      .resize(w, h, { fit: "cover", position: "attention" })
-      .removeAlpha()
-      .raw()
-      .toBuffer({ resolveWithObject: true });
+      .resize(w * scale, Math.round((h * scale) / CELL_ASPECT), { fit: "cover", position: "attention" })
+      .png()
+      .toBuffer();
+    const data = await sharp(cropped).resize(w, h, { fit: "fill" }).removeAlpha().raw().toBuffer();
     return pixelize(data, w, h, Math.max(2, Math.min(12, colors)));
   } catch {
     throw badRequest("画像を読み込めませんでした");
   }
 }
 
-/** 指定したユーザーたちにイベントのお知らせを送る */
+/** 指定したユーザーたちにモザイクアートのお知らせを送る */
 async function notifyUsers(userIds: string[], data: Record<string, unknown>, at: Date) {
   for (let i = 0; i < userIds.length; i += 500) {
     const chunk = userIds.slice(i, i + 500);
@@ -162,19 +181,7 @@ export async function notifyEventStart(ev: EventRow) {
   );
 }
 
-// ------------------------------------------------------------------ 自動開催（1週間に1度程度、不定期）
-function randomBetween(a: number, b: number) {
-  return a + Math.random() * (b - a);
-}
-
-/** 次の自動開催の日時（JST 9〜20時のどこか） */
-function pickNextAuto(from: Date, minDays: number, maxDays: number): Date {
-  const t = new Date(from.getTime() + randomBetween(minDays, maxDays) * DAY);
-  const jst = new Date(t.getTime() + 9 * HOUR);
-  jst.setUTCHours(Math.floor(randomBetween(9, 21)), Math.floor(randomBetween(0, 60)), 0, 0);
-  return new Date(jst.getTime() - 9 * HOUR);
-}
-
+// ------------------------------------------------------------------ 毎日のモザイクアート（朝5時に始まり、翌朝5時まで受け付ける）
 async function activeUserCount(at: Date): Promise<number> {
   const [row] = await db
     .select({ n: sql<number>`count(distinct ${posts.userId})::int` })
@@ -183,67 +190,76 @@ async function activeUserCount(at: Date): Promise<number> {
   return row?.n ?? 0;
 }
 
-/** 参加しそうな人数に合わせたマス目の大きさ（8〜24） */
+/** 1日で埋められるマス目の大きさ（6×6〜24×24）。最近投稿した人が1人2枚ほど撮れば完成する数にする */
 export async function suggestedGridSize(at: Date): Promise<number> {
   const n = await activeUserCount(at);
-  const target = Math.max(64, Math.min(576, n * 6));
-  return Math.max(8, Math.min(24, Math.round(Math.sqrt(target))));
+  return Math.max(6, Math.min(24, Math.round(Math.sqrt(n * 2))));
 }
 
-export async function startAutoEvent(at: Date): Promise<EventRow> {
-  const presetKey = PRESET_KEYS[Math.floor(Math.random() * PRESET_KEYS.length)];
-  const size = await suggestedGridSize(at);
+/** その日の絵を選ぶ（最近使った絵は避ける） */
+async function pickPreset(): Promise<string> {
+  const recent = await db
+    .select({ key: events.presetKey })
+    .from(events)
+    .where(eq(events.source, "auto"))
+    .orderBy(desc(events.startsAt))
+    .limit(Math.floor(PRESET_KEYS.length * 0.7));
+  const used = new Set(recent.map((r) => r.key));
+  const candidates = PRESET_KEYS.filter((k) => !used.has(k));
+  return candidates[Math.floor(Math.random() * candidates.length)];
+}
+
+/** 時刻 at の日のモザイクアートの内容（始まりは既定でその日の朝5時） */
+async function dailyEventInput(at: Date, startsAt = currentThemeDayStart(at)): Promise<EventInput> {
+  const [presetKey, size] = await Promise.all([pickPreset(), suggestedGridSize(at)]);
   const preset = PRESETS[presetKey];
-  const ev = await createEvent({
+  return {
     title: preset.name,
     description: `${preset.description}。指定された色が多く写った写真で、みんなで1枚の絵を完成させよう。`,
     art: preset.build(size, size),
-    startsAt: at,
-    endsAt: new Date(at.getTime() + DEFAULT_EVENT_HOURS * HOUR),
+    startsAt,
+    endsAt: nextThemeChange(at),
     source: "auto",
     presetKey,
-  });
-  await notifyEventStart(ev);
-  return ev;
+  };
+}
+
+/** その日のモザイクアートがもう作られているか（早めに終了させたものも含む） */
+async function hasDailyEvent(at: Date, ex: Executor = db): Promise<boolean> {
+  const rows = await ex
+    .select({ id: events.id })
+    .from(events)
+    .where(and(eq(events.source, "auto"), gte(events.startsAt, currentThemeDayStart(at)), lt(events.startsAt, nextThemeChange(at))))
+    .limit(1);
+  return rows.length > 0;
 }
 
 /**
- * 自動開催の確認（アクセスのたびに呼ぶ。cron 不要）。
- * 予定日時を過ぎていて開催中のイベントが無ければ、新しいイベントを始める。
+ * 毎日のモザイクアートを（無ければ）始める。朝5時以降の最初のアクセスで1つだけ作る（cron 不要）。
+ * 管理者のイベントの開催中は始めず、終わったあとに始める。早めに終了させた日は作り直さない。
  */
-export async function ensureAutoEvent(at: Date): Promise<void> {
-  const enabled = await getSetting<boolean>(AUTO_ENABLED_KEY, true);
-  if (!enabled) return;
-  const raw = await getSetting<string | null>(NEXT_AUTO_KEY, null);
-  if (!raw) {
-    await setSetting(NEXT_AUTO_KEY, pickNextAuto(at, 1, 7).toISOString());
-    return;
-  }
-  const next = new Date(raw);
-  if (at < next) return;
-  // 同時アクセスで二重に始めないよう、予定日時を先に更新できた1回だけが開始する
-  const nextNext = pickNextAuto(at, 5, 9).toISOString();
-  const updated = await db.execute(sql`
-    UPDATE app_settings SET value = to_jsonb(${nextNext}::text), updated_at = now()
-    WHERE key = ${NEXT_AUTO_KEY} AND value = to_jsonb(${raw}::text)
-    RETURNING key
-  `);
-  if (updated.length === 0) return;
-  const active = await findCurrentEvent(at);
-  if (!active) await startAutoEvent(at);
+export async function ensureDailyEvent(at: Date): Promise<void> {
+  if ((await findCurrentEvent(at)) || !(await isDailyEnabled()) || (await hasDailyEvent(at))) return;
+  const input = await dailyEventInput(at);
+  await db.transaction(async (tx) => {
+    // 同時にアクセスした人がいても1つだけになるよう、順番に確かめる
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(${DAILY_LOCK})`);
+    if (!(await hasDailyEvent(at, tx))) await createEvent(input, tx);
+  });
 }
 
-export async function getAutoSchedule() {
-  const [enabled, next] = await Promise.all([
-    getSetting<boolean>(AUTO_ENABLED_KEY, true),
-    getSetting<string | null>(NEXT_AUTO_KEY, null),
-  ]);
-  return { enabled, nextAutoAt: next };
+/** デバッグ: その日のモザイクアートを、新しい絵で今すぐ始める */
+export async function startDailyEvent(at: Date): Promise<EventRow> {
+  return createEvent(await dailyEventInput(at, at));
 }
 
-export async function setAutoSchedule(patch: { enabled?: boolean; nextAutoAt?: Date | null }) {
-  if (patch.enabled !== undefined) await setSetting(AUTO_ENABLED_KEY, patch.enabled);
-  if (patch.nextAutoAt !== undefined) await setSetting(NEXT_AUTO_KEY, patch.nextAutoAt ? patch.nextAutoAt.toISOString() : null);
+export const isDailyEnabled = () => getSetting<boolean>(DAILY_ENABLED_KEY, true);
+export const setDailyEnabled = (enabled: boolean) => setSetting(DAILY_ENABLED_KEY, enabled);
+
+/** 毎日の開催の設定と、次に始まる時刻 */
+export async function getDailySchedule(at: Date) {
+  const enabled = await isDailyEnabled();
+  return { enabled, nextAt: enabled ? nextThemeChange(at).toISOString() : null };
 }
 
 // ------------------------------------------------------------------ 取得
@@ -258,8 +274,14 @@ export async function findCurrentEvent(at: Date): Promise<EventRow | null> {
   return rows[0] ?? null;
 }
 
+/** 管理者が予約した、次のイベント */
 async function findUpcoming(at: Date): Promise<EventRow | null> {
-  const rows = await db.select().from(events).where(gt(events.startsAt, at)).orderBy(asc(events.startsAt)).limit(1);
+  const rows = await db
+    .select()
+    .from(events)
+    .where(and(gt(events.startsAt, at), ne(events.source, "auto")))
+    .orderBy(asc(events.startsAt))
+    .limit(1);
   return rows[0] ?? null;
 }
 
@@ -343,13 +365,22 @@ async function countMyCells(eventId: string, userId: string) {
   return row?.n ?? 0;
 }
 
-/** 予約されていたイベントが始まっていたら、開始のお知らせを送る（cron 不要） */
+/**
+ * 予約されていたイベントが始まっていたら、その日のモザイクアートを終えて、開始のお知らせを送る（cron 不要）。
+ * 毎日のモザイクアートは、いつもホームに出るのでお知らせを送らない。
+ */
 export async function ensureStartNotifications(at: Date): Promise<void> {
   const due = await db
     .select()
     .from(events)
-    .where(and(lte(events.startsAt, at), gt(events.endsAt, at), isNull(events.notifiedAt)));
-  for (const ev of due) await notifyEventStart(ev);
+    .where(and(ne(events.source, "auto"), lte(events.startsAt, at), gt(events.endsAt, at), isNull(events.notifiedAt)));
+  for (const ev of due) {
+    await db
+      .update(events)
+      .set({ endsAt: ev.startsAt })
+      .where(and(eq(events.source, "auto"), lt(events.startsAt, ev.startsAt), gt(events.endsAt, ev.startsAt)));
+    await notifyEventStart(ev);
+  }
 }
 
 /** 開催中のイベントをすべて終了する（新しいイベントを今すぐ始めるとき） */
@@ -395,13 +426,14 @@ export async function listAllEvents(at: Date) {
 }
 
 export async function getCurrentEventInfo(viewer: ViewerCtx, at: Date): Promise<CurrentEventResponse> {
-  await ensureAutoEvent(at);
   await ensureStartNotifications(at);
-  const [cur, upcoming] = await Promise.all([findCurrentEvent(at), findUpcoming(at)]);
+  await ensureDailyEvent(at);
+  const [cur, upcoming, daily] = await Promise.all([findCurrentEvent(at), findUpcoming(at), getDailySchedule(at)]);
   return {
     event: cur ? await toEventDTO(cur, at) : null,
     myColor: cur ? await myColorOf(cur, viewer.id, at) : null,
     upcoming: upcoming ? await toEventDTO(upcoming, at) : null,
+    nextDailyAt: daily.nextAt,
     serverNow: at.toISOString(),
   };
 }
@@ -448,7 +480,7 @@ export async function createEventPost(
 
   const colorIndex = await assignColor(ev.id, viewer.id);
   const target = ev.palette[colorIndex];
-  const processed = await processPostImage(image);
+  const processed = await processPostImage(image, { tileWidth: mosaicTileWidth(ev.gridW) });
   const coverage = colorCoverage(processed.analysis.data, 3, target.hex, ev.deltaE);
   if (coverage < ev.threshold) {
     throw badRequest(
@@ -481,7 +513,7 @@ export async function createEventPost(
   return { post, cellIndex: claimed[0].cell_index, coverage, completed };
 }
 
-/** すべてのマスが埋まっていたら完成にして、参加者全員に知らせる（完成させたのがこの呼び出しなら true） */
+/** すべてのマスが埋まっていたら完成にして、写真でマスを埋めた全員に知らせる（完成させたのがこの呼び出しなら true） */
 export async function completeIfFilled(ev: EventRow, at: Date): Promise<boolean> {
   const [{ remaining }] = await db
     .select({ remaining: sql<number>`count(*)::int` })
@@ -494,10 +526,14 @@ export async function completeIfFilled(ev: EventRow, at: Date): Promise<boolean>
     .where(and(eq(events.id, ev.id), isNull(events.completedAt)))
     .returning({ id: events.id });
   if (done.length === 0) return false;
-  const ps = await db.select({ id: eventParticipants.userId }).from(eventParticipants).where(eq(eventParticipants.eventId, ev.id));
+  const ps = await db
+    .selectDistinct({ id: users.id })
+    .from(eventCells)
+    .innerJoin(users, eq(users.id, eventCells.userId))
+    .where(eq(eventCells.eventId, ev.id));
   await notifyUsers(
     ps.map((p) => p.id),
-    { title: ev.title, eventId: ev.id, message: `イベント「${ev.title}」の絵が完成しました！ご協力ありがとうございました` },
+    { title: ev.title, eventId: ev.id, message: `モザイクアート「${ev.title}」が完成しました！ご協力ありがとうございました` },
     at,
   );
   return true;

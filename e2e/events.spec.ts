@@ -54,6 +54,29 @@ test.describe("イベント（色を集めてピクセルアートを完成さ�
     await expect(page.getByTestId("event-completed")).toBeVisible();
   });
 
+  test("毎日開催され、朝5時に新しい絵に切り替わる", async ({ page }) => {
+    await signup(page, { name: "毎日見る人" });
+    const current = async () => (await (await page.request.get("/api/events/current")).json()).event as { id: string; title: string; source: string };
+    try {
+      expect((await page.request.delete("/api/debug/events")).status()).toBe(200);
+      expect((await page.request.post("/api/debug/events/auto")).status()).toBe(201);
+      expect((await page.request.post("/api/debug/clock", { data: { type: "beforeRollover", seconds: 30 } })).status()).toBe(200);
+      const today = await current();
+      expect(today.source).toBe("auto");
+      await open(page, "/event");
+      await expect(page.getByTestId("event-view")).toContainText(today.title);
+      // 5時になると、次の日のモザイクアートに変わる
+      await expect(page.getByTestId("event-view")).not.toContainText(today.title, { timeout: 60_000 });
+      const next = await current();
+      expect(next.source).toBe("auto");
+      expect(next.id).not.toBe(today.id);
+      await expect(page.getByTestId("event-view")).toContainText(next.title);
+      await expect(page.getByTestId("event-progress")).toHaveText(/^0 \/ \d+$/);
+    } finally {
+      expect((await page.request.post("/api/debug/clock", { data: { type: "reset" } })).status()).toBe(200);
+    }
+  });
+
   test("参加者ごとに偏りなく色が割り当てられる", async ({ page, browser }) => {
     await signup(page, { name: "参加者1" });
     await startEvent(page, [

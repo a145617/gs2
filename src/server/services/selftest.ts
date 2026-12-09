@@ -79,12 +79,12 @@ const CHECKS: Check[] = [
         .withExif({ IFD0: { Make: "SelfTest", Model: "Cam", Software: "secret" } })
         .jpeg()
         .toBuffer();
-      const p = await processPostImage(jpeg);
+      const p = await processPostImage(jpeg, { tileWidth: 120 });
       const meta = await sharp(p.lg).metadata();
       assert(meta.format === "webp", "WebP に変換されていません");
       assert(p.width === size.width && p.height === size.height, `大きさが違います（${p.width}×${p.height}）`);
       assert(!meta.exif, "撮影情報（EXIF）が残っています");
-      assert(p.tile.startsWith("data:image/webp"), "イベント用の小さな画像が作られていません");
+      assert(p.tile?.startsWith("data:image/webp"), "モザイクアートのマス用の小さな画像が作られていません");
       return `「${photo.title}」: lg ${p.lg.length}B / md ${p.md.length}B / sm ${p.sm.length}B、EXIFなし、代表色 ${p.colors.dominant.join(" ")}`;
     },
   },
@@ -128,7 +128,7 @@ const CHECKS: Check[] = [
   },
   {
     id: "color",
-    name: "イベントの色の判定（指定の色が画面に多く写っているか）",
+    name: "モザイクアートの色の判定（指定の色が画面に多く写っているか）",
     run: async () => {
       // 赤い花の写真と星空の写真（Unsplash）で、指定の色の割合を測る
       const analysis = async (id: string) => (await processPostImage(await requireDemoPhoto(demoPhotoById(id) ?? DEMO_PHOTOS[0]))).analysis.data;

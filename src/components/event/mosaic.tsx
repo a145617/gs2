@@ -3,10 +3,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import { Minus, Plus, Maximize2 } from "lucide-react";
+import { CELL_ASPECT } from "@/lib/pixel-art";
 import type { EventCellDTO, EventDTO } from "@/lib/types";
 
 /**
- * イベントのピクセルアート。
+ * モザイクアート（縦長のマスを並べた絵）。
  * 埋まったマスは写真（担当色に染めて表示）、空いているマスは目標の色をうっすら表示する。
  * 指でつまんで拡大・ドラッグで移動、マスをタップするとその写真を開く。
  */
@@ -29,7 +30,8 @@ export function Mosaic({
   const [tilesVersion, setTilesVersion] = useState(0);
   const tiles = useRef(new Map<number, HTMLImageElement>());
 
-  const aspect = event.gridW / event.gridH;
+  const aspect = (event.gridW * CELL_ASPECT) / event.gridH;
+  const finished = !!event.completedAt;
   const colorOf = useMemo(() => event.palette.map((p) => p.hex), [event.palette]);
 
   // 写真（小さな画像）を読み込む
@@ -56,9 +58,10 @@ export function Mosaic({
     const draw = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const cssW = wrap.clientWidth;
-      const cell = Math.max(6, Math.ceil((cssW * dpr * 2) / event.gridW));
-      const w = cell * event.gridW;
-      const h = cell * event.gridH;
+      const cw = Math.max(6, Math.ceil((cssW * dpr * 2) / event.gridW));
+      const ch = Math.round(cw / CELL_ASPECT);
+      const w = cw * event.gridW;
+      const h = ch * event.gridH;
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w;
         canvas.height = h;
@@ -68,48 +71,51 @@ export function Mosaic({
       ctx.clearRect(0, 0, w, h);
       ctx.imageSmoothingEnabled = true;
       for (const c of cells) {
-        const x = (c.i % event.gridW) * cell;
-        const y = Math.floor(c.i / event.gridW) * cell;
+        const x = (c.i % event.gridW) * cw;
+        const y = Math.floor(c.i / event.gridW) * ch;
         const hex = colorOf[c.c] ?? "#888";
         const img = c.tile ? tiles.current.get(c.i) : undefined;
         if (img && img.complete && img.naturalWidth > 0) {
           ctx.globalCompositeOperation = "source-over";
           ctx.globalAlpha = 1;
-          ctx.drawImage(img, x, y, cell, cell);
+          // マスの縦横比に合わせて、中央を切り抜く
+          const s = Math.min(img.naturalWidth / cw, img.naturalHeight / ch);
+          ctx.drawImage(img, (img.naturalWidth - cw * s) / 2, (img.naturalHeight - ch * s) / 2, cw * s, ch * s, x, y, cw, ch);
           // 写真の明るさを残したまま、担当色に染める
           ctx.globalCompositeOperation = "color";
           ctx.globalAlpha = 0.72;
           ctx.fillStyle = hex;
-          ctx.fillRect(x, y, cell, cell);
+          ctx.fillRect(x, y, cw, ch);
           ctx.globalCompositeOperation = "source-over";
           ctx.globalAlpha = 1;
-        } else if (c.postId) {
+        } else if (c.postId || finished) {
+          // 写真を読み込み中、または完成したあとで写真が消されたマス
           ctx.fillStyle = hex;
-          ctx.fillRect(x, y, cell, cell);
+          ctx.fillRect(x, y, cw, ch);
         } else {
           const mine = highlightColor !== null && highlightColor !== undefined && c.c === highlightColor;
           ctx.globalAlpha = mine ? 0.42 : 0.17;
           ctx.fillStyle = hex;
-          ctx.fillRect(x, y, cell, cell);
+          ctx.fillRect(x, y, cw, ch);
           ctx.globalAlpha = mine ? 0.9 : 0.35;
           ctx.beginPath();
-          ctx.arc(x + cell / 2, y + cell / 2, Math.max(1, cell * (mine ? 0.16 : 0.08)), 0, Math.PI * 2);
+          ctx.arc(x + cw / 2, y + ch / 2, Math.max(1, cw * (mine ? 0.16 : 0.08)), 0, Math.PI * 2);
           ctx.fill();
           ctx.globalAlpha = 1;
         }
       }
       // マスの境目
-      if (cell >= 10) {
+      if (cw >= 10) {
         ctx.strokeStyle = "rgba(255,255,255,0.18)";
         ctx.lineWidth = 1;
         ctx.beginPath();
         for (let i = 1; i < event.gridW; i++) {
-          ctx.moveTo(i * cell + 0.5, 0);
-          ctx.lineTo(i * cell + 0.5, h);
+          ctx.moveTo(i * cw + 0.5, 0);
+          ctx.lineTo(i * cw + 0.5, h);
         }
         for (let j = 1; j < event.gridH; j++) {
-          ctx.moveTo(0, j * cell + 0.5);
-          ctx.lineTo(w, j * cell + 0.5);
+          ctx.moveTo(0, j * ch + 0.5);
+          ctx.lineTo(w, j * ch + 0.5);
         }
         ctx.stroke();
       }
@@ -118,7 +124,7 @@ export function Mosaic({
     const ro = new ResizeObserver(draw);
     ro.observe(wrap);
     return () => ro.disconnect();
-  }, [cells, colorOf, event.gridW, event.gridH, highlightColor, tilesVersion]);
+  }, [cells, colorOf, event.gridW, event.gridH, finished, highlightColor, tilesVersion]);
 
   function clampView(v: { scale: number; x: number; y: number }) {
     const wrap = wrapRef.current;

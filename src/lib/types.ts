@@ -204,11 +204,15 @@ export type EventDTO = {
   deltaE: number;
   startsAt: string;
   endsAt: string;
+  /** 完成予定時刻（毎日のモザイクアートはその日の16時、ほかのイベントは終了時刻と同じ） */
+  dueAt: string;
   completedAt: string | null;
   status: "upcoming" | "active" | "completed" | "ended";
   totalCells: number;
   filledCells: number;
+  /** 写真でマスを埋めた人の数 */
   participants: number;
+  /** auto は毎日のモザイクアート */
   source: "auto" | "admin" | "debug";
 };
 
@@ -239,8 +243,10 @@ export type EventPostResult = { post: PostDTO; cellIndex: number; coverage: numb
 export type CurrentEventResponse = {
   event: EventDTO | null;
   myColor: MyEventColor;
-  /** 次に予定されているイベント（あれば） */
+  /** 管理者が予約した次のイベント（あれば） */
   upcoming: EventDTO | null;
+  /** 次のモザイクアートが始まる時刻（毎日の開催を止めているときは null） */
+  nextDailyAt: string | null;
   serverNow: string;
 };
 

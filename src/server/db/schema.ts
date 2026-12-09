@@ -156,7 +156,7 @@ export const posts = pgTable(
     height: integer("height").notNull(),
     /** ぼかし表示用の小さなプレビュー（data URL） */
     placeholder: text("placeholder").notNull(),
-    /** イベントのピクセルアートに使う正方形の小さな画像（data URL、イベント投稿のみ） */
+    /** モザイクアートのマスに使う縦長の小さな画像（data URL、イベント投稿のみ） */
     tile: text("tile"),
     /** 色の特徴量（おすすめ表示に使う） */
     colors: jsonb("colors").$type<ColorFeatures>().notNull(),

@@ -19,9 +19,9 @@ type FillResult = { filled: number; remaining: number; completed: boolean };
 export function EventPanel({ status }: { status: DebugStatus }) {
   const { busy, run } = useDebugAction();
   const [preset, setPreset] = useState(PRESET_KEYS[0]);
-  const [size, setSize] = useState(8);
+  const [size, setSize] = useState(6);
   const ev = status.event;
-  const auto = status.eventAuto;
+  const { daily } = status;
   const fillMessage = (r: FillResult) =>
     r.completed ? "すべてのマスが埋まり、絵が完成しました！" : `${r.filled}マス埋めました（残り${r.remaining}マス）`;
 
@@ -30,7 +30,7 @@ export function EventPanel({ status }: { status: DebugStatus }) {
       id="event"
       icon={<Palette size={20} />}
       title="イベント"
-      description="ふだんは1週間に1度ほど不定期に始まるイベントを、今すぐ開催できます。テスト用ユーザーの写真でマスを埋めて、絵が完成するまでを確認できます。"
+      description="モザイクアートは毎朝5時に新しい絵で始まります。ここでは好きな絵・マス目で今すぐ開催し、テスト用ユーザーの写真でマスを埋めて、完成するまでを確認できます。"
     >
       {ev ? (
         <div>
@@ -61,7 +61,7 @@ export function EventPanel({ status }: { status: DebugStatus }) {
             ))}
           </Select>
           <Select label="マス目" value={String(size)} onChange={(e) => setSize(Number(e.target.value))} aria-label="マス目の大きさ">
-            {[4, 8, 12, 16, 24].map((n) => (
+            {[4, 6, 8, 12, 16, 24].map((n) => (
               <option key={n} value={n}>
                 {n}×{n}（{n * n}マス）
               </option>
@@ -75,7 +75,7 @@ export function EventPanel({ status }: { status: DebugStatus }) {
         onClick={() =>
           run(
             "start",
-            () => api<{ event: EventDTO }>("/api/debug/events", { method: "POST", json: { preset, size, hours: 72 } }),
+            () => api<{ event: EventDTO }>("/api/debug/events", { method: "POST", json: { preset, size } }),
             (r) => `イベント「${r.event.title}」を開始しました（開催中のイベントは終了しました）`,
           )
         }
@@ -120,16 +120,16 @@ export function EventPanel({ status }: { status: DebugStatus }) {
             run(
               "auto",
               () => api<{ event: EventDTO }>("/api/debug/events/auto", { method: "POST" }),
-              (r) => `自動開催のイベント「${r.event.title}」が始まりました`,
+              (r) => `今日のモザイクアート「${r.event.title}」が始まりました`,
             )
           }
           data-testid="debug-event-auto"
         >
-          自動開催を発生
+          今日の分を始める
         </Button>
       </div>
       <p className="text-xs leading-relaxed text-ink-3">
-        次の自動開催: {auto.enabled ? (auto.nextAutoAt ? formatJstDateTime(auto.nextAutoAt, true) : "未定") : "オフ"} ・
+        次のモザイクアート: {daily.nextAt ? formatJstDateTime(daily.nextAt) : "毎日の開催はオフ"}（時計を進めても確認できます）。
         疑似カメラを使うと、撮影画面に担当の色が大きく映ります。
         <Link href="/event" className="ml-1 text-accent">
           イベントを見る

@@ -1,18 +1,24 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { asc, eq } from "drizzle-orm";
+import sharp from "sharp";
 import { closeDb, db } from "@/server/db/client";
-import { events } from "@/server/db/schema";
+import { events, notifications, posts, users } from "@/server/db/schema";
 import {
+  artFromImage,
   assignColor,
   createEvent,
   createEventPost,
-  ensureAutoEvent,
+  endEventNow,
+  ensureDailyEvent,
   getCurrentEventInfo,
+  getDailySchedule,
   getEventDetail,
-  getAutoSchedule,
-  setAutoSchedule,
+  setDailyEnabled,
+  suggestedGridSize,
 } from "@/server/services/events";
+import { deletePost } from "@/server/services/posts";
 import { seedThemePool } from "@/server/services/themes";
-import { PRESETS, PRESET_KEYS, nameColor, pixelize, type PixelArt } from "@/lib/pixel-art";
+import { CELL_ASPECT, PRESETS, PRESET_KEYS, nameColor, pixelize, type PixelArt } from "@/lib/pixel-art";
 import { resetDb } from "./support/db";
 import { makeImage, makeUser } from "./support/factories";
 
@@ -44,7 +50,9 @@ describe("ピクセルアート", () => {
   it("プリセットはどの大きさでも作れる", () => {
     for (const key of PRESET_KEYS) {
       for (const [w, h] of [
-        [8, 8],
+        [4, 4],
+        [6, 6],
+        [10, 10],
         [24, 24],
       ]) {
         const art = PRESETS[key].build(w, h);
@@ -62,6 +70,20 @@ describe("ピクセルアート", () => {
     expect(art.palette.length).toBe(2);
     expect(art.palette.map((p) => p.name).sort()).toEqual(["赤", "青"].sort());
     expect(nameColor("#111111")).toBe("黒");
+  });
+
+  it("アップロードした画像は、縦長のマスに並べてもゆがまないように切り抜かれる", async () => {
+    // 450×600 の中央に直径300の円。縦長のマス（37.5×50）では、横8マス・縦6マスで丸く見える
+    const image = await sharp(
+      Buffer.from('<svg width="450" height="600"><rect width="450" height="600" fill="#f5f5f5"/><circle cx="225" cy="300" r="150" fill="#d63a3a"/></svg>'),
+    )
+      .png()
+      .toBuffer();
+    const art = await artFromImage(image, 12, 12, 2);
+    const red = art.palette.findIndex((p) => p.name === "赤");
+    const filled = art.cells.flatMap((c, i) => (c === red ? [[i % 12, Math.floor(i / 12)]] : []));
+    expect(new Set(filled.map(([x]) => x)).size).toBe(8);
+    expect(new Set(filled.map(([, y]) => y)).size).toBe(6);
   });
 });
 
@@ -103,8 +125,30 @@ describe("イベント（仕様: 特定の色を指定され、その色を多�
     const cell = detail.cells.find((c) => c.i === res.cellIndex)!;
     expect(cell.postId).toBe(res.post.id);
     expect(cell.tile).toMatch(/^data:image\/webp/);
+    // マスの画像は縦長（3:4）
+    const tile = await sharp(Buffer.from(cell.tile!.split(",")[1], "base64")).metadata();
+    expect(tile.width! / tile.height!).toBeCloseTo(CELL_ASPECT, 1);
     expect(detail.event.filledCells).toBe(1);
     expect(detail.myColor?.myPosts).toBe(1);
+  });
+
+  it("完成する前に写真を消すと、そのマスが空いて、もう一度埋められる", async () => {
+    const ev = await makeEvent();
+    const u = await makeUser("U");
+    const shoot = async () => {
+      const color = TWO_COLORS.palette[await assignColor(ev.id, u.id)];
+      return createEventPost(u.viewer, ev.id, { title: "x", caption: "", tags: "", meta }, await makeImage(color.hex, 64, 64), AT);
+    };
+    const first = await shoot();
+    expect((await getEventDetail(u.viewer, ev.id, AT)).event).toMatchObject({ filledCells: 1, participants: 1 });
+    await deletePost(u.viewer, first.post.id);
+    expect((await getEventDetail(u.viewer, ev.id, AT)).event).toMatchObject({ filledCells: 0, participants: 0 });
+    for (let i = 0; i < 3; i++) expect((await shoot()).completed).toBe(false);
+    const last = await shoot();
+    expect(last.completed).toBe(true);
+    // 完成したあとに消しても、絵は完成したまま
+    await deletePost(u.viewer, last.post.id);
+    expect((await getEventDetail(u.viewer, ev.id, AT)).event).toMatchObject({ status: "completed", filledCells: 4 });
   });
 
   it("担当の色が埋まりきったら別の色が割り当てられ、すべて埋まると絵が完成する", async () => {
@@ -130,25 +174,110 @@ describe("イベント（仕様: 特定の色を指定され、その色を多�
     expect(detail.event.status).toBe("completed");
     expect(detail.cells.every((c) => c.postId)).toBe(true);
     await expect(shoot(v)).rejects.toMatchObject({ status: 409 });
+    // 完成のお知らせは、写真でマスを埋めた人にだけ1回ずつ届く（見ただけの人には届かない）
+    const sent = await db.select().from(notifications).where(eq(notifications.type, "event"));
+    expect(sent.map((n) => n.userId).sort()).toEqual([u.id, v.id].sort());
+    expect(String(sent[0].data.message)).toContain("完成しました");
   });
 
-  it("不定期に（1週間に1度程度）自動で開催される", async () => {
-    await setAutoSchedule({ enabled: true, nextAutoAt: null });
-    await ensureAutoEvent(AT);
-    const sched = await getAutoSchedule();
-    const next = new Date(sched.nextAutoAt!);
-    const days = (next.getTime() - AT.getTime()) / 86400_000;
-    expect(days).toBeGreaterThan(0.5);
-    expect(days).toBeLessThan(8);
-    // 予定日時を過ぎると始まる（同時に何度呼んでも1つだけ）
-    const due = new Date(next.getTime() + 60_000);
-    await Promise.all([ensureAutoEvent(due), ensureAutoEvent(due), ensureAutoEvent(due)]);
-    const rows = await db.select().from(events);
-    expect(rows).toHaveLength(1);
-    expect(rows[0].source).toBe("auto");
-    expect(rows[0].endsAt.getTime() - rows[0].startsAt.getTime()).toBe(72 * HOUR);
-    const after = new Date((await getAutoSchedule()).nextAutoAt!);
-    expect((after.getTime() - due.getTime()) / 86400_000).toBeGreaterThan(4);
+  describe("毎日のモザイクアート（仕様: 毎日開催する）", () => {
+    const FIVE = new Date("2026-11-20T05:00:00+09:00");
+    const DAY = 24 * HOUR;
+    const all = () => db.select().from(events).orderBy(asc(events.startsAt), asc(events.createdAt));
+
+    it("朝5時以降の最初のアクセスで、その日の分が1つだけ始まる（翌朝5時まで。完成予定は16時）", async () => {
+      const u = await makeUser("U");
+      // 同時に何人がアクセスしても1つだけ
+      await Promise.all(Array.from({ length: 12 }, () => ensureDailyEvent(AT)));
+      const rows = await all();
+      expect(rows).toHaveLength(1);
+      expect(rows[0]).toMatchObject({ source: "auto", startsAt: FIVE, endsAt: new Date(FIVE.getTime() + DAY), gridW: 6, gridH: 6 });
+      const info = await getCurrentEventInfo(u.viewer, AT);
+      expect(info.event).toMatchObject({ id: rows[0].id, status: "active", totalCells: 36, participants: 0 });
+      expect(info.event?.dueAt).toBe(new Date("2026-11-20T16:00:00+09:00").toISOString());
+      expect(info.nextDailyAt).toBe(new Date("2026-11-21T05:00:00+09:00").toISOString());
+      expect(info.myColor).not.toBeNull();
+      // 毎日ホームに出るので、開始のお知らせは送らない
+      expect(await db.select().from(notifications)).toHaveLength(0);
+    });
+
+    it("翌朝5時に新しい絵に切り替わる。最近の絵は続けて出ない", async () => {
+      const keys: (string | null)[] = [];
+      for (let d = 0; d < 10; d++) {
+        await ensureDailyEvent(new Date(FIVE.getTime() + d * DAY - 1000));
+        await ensureDailyEvent(new Date(FIVE.getTime() + d * DAY));
+      }
+      const rows = await all();
+      expect(rows).toHaveLength(11); // 4:59:59 は前日の分
+      for (const [i, r] of rows.entries()) {
+        expect(r.startsAt).toEqual(new Date(FIVE.getTime() + (i - 1) * DAY));
+        keys.push(r.presetKey);
+      }
+      expect(new Set(keys).size).toBe(11);
+    });
+
+    it("管理者のイベントの開催中は始まらず、終わったあとに始まる。予約したイベントが始まると、その日の分は終わる", async () => {
+      const u = await makeUser("U");
+      const admin = await makeEvent(); // 〜 AT + 48時間
+      await ensureDailyEvent(AT);
+      expect(await all()).toHaveLength(1);
+      const after = new Date(admin.endsAt.getTime() + HOUR);
+      expect((await getCurrentEventInfo(u.viewer, after)).event).toMatchObject({ source: "auto", status: "active" });
+
+      const reserved = await createEvent({
+        title: "予約のイベント",
+        art: TWO_COLORS,
+        startsAt: new Date(after.getTime() + HOUR),
+        endsAt: new Date(after.getTime() + 3 * HOUR),
+        source: "admin",
+      });
+      expect((await getCurrentEventInfo(u.viewer, after)).upcoming?.id).toBe(reserved.id);
+      const during = await getCurrentEventInfo(u.viewer, new Date(after.getTime() + 2 * HOUR));
+      expect(during.event).toMatchObject({ id: reserved.id, dueAt: reserved.endsAt.toISOString() });
+      const daily = (await all()).filter((e) => e.source === "auto");
+      expect(daily).toHaveLength(1);
+      expect(daily[0].endsAt).toEqual(reserved.startsAt);
+    });
+
+    it("早めに終わらせた日は作り直さず、次の日にまた始まる。オフにすると始まらない", async () => {
+      const u = await makeUser("U");
+      const first = (await getCurrentEventInfo(u.viewer, AT)).event!;
+      await endEventNow(first.id, AT);
+      const later = new Date(AT.getTime() + HOUR);
+      expect((await getCurrentEventInfo(u.viewer, later)).event).toBeNull();
+      const nextDay = new Date(AT.getTime() + DAY);
+      expect((await getCurrentEventInfo(u.viewer, nextDay)).event).toMatchObject({ source: "auto" });
+
+      await setDailyEnabled(false);
+      const off = await getCurrentEventInfo(u.viewer, new Date(AT.getTime() + 2 * DAY));
+      expect(off).toMatchObject({ event: null, nextDailyAt: null });
+      expect(await getDailySchedule(AT)).toEqual({ enabled: false, nextAt: null });
+    });
+
+    it("マス目は、最近投稿した人の数に合わせて 6×6 から大きくなる", async () => {
+      expect(await suggestedGridSize(AT)).toBe(6);
+      // 最近2週間に40人が投稿していれば、1人2枚ほどで埋まる 9×9
+      const people = await db
+        .insert(users)
+        .values(Array.from({ length: 40 }, (_, i) => ({ email: `grid${i}@example.com`, passwordHash: "x", handle: `grid${i}`, displayName: `人${i}` })))
+        .returning({ id: users.id });
+      await db.insert(posts).values(
+        people.map((p) => ({
+          userId: p.id,
+          kind: "theme" as const,
+          title: "x",
+          imageKey: `posts/${p.id}`,
+          width: 3,
+          height: 4,
+          placeholder: "",
+          colors: { dominant: [], hist: [] } as never,
+          meta,
+          createdAt: new Date(AT.getTime() - DAY),
+        })),
+      );
+      expect(await suggestedGridSize(AT)).toBe(9);
+      expect(await suggestedGridSize(new Date(AT.getTime() + 20 * DAY))).toBe(6);
+    });
   });
 
   it("夜空（黒）の写真で黒のマスを埋められる（例: 黒が指定されたので夜空を撮る）", async () => {
