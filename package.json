@@ -17,6 +17,8 @@
     "test:watch": "node scripts/vitest.mjs",
     "test:e2e": "playwright test",
     "vercel-build": "node scripts/build-workers.mjs && npm run db:migrate && npm run seed && next build",
+    "render-build": "npm run db:migrate && npm run seed && npm run build && npm run demo-media",
+    "demo-media": "tsx scripts/prerender-demo-media.ts",
     "predev": "node scripts/build-workers.mjs",
     "prebuild": "node scripts/build-workers.mjs"
   },

@@ -108,7 +108,71 @@ npm run dev                    # http://localhost:3000
 - アプリの中のカメラで撮った写真は、撮影枠で見えていたとおりに切り抜きます（現像の「切り抜き」で写真の全体にも戻せます）。
 - 対応状況は `/debug` の「端末・カメラ」→「カメラの手動設定への対応を調べる」で、その端末ごとに確認できます。
 
-## デプロイ（Vercel + Neon + Vercel Blob）
+## デプロイ（Render + Neon + Cloudflare R2）
+
+無料の枠で公開する構成です。アプリは [Render](https://render.com) の Web サービス、データベースは [Neon](https://neon.com)、
+画像の保存先は [Cloudflare R2](https://developers.cloudflare.com/r2/) を使います。どれも、無料の範囲を超えるまで料金はかかりません。
+
+### 1. Neon（データベース）
+
+1. Neon にサインアップし、「New Project」でプロジェクトを作ります。Region は **AWS Asia Pacific (Singapore)** にします
+   （Render と同じシンガポールにすると速く動きます。あとからは変えられません）。
+2. プロジェクトの画面の「Connect」を押し、表示された接続文字列をコピーします（Connection pooling がオンの、
+   ホスト名に `-pooler` が入っているもの。`postgresql://…-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require…`）。
+   これが `DATABASE_URL` です。
+
+### 2. Cloudflare R2（画像の保存先）
+
+1. Cloudflare にサインアップし、ダッシュボードの「R2 Object Storage」を開きます。初回は R2 の利用の手続き（checkout）があり、
+   支払い方法の登録を求められることがあります。無料の枠は、容量 10GB・書き込み 月100万回・読み出し 月1,000万回で、転送量は無料です。
+2. 「Create bucket」でバケットを作ります（名前の例: `frame-images`）。この名前が `S3_BUCKET` です。
+3. バケットの「Settings」の **Public Development URL** で「Enable」を押し、確認欄に `allow` と入れて「Allow」を押します。
+   表示された公開URL（`https://pub-….r2.dev`）が `S3_PUBLIC_URL` です。
+   （r2.dev の URL は、Cloudflare によると開発向けで、アクセスが多いと制限されます。独自ドメインがあれば「Custom Domains」で
+   つなぎ、その URL を `S3_PUBLIC_URL` にできます）
+4. R2 の「Overview」の **API Tokens** の「Manage」から「Create Account API token」を選び、Permissions を
+   **Object Read & Write**、「Apply to specific buckets only」で 2. のバケットを選んで作ります。
+   表示された **Access Key ID** が `S3_ACCESS_KEY_ID`、**Secret Access Key** が `S3_SECRET_ACCESS_KEY`（この画面でしか見られません）、
+   同じ画面の S3 の接続先（`https://<アカウントID>.r2.cloudflarestorage.com`）が `S3_ENDPOINT` です。
+
+支払い方法を登録したくない場合は、S3 互換の接続に対応した [Supabase Storage](https://supabase.com/docs/guides/storage/s3/authentication)
+（無料は 1GB まで。1週間使われないとプロジェクトが一時停止します）も使えます。公開（Public）のバケットを作り、
+`S3_ENDPOINT` に `https://<プロジェクトID>.storage.supabase.co/storage/v1/s3`、`S3_REGION` にプロジェクトのリージョン
+（例: `ap-southeast-1`）、`S3_PUBLIC_URL` に `https://<プロジェクトID>.supabase.co/storage/v1/object/public/<バケット名>`、
+アクセスキーに Storage の設定の「S3 Connection」で作ったものを使います（このアプリでは R2 の形でだけ動作を確認しています）。
+
+### 3. Render（アプリ）
+
+1. このリポジトリの `main` を GitHub に push しておきます（Render は `main` に push されるたびに自動で公開し直します）。
+2. Render に GitHub のアカウントでサインアップし、「New → Blueprint」でこのリポジトリを選びます。
+   `render.yaml` の設定（無料の Web サービス・シンガポール）でサービスが作られます。
+3. 入力を求められる値を入れます。`STORAGE_DRIVER=s3`・`S3_REGION=auto`・`DEBUG_MODE=true`・`NODE_VERSION=24` などは `render.yaml` で設定済みです。
+
+   | 名前 | 値 |
+   | --- | --- |
+   | `DATABASE_URL` | Neon の接続文字列 |
+   | `S3_ENDPOINT`・`S3_BUCKET`・`S3_ACCESS_KEY_ID`・`S3_SECRET_ACCESS_KEY`・`S3_PUBLIC_URL` | R2 で用意した値 |
+   | `ADMIN_NAME` | 初期管理者のユーザー名（ログインに使うので、推測されにくい名前にし、人に教えない） |
+
+4. 「Apply」すると最初のビルドが始まります（数分）。ビルドの中で、DBのテーブルの作成、お題の候補・初期管理者の登録、
+   デバッグ用の写真の縮小版の作成（`npm run render-build`）も行われます。
+5. 表示された `https://….onrender.com` を開き、初期管理者のユーザー名でログインします。`/debug` の「自己診断」で、
+   DB と R2 への保存、公開URLからの読み出しが「正常」になることを確認してください。
+6. 動作確認が終わって一般に公開するときは、Render の「Environment」で `DEBUG_MODE` を `false` にします。
+   `S3_PUBLIC_URL` を変えたときは、「Manual Deploy → Deploy latest commit」でビルドし直してください（画像の読み込みを許可する設定に使うため）。
+
+### Render の無料枠について
+
+- 15分アクセスがないと止まり、次に開いたときに起動まで1分ほどかかります。
+- CPU が 0.1 なので、写真の投稿の処理に10秒ほどかかることがあります（パソコンなら1秒ほどの処理です）。
+  デバッグ用の写真の縮小版は、開くたびに作ると遅いので、ビルドのときに作っておきます。
+- 転送量は月 5GB までで、支払い方法を登録していないと、超えた月の残りはサービスが止まります。
+  保存した画像はブラウザが R2 から直接読むので、Render の転送量はページとデータの分だけです。
+- ディスクは一時的なもので、止まったり公開し直したりすると消えます。画像は必ず R2 に保存します（`STORAGE_DRIVER=local` は使えません）。
+- 稼働は月750時間（1つのサービスを1か月動かせる量）、ビルドは月500分までです。
+- Render の無料の PostgreSQL は30日で期限が切れるので、データベースは Neon を使います。
+
+### Vercel で公開する場合（Vercel + Neon + Vercel Blob）
 
 1. このリポジトリを GitHub に push します。
 2. [Vercel](https://vercel.com) で「Add New → Project」からリポジトリを選びます（Framework は Next.js のまま）。
@@ -142,6 +206,7 @@ npm run dev                    # http://localhost:3000
 | `S3_ACCESS_KEY_ID`・`S3_SECRET_ACCESS_KEY` | `s3` のときのアクセスキー（R2 は「Object Read & Write」の API トークンで作る） |
 | `S3_PUBLIC_URL` | バケットの公開URL（R2 は `https://pub-….r2.dev`）。設定すると、保存した画像をブラウザがそこから直接読みます。変えたらビルドし直す（画像の読み込みを許可する設定に使うため） |
 | `LOCAL_STORAGE_DIR` | `local` のときの保存先（既定は `.data/uploads`） |
+| `DEMO_MEDIA_DIR` | デバッグ用の写真の縮小版を作っておく場所（`npm run demo-media` で作る。無ければ開いたときに作る）。Render では `.data/demo-media` |
 | `ADMIN_NAME` | 初期管理者のユーザー名（`npm run seed` で、その名前のアカウントがなければ作成） |
 | `DEBUG_MODE` | `true` でデバッグモード |
 

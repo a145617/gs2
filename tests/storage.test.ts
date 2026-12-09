@@ -1,3 +1,6 @@
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import sharp from "sharp";
@@ -8,6 +11,8 @@ import { getObject, putObject } from "@/server/storage";
 import { createThemePost } from "@/server/services/posts";
 import { seedThemePool } from "@/server/services/themes";
 import { runSelfTests } from "@/server/services/selftest";
+import { prerenderDemoMedia } from "@/server/debug/demo-media";
+import { DEMO_PHOTOS } from "@/server/debug/demo-photos";
 import { GET } from "@/app/media/[...key]/route";
 import { resetDb } from "./support/db";
 import { makeImage, makeUser } from "./support/factories";
@@ -114,5 +119,36 @@ describe("デバッグ用の写真（保存先を使わずに配信する）", (
     expect((await media("demo/nothing-here/sm.webp")).status).toBe(404);
     expect((await media(`demo/${PHOTO}/xl.webp`)).status).toBe(404);
     expect(blob.get).not.toHaveBeenCalled();
+  });
+
+  it("縮小版を先に作っておけば（npm run demo-media）、DEMO_MEDIA_DIR から縮小し直さずに返す", async () => {
+    const dir = await mkdtemp(path.join(os.tmpdir(), "demo-media-"));
+    // ほかのテストで開いていない写真（開いた画像は少しのあいだ覚えておくため）
+    const [photo, other] = DEMO_PHOTOS.filter((p) => p.id !== PHOTO).slice(10, 12);
+    try {
+      expect(await prerenderDemoMedia(dir, { concurrency: 2, photos: [photo], avatarIds: [photo.id] })).toBe(3);
+      // その場で作るものと同じ大きさ
+      const meta = async (size: string) => sharp(await readFile(path.join(dir, photo.id, `${size}.webp`))).metadata();
+      const [md, sm, avatar] = await Promise.all([meta("md"), meta("sm"), meta("avatar")]);
+      expect(Math.max(md.width!, md.height!)).toBe(1080);
+      expect(Math.max(sm.width!, sm.height!)).toBe(480);
+      expect([avatar.width, avatar.height]).toEqual([320, 320]);
+
+      process.env.DEMO_MEDIA_DIR = dir;
+      // 作っておいたファイルの中身がそのまま返る（目印の画像に差し替えて確かめる）
+      const marker = await sharp({ create: { width: 7, height: 5, channels: 3, background: "#ff0000" } }).webp().toBuffer();
+      await writeFile(path.join(dir, photo.id, "sm.webp"), marker);
+      const res = await media(`demo/${photo.id}/sm.webp`);
+      expect(res.status).toBe(200);
+      expect(Buffer.from(await res.arrayBuffer()).equals(marker)).toBe(true);
+      // 作っていない写真は、その場で作って返す
+      const made = await media(`demo/${other.id}/md.webp`);
+      expect(made.status).toBe(200);
+      const m = await sharp(Buffer.from(await made.arrayBuffer())).metadata();
+      expect(Math.max(m.width!, m.height!)).toBe(1080);
+    } finally {
+      delete process.env.DEMO_MEDIA_DIR;
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 });
