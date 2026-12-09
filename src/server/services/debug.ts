@@ -3,9 +3,10 @@ import { db } from "../db/client";
 import { eventCells, eventParticipants, posts, themePool, users, type UserRow } from "../db/schema";
 import { badRequest, HttpError } from "../http/respond";
 import { getClockOffsetMs, setClockOffsetMs } from "../clock";
-import { mosaicTileWidth, processPostImage, type ProcessedPostImage } from "../images";
+import { mosaicTileWidth, type BundledPostImage } from "../images";
 import { mediaUrl } from "../storage";
-import { avatarPhoto, loadDemoPhoto, photoForColor, pickDemoPhotos, requireDemoPhoto } from "../debug/demo-photos";
+import { avatarPhoto, photoForColor, pickDemoPhotos } from "../debug/demo-photos";
+import { demoAvatarKey, prepareDemoPostImage } from "../debug/demo-media";
 import { purgeUserContent } from "./admin";
 import {
   completeIfFilled,
@@ -19,7 +20,7 @@ import { createReport } from "./moderation";
 import { createThemePost, deletePostImages, insertPost, type ViewerCtx } from "./posts";
 import { addComment, bookmarkPost, follow, likePost } from "./social";
 import { endThemeNow, getCurrentTheme, getNextChangeAt, startThemeNow, toThemeDTO } from "./themes";
-import { createUser, deleteAccount, setAvatar } from "./users";
+import { createUser, deleteAccount, setBundledAvatar } from "./users";
 import { recordViews } from "./views";
 import { nextThemeChange } from "@/lib/time";
 import type { TemplateKey } from "@/lib/templates";
@@ -123,10 +124,10 @@ async function createTestAccount(displayName: string, role: "user" | "admin"): P
   }
 }
 
+/** テスト用ユーザーを作る。アイコンは同梱の写真（保存先にはアップロードしない） */
 async function makeTestUser(displayName: string, seed: number, role: "user" | "admin" = "user") {
   const u = await createTestAccount(displayName, role);
-  const image = await loadDemoPhoto(avatarPhoto(seed));
-  return image ? setAvatar(u.id, image) : u;
+  return setBundledAvatar(u.id, demoAvatarKey(avatarPhoto(seed)));
 }
 
 /** テスト用ユーザーを n 人そろえる（足りなければ作る） */
@@ -198,7 +199,8 @@ export async function seedDemoData(viewer: ViewerCtx, opts: { users?: number; po
   const created: { id: string; userId: string }[] = [];
   const start = Math.max(theme.startsAt.getTime(), at.getTime() - 3 * HOUR);
   const result: SeedResult = { users: people.length, posts: 0, matched: 0, likes: 0, comments: 0, follows: 0 };
-  // Unsplash の写真（assets/demo-photos）から、お題に合うものを優先して選ぶ（足りなければほかの写真）
+  // Unsplash の写真（assets/demo-photos）から、お題に合うものを優先して選ぶ（足りなければほかの写真）。
+  // 写真は保存先にアップロードせず、同梱の写真をそのまま配信する
   const { photos, matched } = pickDemoPhotos({ title: theme.title, description: theme.description }, n * per);
   let next = 0;
 
@@ -217,7 +219,7 @@ export async function seedDemoData(viewer: ViewerCtx, opts: { users?: number; po
             themeId: theme.id,
             meta: { mode: "library" },
           },
-          await requireDemoPhoto(photo),
+          await prepareDemoPostImage(photo),
           at,
         );
         if (photoIndex < matched) result.matched++;
@@ -301,8 +303,8 @@ export async function fillEventCells(eventId: string | null, countOrAll: number 
   const limit = countOrAll === "all" ? 600 : Math.max(1, Math.min(600, countOrAll));
   const targets = empty.slice(0, limit);
   const people = targets.length > 0 ? await ensureTestUsers(Math.min(8, Math.max(3, ev.palette.length))) : [];
-  // 同じ写真の処理（縮小など）は1回だけ行う
-  const images = new Map<string, ProcessedPostImage>();
+  // 同じ写真の処理（マスの画像・色の特徴量）は1回だけ行う。写真は保存先にアップロードせず、同梱の写真をそのまま配信する
+  const images = new Map<string, BundledPostImage>();
   let filled = 0;
   for (const [k, cell] of targets.entries()) {
     const p = people[k % people.length];
@@ -314,7 +316,7 @@ export async function fillEventCells(eventId: string | null, countOrAll: number 
     const photo = photoForColor(color.hex);
     let processed = images.get(photo.id);
     if (!processed) {
-      processed = await processPostImage(await requireDemoPhoto(photo), { tileWidth: mosaicTileWidth(ev.gridW) });
+      processed = await prepareDemoPostImage(photo, { tileWidth: mosaicTileWidth(ev.gridW) });
       images.set(photo.id, processed);
     }
     const coverage = colorCoverage(processed.analysis.data, 3, color.hex, ev.deltaE);

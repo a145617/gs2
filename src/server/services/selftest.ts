@@ -7,7 +7,8 @@ import { nameKeySql } from "../db/schema";
 import { randomId } from "../auth/tokens";
 import { processPostImage } from "../images";
 import { DEMO_PHOTOS, demoPhotoById, requireDemoPhoto } from "../debug/demo-photos";
-import { deleteObject, getObject, putObject } from "../storage";
+import { deleteObject, getObject, putObject, StorageUnavailableError } from "../storage";
+import { renderDemoMedia } from "../debug/demo-media";
 import { getSetting, SETTING_KEYS } from "../settings";
 import { DEFAULT_AUTO_HIDE } from "./moderation";
 import { isLocked, type GateInfo } from "./posts";
@@ -26,6 +27,19 @@ import { nextThemeChange, themeDayKey } from "@/lib/time";
 // =============================================================================
 
 export type SelfTestResult = { id: string; name: string; ok: boolean; detail: string; ms: number };
+
+/** 保存先が使えないときの、原因と対処の説明 */
+function storageAdvice(e: StorageUnavailableError): string {
+  if (e.reason === "suspended") {
+    return (
+      `Vercel Blob のストアが停止しています（${e.original}）。` +
+      "無料プラン（Hobby）では、月の上限（アップロードなどの操作 2,000回・キャッシュにない読み出し 10,000回・容量 1GB・転送量 10GB）を超えると止まり、" +
+      "30日たつか Pro プランに上げるまで再開しません。Vercel のダッシュボードの Usage で、Blob の使用量を確認してください" +
+      "（上限を超えていなければ、Vercel 側で止められた可能性があります）"
+    );
+  }
+  return `Vercel Blob に接続できません（${e.original}）。BLOB_READ_WRITE_TOKEN と BLOB_ACCESS の設定を確認してください`;
+}
 
 type Check = { id: string; name: string; run: () => Promise<string> };
 
@@ -57,14 +71,36 @@ const CHECKS: Check[] = [
     run: async () => {
       const key = `selftest/${randomId(16)}.txt`;
       const body = Buffer.from(`hitokoma selftest ${Date.now()}`);
-      await putObject(key, body, "text/plain");
-      const got = await getObject(key);
-      assert(got, "保存したファイルを読み出せません");
-      const bytes =
-        got.body instanceof Uint8Array ? Buffer.from(got.body) : Buffer.from(await new Response(got.body as ReadableStream).arrayBuffer());
-      assert(bytes.equals(body), "読み出した内容が保存した内容と違います");
-      await deleteObject(key);
+      try {
+        await putObject(key, body, "text/plain");
+        const got = await getObject(key);
+        assert(got, "保存したファイルを読み出せません");
+        const bytes =
+          got.body instanceof Uint8Array ? Buffer.from(got.body) : Buffer.from(await new Response(got.body as ReadableStream).arrayBuffer());
+        assert(bytes.equals(body), "読み出した内容が保存した内容と違います");
+        await deleteObject(key);
+      } catch (e) {
+        if (e instanceof StorageUnavailableError) throw new Error(storageAdvice(e));
+        throw e;
+      }
       return `${env.storageDriver === "blob" ? "Vercel Blob" : "ローカル（.data/uploads）"} に ${body.length} バイトを保存して読み出し、削除`;
+    },
+  },
+  {
+    id: "bundled",
+    name: "デバッグ用の写真は、保存先を使わずに配信できる（ダミー投稿・マス・テスト用ユーザーのアイコン）",
+    run: async () => {
+      const photo = demoPhotoById("gJILnne_HFg") ?? DEMO_PHOTOS[0];
+      const sizes = await Promise.all(
+        (["lg", "sm", "avatar"] as const).map(async (v) => {
+          const body = await renderDemoMedia(`demo/${photo.id}/${v}.webp`);
+          assert(body, `「${photo.title}」の ${v} を作れません`);
+          const meta = await sharp(body).metadata();
+          assert(meta.format === "webp", `${v} が WebP ではありません`);
+          return `${v} ${meta.width}×${meta.height}`;
+        }),
+      );
+      return `「${photo.title}」: ${sizes.join(" / ")}（保存先へのアップロードなし）`;
     },
   },
   {

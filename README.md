@@ -143,6 +143,22 @@ npm run dev                    # http://localhost:3000
 
 画像はどちらの保存先でも、同じオリジンの `/media/...` から配信します（位置情報などのメタデータは保存しません）。
 
+### Vercel Blob の無料枠について
+
+Vercel Blob の無料プラン（Hobby）には月ごとの上限（アップロードなどの操作 2,000回・キャッシュにない読み出し 10,000回・容量 1GB・転送量 10GB）があり、
+超えるとストアが停止します（「Vercel Blob: This store has been suspended.」）。停止すると、30日たつか Pro プランに上げるまで再開しません
+（[Blocked store](https://vercel.com/docs/vercel-blob/blocked-store)、[Usage and pricing](https://vercel.com/docs/vercel-blob/usage-and-pricing)）。
+使用量は Vercel のダッシュボードの Usage で確認できます。
+
+このアプリでは、Blob の回数を次のように抑えています。
+
+- 写真の投稿は1件で3回（3つのサイズ）、アイコンの変更は1回アップロードします。
+- デバッグモードのダミー投稿・モザイクアートのマスを埋める写真・テスト用ユーザーのアイコンは、Blob にアップロードせず、
+  アプリに同梱した写真（`assets/demo-photos`）を `/media/demo/...` から配信します。
+- `/media` の画像は Vercel の CDN にも置きます（Blob の画像は1日、同梱の写真は1年）。CDN にある間は Blob から読み直しません。
+- ストアが停止しているときは、投稿・アイコンの変更で「画像の保存先（Vercel Blob）が停止している」ことを伝え、
+  `/debug` の「自己診断」に原因と確認する場所を表示します。
+
 ## テスト
 
 ```bash

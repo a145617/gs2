@@ -53,13 +53,30 @@ export async function processAvatar(buf: Buffer): Promise<Buffer> {
 
 export { pipeline as imagePipeline };
 
-export type ProcessedPostImage = {
-  lg: Buffer;
-  md: Buffer;
-  sm: Buffer;
+/** 投稿画像の3つのサイズ（長辺の上限と画質） */
+const VARIANTS = {
+  lg: { size: 2048, quality: 84 },
+  md: { size: 1080, quality: 80 },
+  sm: { size: 480, quality: 76 },
+} as const;
+export type PostImageVariant = keyof typeof VARIANTS;
+
+function variant(buf: Buffer, v: PostImageVariant) {
+  const { size, quality } = VARIANTS[v];
+  return pipeline(buf).resize(size, size, { fit: "inside", withoutEnlargement: true }).webp({ quality });
+}
+
+/** 投稿画像の1つのサイズの WebP を作る（同梱の写真を配信するときに使う） */
+export async function renderPostVariant(buf: Buffer, v: PostImageVariant): Promise<Buffer> {
+  return variant(buf, v).toBuffer();
+}
+
+/** 投稿画像から作る、表示と色の判定に使う情報 */
+export type ImageFeatures = {
   /** モザイクアートのマスに使う縦長の小さな画像（data URL、tileWidth を指定したときだけ作る） */
   tile: string | null;
   placeholder: string;
+  /** 大きいサイズ（lg）の画像の幅・高さ */
   width: number;
   height: number;
   colors: ColorFeatures;
@@ -67,8 +84,41 @@ export type ProcessedPostImage = {
   analysis: { data: Buffer; width: number; height: number };
 };
 
+/** 保存先にアップロードする投稿画像（3サイズの WebP） */
+export type ProcessedPostImage = ImageFeatures & { lg: Buffer; md: Buffer; sm: Buffer };
+
+/**
+ * アプリに同梱した写真（デバッグ・テスト用）。保存先にはアップロードせず、
+ * /media/<bundledKey>/lg.webp などから配信する（Vercel Blob の回数・容量を使わない）。
+ */
+export type BundledPostImage = ImageFeatures & { bundledKey: string };
+
+export type PostImage = ProcessedPostImage | BundledPostImage;
+
+export const isBundledImage = (img: PostImage): img is BundledPostImage => "bundledKey" in img;
+
 /** マスの画像の横幅。全部並べると横 720px になる大きさにし、マス目が細かくても全体の容量が増えないようにする */
 export const mosaicTileWidth = (gridW: number) => Math.max(24, Math.min(120, Math.round(720 / gridW)));
+
+/** ぼかし用プレビュー・マスの画像・色の特徴量 */
+async function analyze(buf: Buffer, tileWidth?: number): Promise<Omit<ImageFeatures, "width" | "height">> {
+  const [ph, tile, small] = await Promise.all([
+    pipeline(buf).resize(24, 24, { fit: "inside" }).webp({ quality: 45 }).toBuffer(),
+    tileWidth
+      ? pipeline(buf)
+          .resize(tileWidth, Math.round(tileWidth / CELL_ASPECT), { fit: "cover", position: "attention" })
+          .webp({ quality: 60 })
+          .toBuffer()
+      : null,
+    pipeline(buf).resize(96, 96, { fit: "inside" }).removeAlpha().raw().toBuffer({ resolveWithObject: true }),
+  ]);
+  return {
+    tile: tile && `data:image/webp;base64,${tile.toString("base64")}`,
+    placeholder: `data:image/webp;base64,${ph.toString("base64")}`,
+    colors: analyzeColors(small.data, 3),
+    analysis: { data: small.data, width: small.info.width, height: small.info.height },
+  };
+}
 
 /**
  * 投稿画像を処理する: 向きを補正し、3サイズの WebP・ぼかし用プレビュー・色の特徴量を作る。
@@ -76,35 +126,30 @@ export const mosaicTileWidth = (gridW: number) => Math.max(24, Math.min(120, Mat
  */
 export async function processPostImage(buf: Buffer, opts: { tileWidth?: number } = {}): Promise<ProcessedPostImage> {
   try {
-    const [lg, md, sm, ph, tile, small] = await Promise.all([
-      pipeline(buf)
-        .resize(2048, 2048, { fit: "inside", withoutEnlargement: true })
-        .webp({ quality: 84 })
-        .toBuffer({ resolveWithObject: true }),
-      pipeline(buf).resize(1080, 1080, { fit: "inside", withoutEnlargement: true }).webp({ quality: 80 }).toBuffer(),
-      pipeline(buf).resize(480, 480, { fit: "inside", withoutEnlargement: true }).webp({ quality: 76 }).toBuffer(),
-      pipeline(buf).resize(24, 24, { fit: "inside" }).webp({ quality: 45 }).toBuffer(),
-      opts.tileWidth
-        ? pipeline(buf)
-            .resize(opts.tileWidth, Math.round(opts.tileWidth / CELL_ASPECT), { fit: "cover", position: "attention" })
-            .webp({ quality: 60 })
-            .toBuffer()
-        : null,
-      pipeline(buf).resize(96, 96, { fit: "inside" }).removeAlpha().raw().toBuffer({ resolveWithObject: true }),
+    const [lg, md, sm, features] = await Promise.all([
+      variant(buf, "lg").toBuffer({ resolveWithObject: true }),
+      variant(buf, "md").toBuffer(),
+      variant(buf, "sm").toBuffer(),
+      analyze(buf, opts.tileWidth),
     ]);
-    const colors = analyzeColors(small.data, 3);
-    return {
-      lg: lg.data,
-      md,
-      sm,
-      tile: tile && `data:image/webp;base64,${tile.toString("base64")}`,
-      placeholder: `data:image/webp;base64,${ph.toString("base64")}`,
-      width: lg.info.width,
-      height: lg.info.height,
-      colors,
-      analysis: { data: small.data, width: small.info.width, height: small.info.height },
-    };
+    return { lg: lg.data, md, sm, width: lg.info.width, height: lg.info.height, ...features };
   } catch {
     throw badRequest("画像を読み込めませんでした。別の画像でお試しください");
   }
+}
+
+/**
+ * 同梱の写真（WebP）を投稿の画像として使う準備をする。写真はそのまま lg として配信するので、
+ * 幅・高さは写真そのものの大きさ（向きの指定があれば反映した大きさ）にする。
+ */
+export async function prepareBundledImage(buf: Buffer, bundledKey: string, opts: { tileWidth?: number } = {}): Promise<BundledPostImage> {
+  const [meta, features] = await Promise.all([sharp(buf).metadata(), analyze(buf, opts.tileWidth)]);
+  if (!meta.width || !meta.height) throw new Error(`写真の大きさを読み取れません（${bundledKey}）`);
+  const turned = (meta.orientation ?? 1) >= 5;
+  return {
+    bundledKey,
+    width: turned ? meta.height : meta.width,
+    height: turned ? meta.width : meta.height,
+    ...features,
+  };
 }
