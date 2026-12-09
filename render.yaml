@@ -35,5 +35,7 @@ services:
         sync: false
       - key: DEBUG_MODE # 動作確認が終わって一般に公開するときは false
         value: "true"
+      - key: DEBUG_PASSWORD # DEBUG_MODE=false でも、これを入力した管理者はそのログインでだけデバッグモードを使える（12文字以上のランダムな文字列）
+        sync: false
       - key: DEMO_MEDIA_DIR # ビルドのときに作るデバッグ用の写真の縮小版の置き場所
         value: .data/demo-media

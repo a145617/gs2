@@ -11,7 +11,12 @@ const RENEW_THRESHOLD_MS = 15 * DAY;
 
 export async function createSession(
   userId: string,
-  opts: { userAgent?: string | null; impersonatorId?: string | null } = {},
+  opts: {
+    userAgent?: string | null;
+    impersonatorId?: string | null;
+    /** パスワードで使えるようにしたデバッグモードを引き継ぐとき（デバッグのユーザー切り替え）の、使えるようにした時刻 */
+    debugUnlockedAt?: Date | null;
+  } = {},
 ): Promise<{ token: string; expiresAt: Date }> {
   const token = randomToken();
   const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
@@ -21,8 +26,14 @@ export async function createSession(
     expiresAt,
     userAgent: opts.userAgent?.slice(0, 300) ?? null,
     impersonatorId: opts.impersonatorId ?? null,
+    debugUnlockedAt: opts.debugUnlockedAt ?? null,
   });
   return { token, expiresAt };
+}
+
+/** このログイン（セッション）で、パスワードによるデバッグモードを使えるようにする（at）／終える（null） */
+export async function setSessionDebugUnlocked(sessionId: string, at: Date | null) {
+  await db.update(sessions).set({ debugUnlockedAt: at }).where(eq(sessions.id, sessionId));
 }
 
 /** トークンを検証し、有効ならセッションとユーザーを返す（期限が近ければ延長する） */

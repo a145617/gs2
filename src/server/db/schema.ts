@@ -84,6 +84,11 @@ export const sessions = pgTable(
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
     /** デバッグモードのユーザー切り替えで作られたセッションなら、切り替え元のユーザー */
     impersonatorId: uuid("impersonator_id"),
+    /**
+     * 管理者がパスワード（DEBUG_PASSWORD）を入力して、このログインでデバッグモードを使えるようにした時刻。
+     * ログアウトでセッションが消えるか、「終了する」で null に戻すまで続く
+     */
+    debugUnlockedAt: timestamp("debug_unlocked_at", { withTimezone: true }),
     userAgent: text("user_agent"),
     createdAt: createdAt(),
   },

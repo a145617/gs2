@@ -16,7 +16,8 @@ const schema = z.discriminatedUnion("type", [
 /** デバッグ: 仮想時計を動かす（朝5時のお題の切り替えやイベントの期間を待たずに確認する） */
 export const POST = route(async (req: NextRequest) => {
   assertSameOrigin(req);
-  await requireDebug(req);
+  // 時計はこの環境を使う全員で1つなので、公開中の環境（パスワードで使うデバッグモード）では動かさない
+  await requireDebug(req, { envOnly: "パスワードで使うデバッグモードでは、時計は使えません（公開中の全員の時刻が変わるため）" });
   const r = await shiftClock(schema.parse(await readJson(req)));
   return json({ offsetMs: r.offsetMs, now: r.now.toISOString() });
 });
