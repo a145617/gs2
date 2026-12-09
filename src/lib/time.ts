@@ -62,6 +62,14 @@ export function formatJstTime(t: Date | string): string {
   return `${p.h}:${String(p.min).padStart(2, "0")}`;
 }
 
+/** 予定の時刻。now と同じ日なら時刻だけ、別の日なら日付も付ける 例: 16:00 / 11/20 16:00 */
+export function formatJstSchedule(t: Date | string, now: Date | string): string {
+  const p = jstParts(new Date(t));
+  const n = jstParts(new Date(now));
+  const sameDay = p.y === n.y && p.m === n.m && p.d === n.d;
+  return sameDay ? formatJstTime(t) : `${p.m}/${p.d} ${formatJstTime(t)}`;
+}
+
 /** お題の日（dayKey）の表示 例: 11月18日(水)のお題 */
 export function formatDayKey(dayKey: string): string {
   const [y, m, d] = dayKey.split("-").map(Number);

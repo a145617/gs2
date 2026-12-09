@@ -5,53 +5,17 @@ import Link from "next/link";
 import clsx from "clsx";
 import { Bookmark, Heart, MessageCircle, Share2 } from "lucide-react";
 import { useToast } from "@/components/ui/toast";
-import { api, ApiError } from "@/lib/client/api";
+import { useReactions } from "@/lib/client/reactions";
+import { formatRelative } from "@/lib/time";
 import type { PostDTO } from "@/lib/types";
 
-const btn =
-  "inline-flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-full px-3 text-sm transition-[box-shadow,color,transform]";
+const item = "inline-flex h-11 min-w-9 items-center justify-center gap-1.5 text-[13px] text-ink-2 transition-transform active:scale-90 disabled:opacity-40";
 
-/** いいね・コメント・ブックマーク・共有のボタン */
-export function PostActions({ post, variant = "neu" }: { post: PostDTO; variant?: "neu" | "glass" }) {
-  const [liked, setLiked] = useState(post.viewer.liked);
-  const [likes, setLikes] = useState(post.counts.likes);
-  const [saved, setSaved] = useState(post.viewer.bookmarked);
-  const [busy, setBusy] = useState(false);
+/** 写真のすぐ下に並べる、いいね・コメント・ブックマーク・共有と、投稿してからの時間 */
+export function PostActions({ post }: { post: PostDTO }) {
+  const { liked, likes, bookmarked, disabled, toggleLike, toggleBookmark } = useReactions(post);
+  const [popping, setPopping] = useState(false);
   const toast = useToast();
-  const disabled = post.locked || post.status !== "visible";
-  const surface = variant === "glass" ? "glass" : "neu neu-sm neu-convex neu-press";
-
-  async function toggleLike() {
-    if (busy || disabled) return;
-    setBusy(true);
-    const next = !liked;
-    setLiked(next);
-    setLikes((n) => n + (next ? 1 : -1));
-    try {
-      const res = await api<{ liked: boolean; count: number }>(`/api/posts/${post.id}/like`, { method: next ? "POST" : "DELETE" });
-      setLiked(res.liked);
-      setLikes(res.count);
-    } catch (e) {
-      setLiked(!next);
-      setLikes((n) => n + (next ? -1 : 1));
-      toast.error(e instanceof ApiError ? e.message : "いいねできませんでした");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function toggleSave() {
-    if (disabled) return;
-    const next = !saved;
-    setSaved(next);
-    try {
-      await api(`/api/posts/${post.id}/bookmark`, { method: next ? "POST" : "DELETE" });
-      toast.show(next ? "ブックマークに保存しました" : "ブックマークを外しました");
-    } catch (e) {
-      setSaved(!next);
-      toast.error(e instanceof ApiError ? e.message : "保存できませんでした");
-    }
-  }
 
   async function share() {
     const url = `${window.location.origin}/p/${post.id}`;
@@ -68,44 +32,49 @@ export function PostActions({ post, variant = "neu" }: { post: PostDTO; variant?
   }
 
   return (
-    <div className="flex items-center gap-2" data-testid="post-actions">
+    <div className="flex flex-wrap items-center gap-x-3" data-testid="post-actions">
       <button
         type="button"
-        onClick={toggleLike}
+        onClick={() => {
+          setPopping(!liked);
+          void toggleLike();
+        }}
         disabled={disabled}
         aria-pressed={liked}
         aria-label={liked ? "いいねを取り消す" : "いいね"}
-        className={clsx(btn, surface, liked ? "text-[#e0475f]" : "text-ink-2", "disabled:opacity-40")}
+        className={item}
         data-testid="like-button"
       >
-        <Heart size={18} fill={liked ? "currentColor" : "none"} />
+        <Heart size={27} className={clsx("text-cue", liked && "fill-cue", popping && liked && "animate-pop")} />
         <span className="tabular-nums" data-testid="like-count">
           {likes}
         </span>
       </button>
       <Link
         href={`/p/${post.id}#comments`}
-        aria-label="コメント"
-        className={clsx(btn, surface, "text-ink-2", disabled && "pointer-events-none opacity-40")}
+        aria-label={`コメント（${post.counts.comments}件）`}
+        className={clsx(item, disabled && "pointer-events-none opacity-40")}
       >
-        <MessageCircle size={18} />
+        <MessageCircle size={26} />
         <span className="tabular-nums">{post.counts.comments}</span>
       </Link>
-      <span className="flex-1" />
       <button
         type="button"
-        onClick={toggleSave}
+        onClick={() => void toggleBookmark()}
         disabled={disabled}
-        aria-pressed={saved}
-        aria-label={saved ? "ブックマークを外す" : "ブックマーク"}
-        className={clsx(btn, surface, saved ? "text-accent" : "text-ink-2", "disabled:opacity-40")}
+        aria-pressed={bookmarked}
+        aria-label={bookmarked ? "ブックマークを外す" : "ブックマーク"}
+        className={item}
         data-testid="bookmark-button"
       >
-        <Bookmark size={18} fill={saved ? "currentColor" : "none"} />
+        <Bookmark size={25} className={bookmarked ? "fill-accent text-accent" : undefined} />
       </button>
-      <button type="button" onClick={share} aria-label="共有" className={clsx(btn, surface, "text-ink-2")}>
-        <Share2 size={17} />
+      <button type="button" onClick={share} aria-label="共有" className={item}>
+        <Share2 size={23} />
       </button>
+      <time dateTime={post.createdAt} className="ml-auto text-[13px] whitespace-nowrap text-ink-3">
+        {formatRelative(post.createdAt)}
+      </time>
     </div>
   );
 }

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Smartphone } from "lucide-react";
 import clsx from "clsx";
-import { Button } from "@/components/ui/button";
+import { Button, buttonClass } from "@/components/ui/button";
 import { Segmented } from "@/components/ui/segmented";
 import { Toggle } from "@/components/ui/toggle";
 import { detectBrowserCapabilities, describeDevice, probeCamera } from "@/lib/client/capabilities";
@@ -29,7 +29,7 @@ function CameraResult({ caps, label }: { caps: CameraCapabilities; label: string
   const iso = caps.iso ? `${caps.iso.min} 〜 ${caps.iso.max}` : null;
   const any = !!shutter || !!iso;
   return (
-    <div className="neu-inset neu-sm rounded-[16px] px-4 py-2" data-testid="debug-camera-result">
+    <div className="neu-inset neu-sm px-4 py-2" data-testid="debug-camera-result">
       {label && <p className="pb-1 text-xs text-ink-3">{label}</p>}
       <InfoRow label="シャッタースピード">{shutter ?? <Mark ok={false} />}</InfoRow>
       <InfoRow label="ISO感度">{iso ?? <Mark ok={false} />}</InfoRow>
@@ -108,15 +108,15 @@ export function DevicePanel() {
           ]}
         />
         <p className="px-1 text-xs leading-relaxed text-ink-3">
-          撮影画面で、本物のカメラの代わりに Unsplash の写真をゆっくり動かした映像を使います（イベントでは担当の色に近い写真）。「手動設定あり」では、シャッタースピード・ISOに対応した端末のふりをします。
+          撮影画面で、本物のカメラの代わりに Unsplash の写真をゆっくり動かした映像を使います（イベントでは担当の色に近い写真）。「手動設定あり」では、シャッタースピード・ISO・フラッシュに対応した端末のふりをします。
         </p>
       </div>
 
-      <a href="/api/debug/sample-dng" download className="neu neu-sm neu-convex neu-press flex h-11 items-center justify-center rounded-[16px] text-sm text-ink" data-testid="debug-sample-dng">
+      <a href="/api/debug/sample-dng" download className={buttonClass("neu", "md", "h-auto min-h-11 py-2 text-center text-[13px] leading-snug whitespace-normal!")} data-testid="debug-sample-dng">
         サンプルのRAW（DNG・Unsplash の写真から作成）をダウンロード
       </a>
       <p className="-mt-2 px-1 text-xs leading-relaxed text-ink-3">
-        撮影画面の「RAW 取り込み」から選ぶと、RAWの読み込みと現像（露出・色温度など）を確認できます。
+        撮影画面の右上のボタン →「RAWファイルを取り込む」から選ぶと、RAWの読み込みと現像（露出・色温度など）を確認できます。
       </p>
 
       <Toggle

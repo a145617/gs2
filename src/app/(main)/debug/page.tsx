@@ -32,18 +32,18 @@ function DebugContent({ impersonating }: { impersonating: boolean }) {
   return (
     <div className="flex flex-col gap-5 animate-fade-up" data-testid="debug-page">
       <PageHeader title="デバッグ" subtitle="仕様の各機能を確認するための操作" />
-      <div className="flex items-start gap-3 rounded-[18px] bg-[color-mix(in_oklab,var(--warn)_14%,transparent)] px-4 py-3 text-xs leading-relaxed text-ink-2">
+      <div className="flex items-start gap-3 rounded-frame bg-[color-mix(in_oklab,var(--warn)_12%,var(--paper))] px-4 py-3 text-xs leading-relaxed text-ink-2">
         <TriangleExclamationPoint size={18} className="mt-0.5 shrink-0 text-warn" />
         <p>
           デバッグモードが有効です（環境変数 <code>DEBUG_MODE=true</code>）。ここでの操作は、この環境を使うすべての人に反映されます。
           一般に公開する環境では <code>DEBUG_MODE=false</code> にしてください。
         </p>
       </div>
-      <nav aria-label="デバッグの項目" className="-mx-4 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+      <nav aria-label="デバッグの項目" className="no-scrollbar -mx-[21px] overflow-x-auto px-[21px] py-1.5">
         <ul className="flex w-max gap-2">
           {SECTIONS.map((s) => (
             <li key={s.id}>
-              <a href={`#${s.id}`} className="neu neu-sm neu-convex neu-press flex h-9 items-center rounded-full px-3.5 text-sm text-ink-2">
+              <a href={`#${s.id}`} className="neu neu-sm neu-press flex h-10 items-center rounded-full px-4 text-sm font-bold text-ink-2">
                 {s.label}
               </a>
             </li>

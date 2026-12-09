@@ -109,7 +109,7 @@ function CommentAdminPanel({
 
   return (
     <div className="flex flex-col gap-3" data-testid="admin-comment-panel">
-      <div className="neu-inset neu-sm rounded-[18px] p-3">
+      <div className="neu-inset neu-sm p-3">
         <p className="text-xs text-ink-3">
           {comment.author.displayName} @{comment.author.handle}
         </p>

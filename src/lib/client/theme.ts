@@ -17,6 +17,21 @@ export function useServerSkew(serverNow: string | null | undefined): number {
   return skew;
 }
 
+/** サーバーの時計での現在時刻（ミリ秒）。interval ごとに更新する。画面の準備ができるまでは null */
+export function useServerNow(skew: number, interval = 1000): number | null {
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    const tick = () => setNow(Date.now() + skew);
+    const first = window.setTimeout(tick, 0);
+    const id = window.setInterval(tick, interval);
+    return () => {
+      window.clearTimeout(first);
+      window.clearInterval(id);
+    };
+  }, [skew, interval]);
+  return now;
+}
+
 /** 今のお題。お題が切り替わる時刻になったら自動で読み直す */
 export function useCurrentTheme() {
   const swr = useSWR<CurrentThemeResponse, ApiError>("/api/themes/current", {

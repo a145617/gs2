@@ -1,43 +1,33 @@
-"use client";
-
 import Link from "next/link";
-import { Palette } from "lucide-react";
+import { ratioOf } from "@/components/stage/theme-stage";
+import { ColorTile } from "./event-parts";
+import type { PostDTO } from "@/lib/types";
 
-/** イベントの投稿の表示（担当した色の額と、イベント名） */
-export function EventStage({
-  src,
-  width,
-  height,
-  title,
-  event,
-}: {
-  src: string;
-  width: number;
-  height: number;
-  title: string;
-  event: { id: string; title: string; colorHex: string; colorName: string };
-}) {
-  const r = Math.min(1.9, Math.max(0.66, width / height));
+/** モザイクアートの投稿の写真と、どの絵のどの色の1マスかの説明 */
+export function EventStage({ post, src }: { post: PostDTO & { image: NonNullable<PostDTO["image"]>; event: NonNullable<PostDTO["event"]> }; src: string }) {
+  const { image, event } = post;
   return (
-    <figure className="flex flex-col gap-2" data-testid="event-stage">
-      <div
-        className="rounded-[22px] p-2.5"
-        style={{
-          background: `repeating-conic-gradient(${event.colorHex} 0 25%, color-mix(in oklab, ${event.colorHex} 70%, white) 0 50%) 0 0 / 14px 14px`,
-          boxShadow: "7px 7px 16px var(--sh-dark), -7px -7px 16px var(--sh-light)",
-        }}
-      >
-        <div className="relative overflow-hidden rounded-[14px]" style={{ aspectRatio: String(r) }}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- 同一オリジンで配信する画像 */}
-          <img src={src} alt={title} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-        </div>
+    <figure className="flex flex-col gap-2.5" data-testid="event-stage">
+      <div className="relative overflow-hidden bg-mat" style={{ aspectRatio: String(ratioOf(image.width, image.height)) }}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- 同一オリジンで配信する画像 */}
+        <img
+          src={src}
+          alt={post.title}
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-0 h-full w-full object-cover"
+          style={{ background: `url(${post.placeholder}) center/cover` }}
+        />
       </div>
-      <figcaption className="flex items-center justify-center gap-1.5 text-[11px] text-ink-3">
-        <Palette size={12} />
-        <Link href={`/events/${event.id}`} className="text-accent">
-          イベント「{event.title}」
-        </Link>
-        の「{event.colorName}」の1ピクセル
+      <figcaption className="flex items-center gap-2 px-1.5 text-xs leading-snug text-ink-2">
+        <ColorTile hex={event.colorHex} width={18} />
+        <span>
+          モザイクアート
+          <Link href={`/events/${event.id}`} className="font-bold text-accent">
+            「{event.title}」
+          </Link>
+          の「{event.colorName}」の1マス
+        </span>
       </figcaption>
     </figure>
   );

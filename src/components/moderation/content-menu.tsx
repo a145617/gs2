@@ -22,7 +22,7 @@ type Props = {
   label?: string;
 };
 
-const item = "neu neu-sm neu-convex neu-press flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left text-sm";
+const item = "neu neu-sm neu-press flex min-h-[52px] w-full items-center gap-3 rounded-full px-5 py-2 text-left text-[15px] font-bold";
 
 /** 「…」メニュー（通報・ミュートなど） */
 export function ContentMenu({ targetType, targetId, user, extra, onReported, onMuteChange, label = "メニュー" }: Props) {
@@ -47,15 +47,15 @@ export function ContentMenu({ targetType, targetId, user, extra, onReported, onM
 
   return (
     <>
-      <IconButton label={label} onClick={() => setOpen(true)} size={36} data-testid="content-menu">
-        <Ellipsis size={18} />
+      <IconButton label={label} variant="ghost" onClick={() => setOpen(true)} size={40} data-testid="content-menu">
+        <Ellipsis size={22} />
       </IconButton>
       <Sheet open={open} onClose={() => setOpen(false)} title="メニュー">
         <div className="flex flex-col gap-3">
           {extra}
           {user && (
             <button type="button" className={`${item} text-ink-2`} onClick={toggleMute}>
-              {user.muted ? <Volume2 size={17} /> : <VolumeX size={17} />}
+              {user.muted ? <Volume2 size={19} /> : <VolumeX size={19} />}
               {user.muted ? `${user.displayName}さんのミュートを解除` : `${user.displayName}さんをミュート`}
             </button>
           )}
@@ -67,7 +67,7 @@ export function ContentMenu({ targetType, targetId, user, extra, onReported, onM
               setReport(true);
             }}
           >
-            <Flag size={17} />
+            <Flag size={19} />
             通報する
           </button>
         </div>

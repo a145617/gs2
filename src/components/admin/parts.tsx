@@ -15,7 +15,7 @@ export function StatusChip({ tone = "neutral", children }: { tone?: "neutral" | 
     <span
       className={clsx(
         "inline-flex h-6 items-center rounded-full px-2.5 text-[11px] font-bold whitespace-nowrap",
-        tone === "neutral" && "neu-inset neu-sm text-ink-3",
+        tone === "neutral" && "bg-[color-mix(in_oklab,var(--beige)_45%,transparent)] text-ink-2",
         tone === "warn" && "bg-[color-mix(in_oklab,var(--warn)_18%,transparent)] text-warn",
         tone === "danger" && "bg-[color-mix(in_oklab,var(--danger)_16%,transparent)] text-danger",
         tone === "ok" && "bg-[color-mix(in_oklab,var(--ok)_18%,transparent)] text-ok",
@@ -37,7 +37,7 @@ export function AdminSearch({ placeholder, onSearch, initial = "" }: { placehold
         e.preventDefault();
         onSearch(q.trim());
       }}
-      className="neu-inset neu-sm flex h-12 items-center gap-2 rounded-[16px] px-4"
+      className="neu-inset neu-sm flex h-12 items-center gap-2 rounded-full px-4 has-focus-visible:outline-2 has-focus-visible:outline-accent"
     >
       <Search size={18} className="shrink-0 text-ink-3" />
       <input
@@ -47,7 +47,7 @@ export function AdminSearch({ placeholder, onSearch, initial = "" }: { placehold
         placeholder={placeholder}
         aria-label={placeholder}
         enterKeyHint="search"
-        className="h-full min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-ink-3"
+        className="h-full min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-ink-3"
       />
     </form>
   );
@@ -132,7 +132,7 @@ export function ConfirmForm({
 export function MoreButton({ hasMore, loading, onClick }: { hasMore: boolean; loading: boolean; onClick: () => void }) {
   if (!hasMore) return null;
   return (
-    <Button size="sm" loading={loading} onClick={onClick}>
+    <Button size="sm" className="self-center" loading={loading} onClick={onClick}>
       もっと見る
     </Button>
   );
@@ -158,7 +158,7 @@ export function MenuButton({
       onClick={onClick}
       data-testid={testId}
       className={clsx(
-        "neu neu-sm neu-convex neu-press flex h-12 w-full items-center gap-3 rounded-[16px] px-4 text-left text-[15px]",
+        "neu neu-sm neu-press flex h-[52px] w-full items-center gap-3 rounded-full px-5 text-left text-[15px] font-bold",
         danger ? "text-danger" : "text-ink",
       )}
     >

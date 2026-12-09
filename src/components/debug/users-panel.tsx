@@ -50,7 +50,7 @@ export function UsersPanel({ status, impersonating }: { status: DebugStatus; imp
           {status.testUsers.map((u) => {
             const current = u.id === status.viewerId;
             return (
-              <li key={u.id} className="neu-inset neu-sm flex items-center gap-3 rounded-[16px] px-3 py-2">
+              <li key={u.id} className="neu-inset neu-sm flex items-center gap-3 px-3 py-2">
                 <Avatar src={u.avatarUrl} name={u.displayName} size={36} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-bold text-ink">

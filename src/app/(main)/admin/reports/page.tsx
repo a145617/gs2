@@ -29,10 +29,10 @@ function Target({ r }: { r: AdminReport }) {
   const t = r.target;
   if (r.targetType === "post") {
     return (
-      <Link href={t.postId ? `/p/${t.postId}` : "#"} className="neu-inset neu-sm flex items-center gap-3 rounded-[16px] p-2.5">
+      <Link href={t.postId ? `/p/${t.postId}` : "#"} className="neu-inset neu-sm flex items-center gap-3 p-2.5">
         {t.thumb && (
           // eslint-disable-next-line @next/next/no-img-element -- 同一オリジンで配信する縮小画像
-          <img src={t.thumb} alt="" className="h-12 w-12 shrink-0 rounded-xl object-cover" />
+          <img src={t.thumb} alt="" className="h-12 w-12 shrink-0 rounded-[3px] object-cover" />
         )}
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-bold text-ink">{t.title ?? "（削除済み）"}</span>
@@ -45,7 +45,7 @@ function Target({ r }: { r: AdminReport }) {
   }
   if (r.targetType === "comment") {
     return (
-      <Link href={t.postId ? `/p/${t.postId}#comments` : "#"} className="neu-inset neu-sm block rounded-[16px] p-3">
+      <Link href={t.postId ? `/p/${t.postId}#comments` : "#"} className="neu-inset neu-sm block p-3">
         <span className="block text-xs text-ink-3">{t.user ? `${t.user.displayName} @${t.user.handle}` : ""}</span>
         <span className="mt-0.5 line-clamp-3 block text-sm whitespace-pre-wrap text-ink">{t.commentBody ?? "（削除済み）"}</span>
         {t.commentStatus === "hidden" && (
@@ -57,7 +57,7 @@ function Target({ r }: { r: AdminReport }) {
     );
   }
   return (
-    <Link href={t.user ? `/u/${t.user.handle}` : "#"} className="neu-inset neu-sm block rounded-[16px] p-3 text-sm text-ink">
+    <Link href={t.user ? `/u/${t.user.handle}` : "#"} className="neu-inset neu-sm block p-3 text-sm text-ink">
       {t.user ? `${t.user.displayName} @${t.user.handle}` : "（削除済みのアカウント）"}
       {t.user?.status === "deleted" && <StatusChip tone="danger">削除済み</StatusChip>}
     </Link>
@@ -114,7 +114,7 @@ function AdminReportsContent() {
             const hidden = r.target.postStatus === "hidden" || r.target.commentStatus === "hidden";
             const gone = r.target.postStatus === "deleted" || r.target.commentStatus === "deleted" || r.target.user?.status === "deleted";
             return (
-              <li key={r.id} className="neu neu-sm flex flex-col gap-3 rounded-[20px] p-4" data-testid="admin-report">
+              <li key={r.id} className="neu neu-sm flex flex-col gap-3 p-4" data-testid="admin-report">
                 <div className="flex flex-wrap items-center gap-2">
                   <StatusChip tone="accent">{TARGET_LABEL[r.targetType]}</StatusChip>
                   <StatusChip tone="warn">{REPORT_REASON_LABEL[r.reason]}</StatusChip>

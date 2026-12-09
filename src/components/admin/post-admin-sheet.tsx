@@ -191,10 +191,10 @@ function PostAdminPanel({
 
   return (
     <div className="flex flex-col gap-3" data-testid="admin-post-panel">
-      <div className="neu-inset neu-sm flex gap-3 rounded-[18px] p-3">
+      <div className="neu-inset neu-sm flex gap-3 p-3">
         {post.image && (
           // eslint-disable-next-line @next/next/no-img-element -- 同一オリジンで配信する縮小画像
-          <img src={post.image.sm} alt="" className="h-16 w-16 shrink-0 rounded-xl object-cover" />
+          <img src={post.image.sm} alt="" className="h-16 w-16 shrink-0 rounded-[3px] object-cover" />
         )}
         <div className="min-w-0 flex-1">
           <p className="truncate font-bold text-ink">{post.title}</p>

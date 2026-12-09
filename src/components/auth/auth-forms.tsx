@@ -10,21 +10,11 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { TextField } from "@/components/ui/field";
 import { useToast } from "@/components/ui/toast";
-import { api, ApiError } from "@/lib/client/api";
+import { api, ApiError, fieldErrors } from "@/lib/client/api";
 import { safeNext } from "@/lib/client/session";
 import { LIMITS } from "@/lib/validation";
 
 // 入力欄は「非制御」にしている（画面の準備が終わる前に入力された文字も消えないように）
-
-type FieldErrors = Record<string, string>;
-
-function fieldErrorsOf(err: unknown): FieldErrors {
-  if (err instanceof ApiError) {
-    const fields = (err.details as { fields?: FieldErrors } | undefined)?.fields;
-    if (fields) return fields;
-  }
-  return {};
-}
 
 function PasswordField({
   error,
@@ -52,9 +42,9 @@ function PasswordField({
         type="button"
         onClick={() => setShow(!show)}
         aria-label={show ? "パスワードを隠す" : "パスワードを表示"}
-        className="absolute top-[34px] right-3 flex h-8 w-8 items-center justify-center rounded-full text-ink-3"
+        className="absolute top-[30px] right-0.5 flex h-11 w-11 items-center justify-center rounded-full text-ink-3"
       >
-        {show ? <EyeOff size={18} /> : <Eye size={18} />}
+        {show ? <EyeOff size={20} /> : <Eye size={20} />}
       </button>
     </div>
   );
@@ -67,7 +57,7 @@ export function LoginForm() {
   const params = useSearchParams();
   const { mutate } = useSWRConfig();
   const toast = useToast();
-  const [errors, setErrors] = useState<FieldErrors>({});
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const next = params.get("next");
@@ -87,7 +77,7 @@ export function LoginForm() {
       toast.success("ログインしました");
       router.replace(safeNext(next));
     } catch (err) {
-      setErrors(fieldErrorsOf(err));
+      setErrors(fieldErrors(err));
       setMessage(err instanceof ApiError ? err.message : "ログインに失敗しました");
     } finally {
       setLoading(false);
@@ -96,7 +86,7 @@ export function LoginForm() {
 
   return (
     <Card className="flex flex-col gap-5 p-6">
-      <h1 className="text-lg font-bold text-ink">ログイン</h1>
+      <h1 className="title text-center text-xl">ログイン</h1>
       <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
         <TextField
           label="メールアドレス"
@@ -133,7 +123,7 @@ export function SignupForm() {
   const { mutate } = useSWRConfig();
   const toast = useToast();
   const [nameLength, setNameLength] = useState(0);
-  const [errors, setErrors] = useState<FieldErrors>({});
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -153,10 +143,10 @@ export function SignupForm() {
         },
       });
       await mutate("/api/me");
-      toast.success("ようこそ、ひとこまへ");
+      toast.success("FRAME へようこそ");
       router.replace(safeNext(params.get("next")));
     } catch (err) {
-      const fields = fieldErrorsOf(err);
+      const fields = fieldErrors(err);
       if (err instanceof ApiError && err.code === "email_taken") fields.email = err.message;
       setErrors(fields);
       setMessage(err instanceof ApiError ? err.message : "登録に失敗しました");
@@ -167,9 +157,9 @@ export function SignupForm() {
 
   return (
     <Card className="flex flex-col gap-5 p-6">
-      <div>
-        <h1 className="text-lg font-bold text-ink">新規登録</h1>
-        <p className="text-xs text-ink-3">ユーザーIDは登録時に自動で割り振られます（あとから変更できません）。</p>
+      <div className="text-center">
+        <h1 className="title text-xl">新規登録</h1>
+        <p className="mt-1 text-xs text-ink-3">ユーザーIDは登録時に自動で割り振られます（あとから変更できません）。</p>
       </div>
       <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
         <TextField

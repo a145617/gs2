@@ -84,11 +84,11 @@ function ThemeContentFields({
             type="color"
             value={accent}
             onChange={(e) => setAccent(e.target.value)}
-            className="neu neu-sm h-10 w-14 cursor-pointer rounded-xl border-0 bg-transparent p-1"
+            className="neu neu-sm h-10 w-14 cursor-pointer border-0 p-1"
             aria-label="お題の色"
           />
         </label>
-        <span className="text-xs text-ink-3">アプリ全体のアクセント色になります</span>
+        <span className="text-xs text-ink-3">写真の見せ方（色抽出・暗闇）に使います</span>
         <Link href="/design/templates" className="ml-auto text-xs text-accent">
           テンプレートの見本
         </Link>

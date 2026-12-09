@@ -72,7 +72,12 @@ export function EffectCanvas({ src, fragment, uniforms, className, aspect, alt, 
     if (!el) return;
     const io = new IntersectionObserver((e) => setVisible(e.some((x) => x.isIntersecting)), { rootMargin: "100px" });
     io.observe(el);
-    return () => io.disconnect();
+    return () => {
+      io.disconnect();
+      // ほかの画面へ移ると、この画面は隠れたまま残り、WebGL は解放される。
+      // 戻ってきたときに新しいキャンバスで描き直せるように、いったん外しておく
+      setVisible(false);
+    };
   }, []);
 
   useEffect(() => {

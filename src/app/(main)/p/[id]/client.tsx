@@ -5,24 +5,34 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import useSWR, { useSWRConfig } from "swr";
 import { ShieldCheck, Trash } from "lucide-react";
-import { PageHeader } from "@/components/shell/page-header";
 import { PostAdminSheet } from "@/components/admin/post-admin-sheet";
+import { mosaicName } from "@/components/event/event-parts";
+import { ContentMenu } from "@/components/moderation/content-menu";
+import { Comments } from "@/components/post/comments";
+import { PostActions } from "@/components/post/post-actions";
+import { Caption, MetaLine, PostAuthorRow, TagList } from "@/components/post/post-parts";
+import { PostPhoto } from "@/components/post/post-photo";
+import { PageHeader } from "@/components/shell/page-header";
 import { Button, IconButton } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty";
 import { Sheet } from "@/components/ui/sheet";
 import { PageSpinner } from "@/components/ui/spinner";
 import { useToast } from "@/components/ui/toast";
-import { Caption, LockedImage, MetaLine, PostAuthorRow, TagList } from "@/components/post/post-parts";
-import { PostActions } from "@/components/post/post-actions";
-import { Comments } from "@/components/post/comments";
-import { ContentMenu } from "@/components/moderation/content-menu";
-import { ThemeStage } from "@/components/stage/theme-stage";
-import { EventStage } from "@/components/event/event-stage";
 import { api, ApiError } from "@/lib/client/api";
+import { useCurrentEvent } from "@/lib/client/event";
 import { useMe } from "@/lib/client/session";
+import { useCurrentTheme } from "@/lib/client/theme";
 import { formatDayKey } from "@/lib/time";
 import type { PostDTO } from "@/lib/types";
+
+/** 画面の見出し（何に投稿された写真か） */
+function usePostHeading(post: PostDTO | undefined) {
+  const { data: current } = useCurrentEvent();
+  const { data: today } = useCurrentTheme();
+  if (post?.event) return current?.event?.id === post.event.id ? mosaicName(current.event) : "モザイクアート";
+  if (post?.theme) return `${today?.theme.id === post.theme.id ? "今日" : formatDayKey(post.theme.dayKey)}のお題「${post.theme.title}」`;
+  return "写真";
+}
 
 /** 投稿の詳細ページ */
 export function PostPage() {
@@ -36,9 +46,17 @@ export function PostPage() {
   const { mutate } = useSWRConfig();
   const { me } = useMe();
   const isAdmin = me?.role === "admin";
+  const heading = usePostHeading(data?.post);
 
   if (isLoading) return <PageSpinner />;
-  if (error || !data) return <EmptyState title={error?.status === 404 ? "投稿が見つかりませんでした" : "読み込めませんでした"} />;
+  if (error || !data) {
+    return (
+      <div className="mx-auto w-full max-w-md">
+        <PageHeader title="写真" />
+        <EmptyState title={error?.status === 404 ? "投稿が見つかりませんでした" : "読み込めませんでした"} />
+      </div>
+    );
+  }
   const post = data.post;
 
   async function remove() {
@@ -56,16 +74,15 @@ export function PostPage() {
   }
 
   return (
-    <div className="flex flex-col gap-5 animate-fade-up">
+    <div className="animate-fade-up mx-auto flex w-full max-w-md flex-col gap-3">
       <PageHeader
-        title={post.locked ? "今日のお題の投稿" : post.title}
-        subtitle={post.theme ? `${formatDayKey(post.theme.dayKey)}のお題「${post.theme.title}」` : undefined}
+        title={heading}
         right={
-          !post.viewer.isMine ? (
-            <div className="flex items-center gap-2">
+          !post.viewer.isMine && (
+            <div className="-mr-2 flex items-center">
               {isAdmin && (
-                <IconButton label="投稿を管理" onClick={() => setAdminOpen(true)} data-testid="admin-post-menu">
-                  <ShieldCheck size={18} />
+                <IconButton label="投稿を管理" variant="ghost" size={36} onClick={() => setAdminOpen(true)} data-testid="admin-post-menu">
+                  <ShieldCheck size={21} />
                 </IconButton>
               )}
               <ContentMenu
@@ -82,7 +99,7 @@ export function PostPage() {
                 }}
               />
             </div>
-          ) : undefined
+          )
         }
       />
       {isAdmin && (
@@ -98,67 +115,40 @@ export function PostPage() {
           }}
         />
       )}
-      <Card className="flex flex-col gap-4 p-3">
-        <div className="px-1 pt-1">
-          <PostAuthorRow post={post} />
+
+      <article className="neu flex flex-col p-2 pb-6">
+        <PostPhoto post={post} variant="detail" />
+        <div className="flex flex-col gap-3 px-2.5 pt-3">
+          <PostAuthorRow post={post} size="lg" />
+          {!post.locked && (
+            <>
+              <PostActions post={post} />
+              <h2 className="font-display text-[22px] leading-snug font-bold text-ink" data-testid="post-title">
+                {post.title}
+              </h2>
+              {post.caption && <Caption text={post.caption} />}
+              <TagList tags={post.tags} />
+              <MetaLine post={post} />
+              {post.status === "hidden" && <p className="text-xs font-bold text-warn">この投稿は現在非表示です（通報または管理者の操作）</p>}
+              {post.editedByAdmin && <p className="text-xs text-ink-3">管理者が編集しました</p>}
+              {post.theme && (
+                <Link href={`/themes/${post.theme.id}`} className="self-start text-[13px] font-bold text-accent active:opacity-60">
+                  お題「{post.theme.title}」の投稿をもっと見る
+                </Link>
+              )}
+            </>
+          )}
         </div>
-        {post.locked || !post.image ? (
-          <LockedImage post={post} className="aspect-[4/5] w-full rounded-[18px]" />
-        ) : post.event ? (
-          <div data-testid="post-image">
-            <EventStage src={post.image.lg} width={post.image.width} height={post.image.height} title={post.title} event={post.event} />
-          </div>
-        ) : post.theme ? (
-          <div data-testid="post-image">
-            <ThemeStage
-              template={post.theme.template}
-              accent={post.theme.accent}
-              src={post.image.lg}
-              width={post.image.width}
-              height={post.image.height}
-              title={post.title}
-              authorName={post.author.displayName}
-              dayLabel={formatDayKey(post.theme.dayKey)}
-              variant="detail"
-            />
-          </div>
-        ) : (
-          // eslint-disable-next-line @next/next/no-img-element -- 同一オリジンで配信する画像
-          <img
-            src={post.image.lg}
-            alt={post.title}
-            width={post.image.width}
-            height={post.image.height}
-            className="w-full rounded-[18px]"
-            style={{ background: `url(${post.placeholder}) center/cover`, aspectRatio: `${post.image.width} / ${post.image.height}` }}
-            data-testid="post-image"
-          />
+      </article>
+
+      <div className="mt-3 flex flex-col gap-6">
+        <Comments post={post} />
+        {post.viewer.isMine && (
+          <Button variant="danger" className="self-center" icon={<Trash size={17} />} onClick={() => setConfirm(true)}>
+            この投稿を削除
+          </Button>
         )}
-        {!post.locked && (
-          <div className="flex flex-col gap-3 px-2 pb-2">
-            <PostActions key={`${post.id}-${post.counts.likes}-${post.viewer.liked}`} post={post} />
-            <h2 className="font-display text-xl font-bold text-ink" data-testid="post-title">
-              {post.title}
-            </h2>
-            {post.caption && <Caption text={post.caption} />}
-            <TagList tags={post.tags} />
-            <MetaLine post={post} />
-            {post.status === "hidden" && <p className="text-xs font-bold text-warn">この投稿は現在非表示です（通報または管理者の操作）</p>}
-            {post.editedByAdmin && <p className="text-xs text-ink-3">管理者が編集しました</p>}
-            {post.theme && (
-              <Link href={`/themes/${post.theme.id}`} className="text-xs text-accent">
-                お題「{post.theme.title}」の投稿をもっと見る
-              </Link>
-            )}
-          </div>
-        )}
-      </Card>
-      <Comments post={post} />
-      {post.viewer.isMine && (
-        <Button variant="danger" icon={<Trash size={16} />} onClick={() => setConfirm(true)}>
-          この投稿を削除
-        </Button>
-      )}
+      </div>
       <Sheet open={confirm} onClose={() => setConfirm(false)} title="投稿を削除しますか？">
         <p className="mb-4 text-sm text-ink-2">削除した投稿は元に戻せません。</p>
         <Button variant="danger" className="w-full" loading={deleting} onClick={remove}>

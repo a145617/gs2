@@ -14,7 +14,7 @@ import type { CurrentEventResponse, CurrentThemeResponse } from "@/lib/types";
 
 function Stat({ href, label, value, alert, testId }: { href: string; label: string; value: number | undefined; alert?: boolean; testId?: string }) {
   return (
-    <Link href={href} className="neu neu-sm neu-press flex flex-col gap-1 rounded-[20px] px-4 py-3" data-testid={testId}>
+    <Link href={href} className="neu neu-sm neu-press flex flex-col gap-1 px-4 py-3" data-testid={testId}>
       <span className="text-xs text-ink-3">{label}</span>
       <span className={clsx("font-display text-2xl font-bold tabular-nums", alert ? "text-danger" : "text-ink")}>{value ?? "–"}</span>
     </Link>
@@ -46,8 +46,7 @@ function AdminHomeContent() {
         <Link href="/admin/themes" className="block">
           <Card className="neu-press flex items-center gap-4 p-4">
             <span
-              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-white"
-              style={{ background: theme?.theme.accent ?? "var(--accent)" }}
+              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent"
             >
               <CalendarClock size={22} />
             </span>
@@ -71,7 +70,7 @@ function AdminHomeContent() {
         <SectionTitle>イベント</SectionTitle>
         <Link href="/admin/events" className="block">
           <Card className="neu-press flex items-center gap-4 p-4">
-            <span className="neu-inset neu-sm flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-accent">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent">
               <Palette size={22} />
             </span>
             <span className="min-w-0 flex-1">

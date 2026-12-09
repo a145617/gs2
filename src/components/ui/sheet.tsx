@@ -87,7 +87,7 @@ export function Sheet({
         aria-labelledby={title ? titleId : undefined}
         tabIndex={-1}
         className={clsx(
-          "glass-strong relative max-h-[88dvh] w-full max-w-lg overflow-y-auto rounded-t-[28px] px-5 pt-3 outline-none sm:rounded-[28px]",
+          "glass-strong relative max-h-[88dvh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-[28px] px-5 pt-3 outline-none sm:rounded-[28px]",
           className,
         )}
         style={{
@@ -95,11 +95,11 @@ export function Sheet({
           paddingBottom: "calc(20px + var(--safe-bottom))",
         }}
       >
-        <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-[var(--line)] sm:hidden" aria-hidden="true" />
+        <div className="mx-auto mb-3 h-1.5 w-11 rounded-full bg-beige sm:hidden" aria-hidden="true" />
         {(title || dismissible) && (
           <div className="mb-4 flex items-center justify-between gap-3">
             {title ? (
-              <h2 id={titleId} className="text-lg font-bold text-ink">
+              <h2 id={titleId} className="title text-lg">
                 {title}
               </h2>
             ) : (

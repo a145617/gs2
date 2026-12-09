@@ -57,9 +57,9 @@ function Photo({ src, alt, style, className }: { src: string; alt: string; style
   );
 }
 
-/** 写真の縦横比（極端な縦長・横長は少し抑える） */
-function ratioOf(w: number, h: number) {
-  return Math.min(1.9, Math.max(0.66, w / h));
+/** 写真を表示する縦横比（極端な縦長・横長は少し抑える） */
+export function ratioOf(w: number, h: number) {
+  return Math.min(1.9, Math.max(0.56, w / h));
 }
 
 // ------------------------------------------------------------------ 窓
@@ -69,15 +69,15 @@ function WindowStage(p: StageProps) {
   return (
     <Figure template="window" hint="指で窓の曇りを拭えます">
       <div
-        className="rounded-[22px] p-[11px]"
+        className="rounded-[3px] p-[11px]"
         style={{
           background: SASH,
           boxShadow:
-            "7px 7px 16px var(--sh-dark), -7px -7px 16px var(--sh-light), inset 0 1px 0 rgba(255,255,255,.8), inset 0 -2px 0 rgba(0,0,0,.08)",
+            "0 3px 10px rgba(64,46,46,.2), inset 0 1px 0 rgba(255,255,255,.8), inset 0 -2px 0 rgba(0,0,0,.08)",
         }}
       >
         <div
-          className="relative overflow-hidden rounded-[8px]"
+          className="relative overflow-hidden rounded-[2px]"
           style={{ aspectRatio: String(r), boxShadow: "inset 0 0 0 2px rgba(0,0,0,.08), inset 0 8px 16px rgba(0,0,0,.25)" }}
         >
           <Photo src={p.src} alt={p.title} />
@@ -100,7 +100,7 @@ function WindowStage(p: StageProps) {
             style={{ background: SASH, boxShadow: "0 3px 6px rgba(0,0,0,.22), 0 -1px 0 rgba(255,255,255,.7)" }}
           />
         </div>
-        <div className="mx-[-11px] mt-[11px] mb-[-11px] h-3 rounded-b-[22px]" style={{ background: "linear-gradient(#e6e0d5, #cfc7b8)" }} />
+        <div className="mx-[-11px] mt-[11px] mb-[-11px] h-3 rounded-b-[3px]" style={{ background: "linear-gradient(#e6e0d5, #cfc7b8)" }} />
       </div>
     </Figure>
   );
@@ -113,7 +113,7 @@ function GalleryStage(p: StageProps) {
   const r = ratioOf(p.width, p.height);
   return (
     <Figure template="gallery">
-      <div className="relative overflow-hidden rounded-[22px] px-[7%] pt-8 pb-5" style={{ background: "var(--gallery-wall)" }}>
+      <div className="relative overflow-hidden rounded-[2px] px-[7%] pt-8 pb-5" style={{ background: "var(--gallery-wall)" }}>
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-16 left-1/2 h-48 w-[80%] -translate-x-1/2 rounded-full"
@@ -160,7 +160,7 @@ function FilmStage(p: StageProps) {
   };
   return (
     <Figure template="film">
-      <div className="relative overflow-hidden rounded-[18px] px-3 py-8" style={{ background: "#1b1714" }}>
+      <div className="relative overflow-hidden rounded-[2px] px-3 py-8" style={{ background: "#1b1714" }}>
         <div className="absolute inset-x-2 top-[10px] h-[11px] rounded-[2px]" style={sprockets} />
         <div className="absolute inset-x-2 bottom-[10px] h-[11px] rounded-[2px]" style={sprockets} />
         <div className="relative overflow-hidden rounded-[3px]" style={{ aspectRatio: String(r) }}>
@@ -168,7 +168,7 @@ function FilmStage(p: StageProps) {
           <div className="film-grain pointer-events-none absolute inset-0" />
           <div className="film-leak pointer-events-none absolute inset-0" />
         </div>
-        <p className="absolute bottom-[25px] left-4 font-mono text-[9px] tracking-[0.25em] text-[#e8a23a]">HITOKOMA 400 ▸ 12A</p>
+        <p className="absolute bottom-[25px] left-4 font-mono text-[9px] tracking-[0.25em] text-[#e8a23a]">FRAME 400 ▸ 12A</p>
         <p className="absolute top-[24px] right-4 font-mono text-[9px] tracking-[0.25em] text-[#e8a23a]/80">{p.dayLabel ?? ""}</p>
       </div>
     </Figure>
@@ -217,7 +217,7 @@ function DarkStage(p: StageProps) {
     <Figure template="dark" hint="指を置いた所が照らされます">
       <div
         ref={ref}
-        className="relative overflow-hidden rounded-[22px]"
+        className="relative overflow-hidden rounded-[2px]"
         style={{ aspectRatio: String(r), ["--sx" as string]: "50%", ["--sy" as string]: "45%", background: "#05060c", touchAction: p.variant === "detail" ? "none" : "pan-y" }}
         onPointerMove={onPointer}
         onPointerDown={onPointer}
@@ -248,7 +248,7 @@ function WashiStage(p: StageProps) {
   const initial = (p.authorName || "?").trim().slice(0, 1);
   return (
     <Figure template="washi">
-      <div className="washi-paper flex gap-3 rounded-[22px] p-4">
+      <div className="washi-paper flex gap-3 rounded-[2px] p-4">
         <div className="relative flex-1" style={{ aspectRatio: String(r) }}>
           <Photo
             src={p.src}
@@ -320,7 +320,7 @@ function InstantStage(p: StageProps) {
   }, []);
   return (
     <Figure template="instant" hint="傾けたりスクロールすると揺れます">
-      <div className="relative overflow-hidden rounded-[22px] px-6 pt-4 pb-6" style={{ background: "var(--instant-wall)" }}>
+      <div className="relative overflow-hidden rounded-[2px] px-6 pt-4 pb-6" style={{ background: "var(--instant-wall)" }}>
         <svg className="pointer-events-none absolute inset-x-0 top-3 h-6 w-full" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
           <path d="M0 2 Q50 9 100 2" fill="none" stroke="rgba(110,90,70,.55)" strokeWidth="0.5" />
         </svg>
@@ -349,7 +349,7 @@ function FogStage(p: StageProps) {
   const r = ratioOf(p.width, p.height);
   return (
     <Figure template="fog" hint="指で霧を拭えます">
-      <div className="relative overflow-hidden rounded-[22px]" style={{ aspectRatio: String(r) }}>
+      <div className="relative overflow-hidden rounded-[2px]" style={{ aspectRatio: String(r) }}>
         <Photo src={p.src} alt={p.title} style={{ filter: "saturate(.9) brightness(1.03)" }} />
         <WipeLayer kind="fog" allowScroll={p.variant !== "detail"} />
       </div>
@@ -367,29 +367,29 @@ function GlStage({ p, fragment, hint, uniforms, frame }: { p: StageProps; fragme
       aspect={r}
       alt={p.title}
       uniforms={uniforms}
-      className={frame === "monitor" ? "rounded-[16px]" : "rounded-[22px]"}
+      className={frame === "monitor" ? "rounded-[8px]" : "rounded-[2px]"}
     />
   );
   return (
     <Figure template={p.template} hint={hint}>
       {frame === "monitor" ? (
         <div
-          className="rounded-[26px] p-3.5"
+          className="rounded-[12px] p-3"
           style={{
             background: "linear-gradient(145deg,#3b4048,#1d2127)",
-            boxShadow: "7px 7px 16px var(--sh-dark), -5px -5px 14px var(--sh-light), inset 0 1px 0 rgba(255,255,255,.12)",
+            boxShadow: "0 3px 10px rgba(64,46,46,.24), inset 0 1px 0 rgba(255,255,255,.12)",
           }}
         >
-          <div className="overflow-hidden rounded-[16px]" style={{ boxShadow: "inset 0 0 26px rgba(0,0,0,.85)" }}>
+          <div className="overflow-hidden rounded-[8px]" style={{ boxShadow: "inset 0 0 26px rgba(0,0,0,.85)" }}>
             {canvas}
           </div>
           <div className="mt-2.5 flex items-center justify-between px-2">
-            <span className="text-[9px] tracking-[0.35em] text-white/40">HITOKOMA</span>
+            <span className="text-[9px] tracking-[0.35em] text-white/40">FRAME</span>
             <span className="h-2 w-2 rounded-full bg-[#5dff9b] shadow-[0_0_8px_#5dff9b]" />
           </div>
         </div>
       ) : frame === "water" ? (
-        <div className="rounded-[26px] p-1.5" style={{ background: "linear-gradient(160deg, rgba(120,190,220,.35), rgba(40,90,130,.25))" }}>
+        <div className="rounded-[2px] p-1.5" style={{ background: "linear-gradient(160deg, rgba(120,190,220,.35), rgba(40,90,130,.25))" }}>
           {canvas}
         </div>
       ) : (

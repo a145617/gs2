@@ -10,7 +10,7 @@ export function FollowListPage() {
   if (kind !== "followers" && kind !== "following") return <EmptyState title="ページが見つかりませんでした" />;
   const title = kind === "followers" ? "フォロワー" : "フォロー中";
   return (
-    <div className="flex flex-col gap-4 animate-fade-up">
+    <div className="animate-fade-up mx-auto flex w-full max-w-md flex-col gap-3">
       <PageHeader title={title} subtitle={`@${handle}`} />
       <UserList
         endpoint={`/api/users/${encodeURIComponent(handle)}/${kind}`}

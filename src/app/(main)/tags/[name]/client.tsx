@@ -12,7 +12,7 @@ export function TagPage() {
   const endpoint = `/api/tags/${encodeURIComponent(tag)}`;
   const { data } = useSWR<{ tag: string; postCount: number }>(endpoint);
   return (
-    <div className="flex flex-col gap-4 animate-fade-up">
+    <div className="animate-fade-up mx-auto flex w-full max-w-md flex-col gap-4 px-[7px]">
       <PageHeader title={`#${data?.tag ?? tag}`} subtitle={data ? `${data.postCount}件の投稿` : undefined} />
       <PostGrid endpoint={endpoint} emptyText="このハッシュタグの投稿はまだありません" />
     </div>

@@ -50,7 +50,7 @@ function message(n: NotificationDTO): string {
     case "comment_removed":
       return `管理者があなたのコメントを削除しました${d.reason ? `（${d.reason}）` : ""}`;
     case "event":
-      return d.message ?? `イベント「${d.title ?? ""}」が始まりました`;
+      return d.message ?? `モザイクアート「${d.title ?? ""}」が始まりました`;
     case "report_resolved":
       return "あなたの通報が確認されました。ご協力ありがとうございます";
   }
@@ -84,48 +84,54 @@ export default function NotificationsPage() {
   }, [hasUnread, mutate]);
 
   return (
-    <div className="flex flex-col gap-4 animate-fade-up">
+    <div className="animate-fade-up mx-auto flex w-full max-w-md flex-col gap-3">
       <PageHeader title="お知らせ" />
       {isLoading ? (
         <PageSpinner />
       ) : items.length === 0 ? (
-        <EmptyState icon={<Bell size={24} />} title="お知らせはまだありません" />
+        <EmptyState icon={<Bell size={26} />} title="お知らせはまだありません" />
       ) : (
-        <ul className="flex flex-col gap-3" data-testid="notifications">
+        <ul className="neu divide-y divide-line px-3.5" data-testid="notifications">
           {items.map((n) => {
             const Icon = ICONS[n.type];
             return (
               <li key={n.id}>
-                <Link
-                  href={href(n)}
-                  className={clsx(
-                    "neu neu-sm flex items-center gap-3 rounded-[18px] px-4 py-3",
-                    !n.read && "outline-2 outline-offset-[-2px] outline-[color-mix(in_oklab,var(--accent)_45%,transparent)]",
-                  )}
-                >
+                <Link href={href(n)} className="relative flex items-center gap-3 py-3 active:opacity-60">
                   <span className="relative shrink-0">
                     {n.actor ? (
-                      <Avatar src={n.actor.avatarUrl} name={n.actor.displayName} size={40} />
+                      <Avatar src={n.actor.avatarUrl} name={n.actor.displayName} size={48} ring="beige" />
                     ) : (
-                      <span className="neu-inset neu-sm flex h-10 w-10 items-center justify-center rounded-full text-accent">
-                        <Icon size={18} />
+                      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-accent-soft text-accent">
+                        <Icon size={22} />
                       </span>
                     )}
                     {n.actor && (
-                      <span className="absolute -right-1 -bottom-1 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-white">
-                        <Icon size={11} />
+                      <span
+                        className={clsx(
+                          "absolute -right-1 -bottom-0.5 flex h-[22px] w-[22px] items-center justify-center rounded-full text-white ring-2 ring-white",
+                          n.type === "like" ? "bg-cue" : "bg-accent",
+                        )}
+                      >
+                        <Icon size={12} strokeWidth={2.5} />
                       </span>
                     )}
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="line-clamp-2 text-sm text-ink" data-testid="notification-text">
+                    <span className={clsx("line-clamp-2 text-sm leading-snug text-ink", !n.read && "font-bold")} data-testid="notification-text">
                       {message(n)}
                     </span>
-                    <span className="text-xs text-ink-3">{formatRelative(n.createdAt)}</span>
+                    <span className="mt-0.5 flex items-center gap-1.5 text-xs text-ink-3">
+                      {!n.read && (
+                        <span className="h-2 w-2 rounded-full bg-cue">
+                          <span className="sr-only">未読</span>
+                        </span>
+                      )}
+                      {formatRelative(n.createdAt)}
+                    </span>
                   </span>
                   {n.postThumb && (
                     // eslint-disable-next-line @next/next/no-img-element -- 同一オリジンで配信する縮小画像
-                    <img src={n.postThumb} alt="" className="h-11 w-11 shrink-0 rounded-xl object-cover" />
+                    <img src={n.postThumb} alt="" className="h-14 w-11 shrink-0 rounded-[3px] object-cover" />
                   )}
                 </Link>
               </li>
@@ -134,7 +140,7 @@ export default function NotificationsPage() {
         </ul>
       )}
       {hasMore && (
-        <Button size="sm" loading={isValidating} onClick={() => setSize(size + 1)}>
+        <Button size="sm" className="mt-2 self-center" loading={isValidating} onClick={() => setSize(size + 1)}>
           もっと見る
         </Button>
       )}

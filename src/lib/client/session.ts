@@ -1,7 +1,8 @@
 "use client";
 
-import useSWR from "swr";
-import type { MeResponse } from "@/lib/types";
+import { useCallback } from "react";
+import useSWR, { useSWRConfig } from "swr";
+import type { Me, MeResponse } from "@/lib/types";
 import type { ApiError } from "./api";
 
 /** ログイン中のユーザー情報（/api/me） */
@@ -21,6 +22,18 @@ export function useMe() {
     unauthorized: error?.status === 401,
     mutate,
   };
+}
+
+/** 自分のプロフィールを変えたあとに呼ぶ。表示中の自分の情報をすべて新しくする */
+export function useUpdateMe() {
+  const { mutate } = useSWRConfig();
+  return useCallback(
+    async (user: Me) => {
+      await mutate<MeResponse>("/api/me", (d) => d && { ...d, user }, { revalidate: false });
+      await mutate(`/api/users/${user.handle}`);
+    },
+    [mutate],
+  );
 }
 
 /** 安全な遷移先か（外部サイトへのリダイレクトを防ぐ） */
