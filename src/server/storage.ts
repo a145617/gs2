@@ -101,18 +101,34 @@ function s3Target(key: string) {
   }
   const id = [s.endpoint, s.region, s.accessKeyId, s.secretAccessKey].join("\n");
   if (s3Cached?.id !== id) {
-    // 5xx・429 のときは1回だけやり直す（既定の10回では、止まっているときに待たされすぎる）
-    s3Cached = { id, client: new AwsClient({ accessKeyId: s.accessKeyId, secretAccessKey: s.secretAccessKey, service: "s3", region: s.region, retries: 1 }) };
+    // 署名だけに使う（送るのは s3Fetch）
+    s3Cached = { id, client: new AwsClient({ accessKeyId: s.accessKeyId, secretAccessKey: s.secretAccessKey, service: "s3", region: s.region }) };
   }
   // パス形式（<エンドポイント>/<バケット>/<キー>）。R2・Supabase Storage のどちらでも使える
   const url = `${s.endpoint}/${encodeURIComponent(s.bucket)}/${key.split("/").map(encodeURIComponent).join("/")}`;
   return { client: s3Cached.client, url };
 }
 
-async function s3Fetch(method: "PUT" | "GET" | "DELETE", key: string, init: { body?: BodyInit; headers?: Record<string, string> } = {}) {
+/** 5xx・429 のときにやり直す回数（多いと、止まっているときに待たされすぎる） */
+const S3_RETRIES = 1;
+
+/**
+ * 署名して送る。aws4fetch の client.fetch() は使わない: あれは Request オブジェクトを fetch に渡すが、
+ * Next.js のサーバーの fetch は Request を作り直すときに本文をストリームにするため、Content-Length の無い
+ * chunked の送信になり、Cloudflare R2 は PUT を 411 MissingContentLength で断る。
+ * そこで署名したヘッダーだけを使い、本文は元のバイト列のまま fetch に渡す（長さが分かるので Content-Length が付く）。
+ */
+async function s3Fetch(method: "PUT" | "GET" | "DELETE", key: string, init: { body?: Uint8Array<ArrayBuffer>; headers?: Record<string, string> } = {}) {
   const { client, url } = s3Target(key);
+  const signal = AbortSignal.timeout(S3_TIMEOUT_MS);
   try {
-    return await client.fetch(url, { method, body: init.body, headers: init.headers, signal: AbortSignal.timeout(S3_TIMEOUT_MS) });
+    for (let attempt = 0; ; attempt++) {
+      const signed = await client.sign(url, { method, body: init.body, headers: init.headers });
+      const res = await fetch(signed.url, { method, headers: signed.headers, body: init.body, signal, cache: "no-store" });
+      if (attempt >= S3_RETRIES || (res.status < 500 && res.status !== 429)) return res;
+      await res.body?.cancel();
+      await new Promise((resolve) => setTimeout(resolve, 50 + Math.random() * 100 * 2 ** attempt));
+    }
   } catch (e) {
     const original = e instanceof Error ? `${e.name}: ${e.message}` : String(e);
     console.error("[storage] S3:", method, original);

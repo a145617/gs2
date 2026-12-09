@@ -6,10 +6,18 @@ import type { AddressInfo } from "node:net";
  * テスト用の小さな S3 互換サーバー（Cloudflare R2 などの代わり）。
  * - /<バケット>/<キー> への PUT・GET・DELETE。AWS 署名バージョン4 の署名を、AWS の公開している手順どおりに
  *   秘密鍵から計算し直して確かめる（一致しなければ本物と同じく 403 SignatureDoesNotMatch）
+ * - Cloudflare R2 と同じく、PUT に Content-Length が無ければ（chunked で送られたら）411 MissingContentLength
  * - /public/<キー> への GET は、バケットの公開URLの代わり（署名なしで読める）
  */
 export type FakeS3Object = { body: Buffer; contentType: string; cacheControl: string };
-export type FakeS3Request = { method: string; path: string; authorization: string; contentSha256: string };
+export type FakeS3Request = {
+  method: string;
+  path: string;
+  authorization: string;
+  contentSha256: string;
+  /** Content-Length ヘッダー（無ければ null） */
+  contentLength: string | null;
+};
 
 const hmac = (key: Buffer | string, data: string) => createHmac("sha256", key).update(data, "utf8").digest();
 const sha256hex = (data: Buffer | string) => createHash("sha256").update(data).digest("hex");
@@ -61,6 +69,7 @@ export async function startFakeS3(bucket: string, credentials: { accessKeyId: st
       path,
       authorization: String(req.headers.authorization ?? ""),
       contentSha256: String(req.headers["x-amz-content-sha256"] ?? ""),
+      contentLength: req.headers["content-length"] ?? null,
     });
     const send = (status: number, data: string | Buffer = "", headers: Record<string, string> = {}) => {
       res.writeHead(status, headers);
@@ -87,6 +96,9 @@ export async function startFakeS3(bucket: string, credentials: { accessKeyId: st
     if (!path.startsWith(prefix)) return sendError(404, "NoSuchBucket", "The specified bucket does not exist");
     const key = path.slice(prefix.length);
     if (method === "PUT") {
+      if (req.headers["content-length"] === undefined) {
+        return sendError(411, "MissingContentLength", "You must provide the Content-Length HTTP header.");
+      }
       objects.set(key, {
         body,
         contentType: String(req.headers["content-type"] ?? ""),
