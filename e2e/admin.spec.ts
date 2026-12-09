@@ -211,7 +211,7 @@ test.describe("管理者", () => {
     const eventTitle = `E2Eイベント${uid()}`.slice(0, 40);
     await open(page, "/admin/events");
     const form = page.getByTestId("event-create");
-    await form.getByRole("radio", { name: /夜の灯台/ }).click();
+    await form.getByRole("radio", { name: /金魚/ }).click();
     await form.getByTestId("event-title").fill(eventTitle);
     await form.getByTestId("event-submit").click();
     const live = page.getByTestId("admin-live-events").getByTestId("admin-event-row").filter({ hasText: eventTitle });

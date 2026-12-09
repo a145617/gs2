@@ -17,8 +17,10 @@ import {
   suggestedGridSize,
 } from "@/server/services/events";
 import { deletePost } from "@/server/services/posts";
+import { bestTileRegion, processPostImage } from "@/server/images";
+import { colorCoverage } from "@/lib/color";
 import { seedThemePool } from "@/server/services/themes";
-import { CELL_ASPECT, PRESETS, PRESET_KEYS, nameColor, pixelize, type PixelArt } from "@/lib/pixel-art";
+import { CELL_ASPECT, MOSAIC_COLORS, PRESET_SIZE, PRESET_SIZES, PRESETS, PRESET_KEYS, nameColor, pixelize, presetSize, type PixelArt } from "@/lib/pixel-art";
 import { resetDb } from "./support/db";
 import { makeImage, makeUser } from "./support/factories";
 
@@ -47,20 +49,37 @@ async function makeEvent(art: PixelArt = TWO_COLORS) {
 }
 
 describe("ピクセルアート", () => {
-  it("プリセットはどの大きさでも作れる", () => {
+  it("用意された絵は、決まった11色のうち3〜4色で手描きした 8×8 の絵", () => {
+    const fixed = new Set<string>(Object.values(MOSAIC_COLORS).map((c) => c.hex));
+    expect(PRESET_KEYS.length).toBeGreaterThanOrEqual(12);
     for (const key of PRESET_KEYS) {
-      for (const [w, h] of [
-        [4, 4],
-        [6, 6],
-        [10, 10],
-        [24, 24],
-      ]) {
-        const art = PRESETS[key].build(w, h);
-        expect(art.cells).toHaveLength(w * h);
-        expect(art.palette.length).toBeGreaterThanOrEqual(2);
-        expect(Math.max(...art.cells)).toBe(art.palette.length - 1);
+      const art = PRESETS[key].build();
+      expect([art.w, art.h]).toEqual([PRESET_SIZE, PRESET_SIZE]);
+      expect(art.cells).toHaveLength(64);
+      expect(art.palette.length).toBeGreaterThanOrEqual(3);
+      expect(art.palette.length).toBeLessThanOrEqual(4);
+      for (const p of art.palette) expect(fixed.has(p.hex)).toBe(true);
+      // どの色も使われている
+      expect(new Set(art.cells).size).toBe(art.palette.length);
+    }
+  });
+
+  it("大きいマス目では、8×8 の絵を縦横そのまま2倍・3倍…に広げる（形が崩れない）", () => {
+    for (const key of PRESET_KEYS) {
+      const small = PRESETS[key].build();
+      for (const size of PRESET_SIZES) {
+        const art = PRESETS[key].build(size);
+        const k = size / PRESET_SIZE;
+        expect([art.w, art.h]).toEqual([size, size]);
+        expect(art.palette).toEqual(small.palette);
+        for (let j = 0; j < size; j += 3) {
+          for (let i = 0; i < size; i += 3) expect(art.cells[j * size + i]).toBe(small.cells[Math.floor(j / k) * 8 + Math.floor(i / k)]);
+        }
       }
     }
+    // 8 の倍数でない大きさは、近い大きさにそろえる
+    expect([presetSize(4), presetSize(12), presetSize(20), presetSize(30), presetSize(60)]).toEqual([8, 16, 24, 32, 48]);
+    expect(PRESETS[PRESET_KEYS[0]].build(10).w).toBe(8);
   });
 
   it("画像を減色してピクセルアートにできる（色には名前が付く）", () => {
@@ -191,9 +210,9 @@ describe("イベント（仕様: 特定の色を指定され、その色を多�
       await Promise.all(Array.from({ length: 12 }, () => ensureDailyEvent(AT)));
       const rows = await all();
       expect(rows).toHaveLength(1);
-      expect(rows[0]).toMatchObject({ source: "auto", startsAt: FIVE, endsAt: new Date(FIVE.getTime() + DAY), gridW: 6, gridH: 6 });
+      expect(rows[0]).toMatchObject({ source: "auto", startsAt: FIVE, endsAt: new Date(FIVE.getTime() + DAY), gridW: 8, gridH: 8 });
       const info = await getCurrentEventInfo(u.viewer, AT);
-      expect(info.event).toMatchObject({ id: rows[0].id, status: "active", totalCells: 36, participants: 0 });
+      expect(info.event).toMatchObject({ id: rows[0].id, status: "active", totalCells: 64, participants: 0 });
       expect(info.event?.dueAt).toBe(new Date("2026-11-20T16:00:00+09:00").toISOString());
       expect(info.nextDailyAt).toBe(new Date("2026-11-21T05:00:00+09:00").toISOString());
       expect(info.myColor).not.toBeNull();
@@ -254,12 +273,12 @@ describe("イベント（仕様: 特定の色を指定され、その色を多�
       expect(await getDailySchedule(AT)).toEqual({ enabled: false, nextAt: null });
     });
 
-    it("マス目は、最近投稿した人の数に合わせて 6×6 から大きくなる", async () => {
-      expect(await suggestedGridSize(AT)).toBe(6);
-      // 最近2週間に40人が投稿していれば、1人2枚ほどで埋まる 9×9
+    it("マス目は、最近投稿した人の数に合わせて 8×8 から 16×16・24×24 に大きくなる", async () => {
+      expect(await suggestedGridSize(AT)).toBe(8);
+      // 最近2週間に130人が投稿していれば、1人2枚ほどで埋まる 16×16（256マス）
       const people = await db
         .insert(users)
-        .values(Array.from({ length: 40 }, (_, i) => ({ handle: `grid${i}`, displayName: `人${i}` })))
+        .values(Array.from({ length: 130 }, (_, i) => ({ handle: `grid${i}`, displayName: `人${i}` })))
         .returning({ id: users.id });
       await db.insert(posts).values(
         people.map((p) => ({
@@ -275,8 +294,8 @@ describe("イベント（仕様: 特定の色を指定され、その色を多�
           createdAt: new Date(AT.getTime() - DAY),
         })),
       );
-      expect(await suggestedGridSize(AT)).toBe(9);
-      expect(await suggestedGridSize(new Date(AT.getTime() + 20 * DAY))).toBe(6);
+      expect(await suggestedGridSize(AT)).toBe(16);
+      expect(await suggestedGridSize(new Date(AT.getTime() + 20 * DAY))).toBe(8);
     });
   });
 
@@ -287,5 +306,39 @@ describe("イベント（仕様: 特定の色を指定され、その色を多�
     const night = await makeImage("#12131c", 400, 300);
     const res = await createEventPost(u.viewer, ev.id, { title: "夜空", caption: "", tags: "", meta }, night, AT);
     expect(res.coverage).toBeGreaterThan(0.8);
+  });
+
+  it("マスの画像は、担当の色がいちばん多く写っている所を切り抜く（写真の色は変えない）", async () => {
+    // 左の 1/3 が赤、残りが青の横長の写真（赤は全体の 1/3 なので判定には合格する）
+    const image = await sharp(
+      Buffer.from('<svg width="1200" height="800"><rect width="1200" height="800" fill="#2050c0"/><rect width="400" height="800" fill="#d02020"/></svg>'),
+    )
+      .jpeg({ quality: 90 })
+      .toBuffer();
+    const ev = await makeEvent({ w: 2, h: 2, palette: [{ hex: "#d02020", name: "赤" }], cells: [0, 0, 0, 0] });
+    const u = await makeUser("U");
+    const res = await createEventPost(u.viewer, ev.id, { title: "赤と青", caption: "", tags: "", meta }, image, AT);
+    expect(res.coverage).toBeGreaterThan(0.3);
+    const row = await db.query.posts.findFirst({ where: eq(posts.id, res.post.id) });
+    const tilePixels = async (dataUrl: string) => sharp(Buffer.from(dataUrl.split(",")[1], "base64")).removeAlpha().raw().toBuffer();
+    // マスの画像は赤い所（色はそのまま）
+    expect(colorCoverage(await tilePixels(row!.tile!), 3, "#d02020", 22)).toBeGreaterThan(0.9);
+    // 同じ写真でも、青の担当なら青い所を切り抜く
+    const blue = await processPostImage(image, { tileWidth: 60, tileColor: { hex: "#2050c0", deltaE: 22 } });
+    expect(colorCoverage(await tilePixels(blue.tile!), 3, "#2050c0", 22)).toBeGreaterThan(0.9);
+    expect(colorCoverage(await tilePixels(blue.tile!), 3, "#d02020", 22)).toBeLessThan(0.05);
+  });
+
+  it("切り抜く範囲は、その色がいちばん多い縦長（3:4）の範囲。その色がほとんど無ければ選ばない", () => {
+    // 48×48 の画素で、右下の 24×32 だけが赤
+    const w = 48;
+    const h = 48;
+    const px: number[] = [];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) px.push(...(x >= 24 && y >= 16 ? [208, 32, 32] : [32, 80, 192]));
+    const r = bestTileRegion(px, w, h, "#d02020", 22)!;
+    expect(r.width / r.height).toBeCloseTo((CELL_ASPECT * h) / w, 1);
+    expect(r.left + r.width).toBeGreaterThan(0.9);
+    expect(r.top).toBeGreaterThanOrEqual(0.3);
+    expect(bestTileRegion(px, w, h, "#20c040", 22)).toBeNull();
   });
 });

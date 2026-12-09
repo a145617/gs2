@@ -16,7 +16,7 @@ import { getCurrentTheme } from "./themes";
 import { popularity } from "./feed";
 import { colorCoverage } from "@/lib/color";
 import { collectTags, extractTags } from "@/lib/hashtags";
-import { PRESETS, PRESET_KEYS } from "@/lib/pixel-art";
+import { PRESET_SIZE, PRESETS, PRESET_KEYS } from "@/lib/pixel-art";
 import { normalizeForSearch, splitQuery } from "@/lib/search";
 import { isTemplateKey } from "@/lib/templates";
 import { nextThemeChange, themeDayKey } from "@/lib/time";
@@ -176,8 +176,8 @@ const CHECKS: Check[] = [
       assert(miss < 0.05, `星空の写真なのに赤の割合が ${miss.toFixed(2)} です`);
       assert(dark > 0.8, `星空の写真なのに黒の割合が ${dark.toFixed(2)} です`);
       for (const k of PRESET_KEYS) {
-        const art = PRESETS[k].build(12, 12);
-        assert(art.cells.length === 144 && art.cells.every((c) => c >= 0 && c < art.palette.length), `絵「${k}」のデータが正しくありません`);
+        const art = PRESETS[k].build();
+        assert(art.cells.length === PRESET_SIZE * PRESET_SIZE && art.cells.every((c) => c >= 0 && c < art.palette.length), `絵「${k}」のデータが正しくありません`);
       }
       return `赤い花の写真 × 赤: ${(hit * 100).toFixed(0)}% / 星空の写真 × 赤: ${(miss * 100).toFixed(0)}%・× 黒: ${(dark * 100).toFixed(0)}%、絵 ${PRESET_KEYS.length}種類`;
     },

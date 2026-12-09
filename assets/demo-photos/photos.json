@@ -15,7 +15,18 @@
     "color": "白",
     "hex": "#486898",
     "by": "engin akyurt",
-    "url": "https://unsplash.com/photos/gJILnne_HFg"
+    "url": "https://unsplash.com/photos/gJILnne_HFg",
+    "coverage": {
+      "#8a8d91": 0.916,
+      "#ecebe6": 0.508,
+      "#8ec5e6": 0.593,
+      "#2e64b0": 0.441
+    },
+    "share": {
+      "#8a8d91": 0.263,
+      "#ecebe6": 0.326,
+      "#2e64b0": 0.411
+    }
   },
   {
     "id": "3G6lrohVGR4",
@@ -32,7 +43,19 @@
     "color": "青",
     "hex": "#084878",
     "by": "Giorgio Trovato",
-    "url": "https://unsplash.com/photos/3G6lrohVGR4"
+    "url": "https://unsplash.com/photos/3G6lrohVGR4",
+    "coverage": {
+      "#1c1c1e": 0.125,
+      "#8a8d91": 0.211,
+      "#ecebe6": 0.106,
+      "#8ec5e6": 0.169,
+      "#2e64b0": 0.877
+    },
+    "share": {
+      "#ecebe6": 0.067,
+      "#8ec5e6": 0.059,
+      "#2e64b0": 0.846
+    }
   },
   {
     "id": "-IMlv9Jlb24",
@@ -51,7 +74,24 @@
     "color": "オレンジ",
     "hex": "#886868",
     "by": "Sebastien Gabriel",
-    "url": "https://unsplash.com/photos/-IMlv9Jlb24"
+    "url": "https://unsplash.com/photos/-IMlv9Jlb24",
+    "coverage": {
+      "#1c1c1e": 0.12,
+      "#8a8d91": 0.258,
+      "#ecebe6": 0.09,
+      "#c8322d": 0.396,
+      "#e8803a": 0.564,
+      "#f2c53d": 0.242,
+      "#ec9ab4": 0.156,
+      "#7b5537": 0.485
+    },
+    "share": {
+      "#1c1c1e": 0.077,
+      "#8a8d91": 0.065,
+      "#e8803a": 0.361,
+      "#f2c53d": 0.121,
+      "#7b5537": 0.314
+    }
   },
   {
     "id": "KpPtm8vTyjA",
@@ -69,7 +109,19 @@
     "color": "ピンク",
     "hex": "#687878",
     "by": "Alisa Zheng",
-    "url": "https://unsplash.com/photos/KpPtm8vTyjA"
+    "url": "https://unsplash.com/photos/KpPtm8vTyjA",
+    "coverage": {
+      "#8a8d91": 0.997,
+      "#ecebe6": 0.086,
+      "#e8803a": 0.084,
+      "#4f8a3c": 0.085,
+      "#8ec5e6": 0.202,
+      "#2e64b0": 0.288,
+      "#7b5537": 0.272
+    },
+    "share": {
+      "#8a8d91": 0.922
+    }
   },
   {
     "id": "GPPAjJicemU",
@@ -86,7 +138,19 @@
     "color": "赤",
     "hex": "#180818",
     "by": "Jason Mavrommatis",
-    "url": "https://unsplash.com/photos/GPPAjJicemU"
+    "url": "https://unsplash.com/photos/GPPAjJicemU",
+    "coverage": {
+      "#1c1c1e": 0.385,
+      "#c8322d": 0.542,
+      "#e8803a": 0.257,
+      "#7b5537": 0.431
+    },
+    "share": {
+      "#1c1c1e": 0.36,
+      "#c8322d": 0.405,
+      "#e8803a": 0.092,
+      "#7b5537": 0.11
+    }
   },
   {
     "id": "ve-R7PCjJDk",
@@ -104,7 +168,18 @@
     "color": "黒",
     "hex": "#181818",
     "by": "Nick Nice",
-    "url": "https://unsplash.com/photos/ve-R7PCjJDk"
+    "url": "https://unsplash.com/photos/ve-R7PCjJDk",
+    "coverage": {
+      "#1c1c1e": 0.709,
+      "#8a8d91": 0.17,
+      "#ecebe6": 0.272,
+      "#8ec5e6": 0.277,
+      "#7b5537": 0.055
+    },
+    "share": {
+      "#1c1c1e": 0.702,
+      "#ecebe6": 0.252
+    }
   },
   {
     "id": "iBTHPBoGa10",
@@ -122,7 +197,20 @@
     "color": "緑",
     "hex": "#080808",
     "by": "Liana S",
-    "url": "https://unsplash.com/photos/iBTHPBoGa10"
+    "url": "https://unsplash.com/photos/iBTHPBoGa10",
+    "coverage": {
+      "#1c1c1e": 0.374,
+      "#8a8d91": 0.186,
+      "#ecebe6": 0.205,
+      "#4f8a3c": 0.29,
+      "#8ec5e6": 0.188
+    },
+    "share": {
+      "#1c1c1e": 0.374,
+      "#8a8d91": 0.056,
+      "#ecebe6": 0.177,
+      "#4f8a3c": 0.247
+    }
   },
   {
     "id": "mODxn7mOzms",
@@ -140,7 +228,21 @@
     "color": "ピンク",
     "hex": "#787868",
     "by": "Erik Witsoe",
-    "url": "https://unsplash.com/photos/mODxn7mOzms"
+    "url": "https://unsplash.com/photos/mODxn7mOzms",
+    "coverage": {
+      "#1c1c1e": 0.319,
+      "#8a8d91": 0.391,
+      "#ecebe6": 0.068,
+      "#c8322d": 0.232,
+      "#4f8a3c": 0.261,
+      "#7b5537": 0.284
+    },
+    "share": {
+      "#1c1c1e": 0.277,
+      "#8a8d91": 0.307,
+      "#c8322d": 0.224,
+      "#7b5537": 0.084
+    }
   },
   {
     "id": "JHN1-mpgXjo",
@@ -159,7 +261,16 @@
     "color": "青",
     "hex": "#080818",
     "by": "Zac Ong",
-    "url": "https://unsplash.com/photos/JHN1-mpgXjo"
+    "url": "https://unsplash.com/photos/JHN1-mpgXjo",
+    "coverage": {
+      "#1c1c1e": 0.96,
+      "#2e64b0": 0.228,
+      "#7b5537": 0.058
+    },
+    "share": {
+      "#1c1c1e": 0.879,
+      "#2e64b0": 0.083
+    }
   },
   {
     "id": "Cq5NaI0yKBE",
@@ -178,7 +289,13 @@
     "color": "黒",
     "hex": "#080808",
     "by": "Olena Bohovyk",
-    "url": "https://unsplash.com/photos/Cq5NaI0yKBE"
+    "url": "https://unsplash.com/photos/Cq5NaI0yKBE",
+    "coverage": {
+      "#1c1c1e": 1
+    },
+    "share": {
+      "#1c1c1e": 1
+    }
   },
   {
     "id": "6ArTTluciuA",
@@ -196,7 +313,21 @@
     "color": "青",
     "hex": "#c8d8d8",
     "by": "Matt Hardy",
-    "url": "https://unsplash.com/photos/6ArTTluciuA"
+    "url": "https://unsplash.com/photos/6ArTTluciuA",
+    "coverage": {
+      "#1c1c1e": 0.196,
+      "#8a8d91": 0.487,
+      "#ecebe6": 0.454,
+      "#8ec5e6": 0.503,
+      "#2e64b0": 0.368
+    },
+    "share": {
+      "#1c1c1e": 0.153,
+      "#8a8d91": 0.154,
+      "#ecebe6": 0.393,
+      "#8ec5e6": 0.065,
+      "#2e64b0": 0.233
+    }
   },
   {
     "id": "bFXSxCJhzY0",
@@ -214,7 +345,18 @@
     "color": "青",
     "hex": "#081818",
     "by": "William Veitch",
-    "url": "https://unsplash.com/photos/bFXSxCJhzY0"
+    "url": "https://unsplash.com/photos/bFXSxCJhzY0",
+    "coverage": {
+      "#1c1c1e": 0.544,
+      "#8a8d91": 0.406,
+      "#ecebe6": 0.087,
+      "#4f8a3c": 0.209,
+      "#8ec5e6": 0.143
+    },
+    "share": {
+      "#1c1c1e": 0.541,
+      "#8a8d91": 0.385
+    }
   },
   {
     "id": "0QEG_xOoY7Y",
@@ -232,7 +374,22 @@
     "color": "青",
     "hex": "#d8d8d8",
     "by": "Matt Paul Catalano",
-    "url": "https://unsplash.com/photos/0QEG_xOoY7Y"
+    "url": "https://unsplash.com/photos/0QEG_xOoY7Y",
+    "coverage": {
+      "#1c1c1e": 0.102,
+      "#8a8d91": 0.725,
+      "#ecebe6": 0.564,
+      "#8ec5e6": 0.613,
+      "#2e64b0": 0.222,
+      "#ec9ab4": 0.162
+    },
+    "share": {
+      "#1c1c1e": 0.091,
+      "#8a8d91": 0.262,
+      "#ecebe6": 0.368,
+      "#8ec5e6": 0.164,
+      "#2e64b0": 0.114
+    }
   },
   {
     "id": "wDb8v95nkak",
@@ -250,7 +407,21 @@
     "color": "青",
     "hex": "#d8d8e8",
     "by": "Ivana Cajina",
-    "url": "https://unsplash.com/photos/wDb8v95nkak"
+    "url": "https://unsplash.com/photos/wDb8v95nkak",
+    "coverage": {
+      "#1c1c1e": 0.241,
+      "#8a8d91": 0.7,
+      "#ecebe6": 0.655,
+      "#8ec5e6": 0.693,
+      "#2e64b0": 0.14
+    },
+    "share": {
+      "#1c1c1e": 0.216,
+      "#8a8d91": 0.061,
+      "#ecebe6": 0.569,
+      "#8ec5e6": 0.069,
+      "#2e64b0": 0.085
+    }
   },
   {
     "id": "fps3SRiQqoQ",
@@ -270,7 +441,22 @@
     "color": "青",
     "hex": "#b8c8c8",
     "by": "Gabor Koszegi",
-    "url": "https://unsplash.com/photos/fps3SRiQqoQ"
+    "url": "https://unsplash.com/photos/fps3SRiQqoQ",
+    "coverage": {
+      "#1c1c1e": 0.246,
+      "#8a8d91": 0.643,
+      "#ecebe6": 0.447,
+      "#8ec5e6": 0.522,
+      "#2e64b0": 0.283,
+      "#ec9ab4": 0.083
+    },
+    "share": {
+      "#1c1c1e": 0.189,
+      "#8a8d91": 0.209,
+      "#ecebe6": 0.218,
+      "#8ec5e6": 0.186,
+      "#2e64b0": 0.179
+    }
   },
   {
     "id": "EB8QZStPYMU",
@@ -289,7 +475,21 @@
     "color": "茶",
     "hex": "#c8d8d8",
     "by": "Daniel Gomez",
-    "url": "https://unsplash.com/photos/EB8QZStPYMU"
+    "url": "https://unsplash.com/photos/EB8QZStPYMU",
+    "coverage": {
+      "#1c1c1e": 0.463,
+      "#8a8d91": 0.306,
+      "#ecebe6": 0.336,
+      "#4f8a3c": 0.085,
+      "#8ec5e6": 0.276,
+      "#7b5537": 0.22
+    },
+    "share": {
+      "#1c1c1e": 0.411,
+      "#8a8d91": 0.075,
+      "#ecebe6": 0.286,
+      "#7b5537": 0.168
+    }
   },
   {
     "id": "aL7SA1ASVdQ",
@@ -306,7 +506,17 @@
     "color": "緑",
     "hex": "#081808",
     "by": "Andrew Coelho",
-    "url": "https://unsplash.com/photos/aL7SA1ASVdQ"
+    "url": "https://unsplash.com/photos/aL7SA1ASVdQ",
+    "coverage": {
+      "#1c1c1e": 0.42,
+      "#8a8d91": 0.116,
+      "#4f8a3c": 0.303
+    },
+    "share": {
+      "#1c1c1e": 0.42,
+      "#8a8d91": 0.057,
+      "#4f8a3c": 0.25
+    }
   },
   {
     "id": "e1HdgnBI0zA",
@@ -324,7 +534,15 @@
     "color": "緑",
     "hex": "#080808",
     "by": "Juan Lagunas",
-    "url": "https://unsplash.com/photos/e1HdgnBI0zA"
+    "url": "https://unsplash.com/photos/e1HdgnBI0zA",
+    "coverage": {
+      "#1c1c1e": 0.485,
+      "#4f8a3c": 0.326
+    },
+    "share": {
+      "#1c1c1e": 0.484,
+      "#4f8a3c": 0.326
+    }
   },
   {
     "id": "LdDewlTIn34",
@@ -341,7 +559,15 @@
     "color": "緑",
     "hex": "#b8c808",
     "by": "Yoksel Zok",
-    "url": "https://unsplash.com/photos/LdDewlTIn34"
+    "url": "https://unsplash.com/photos/LdDewlTIn34",
+    "coverage": {
+      "#f2c53d": 0.795,
+      "#4f8a3c": 0.423
+    },
+    "share": {
+      "#f2c53d": 0.679,
+      "#4f8a3c": 0.301
+    }
   },
   {
     "id": "RwHv7LgeC7s",
@@ -359,7 +585,20 @@
     "color": "オレンジ",
     "hex": "#f8f8e8",
     "by": "Johannes Plenio",
-    "url": "https://unsplash.com/photos/RwHv7LgeC7s"
+    "url": "https://unsplash.com/photos/RwHv7LgeC7s",
+    "coverage": {
+      "#1c1c1e": 0.147,
+      "#ecebe6": 0.076,
+      "#c8322d": 0.5,
+      "#e8803a": 0.424,
+      "#f2c53d": 0.174,
+      "#7b5537": 0.752
+    },
+    "share": {
+      "#1c1c1e": 0.058,
+      "#e8803a": 0.241,
+      "#7b5537": 0.577
+    }
   },
   {
     "id": "4XYoPai3Mv0",
@@ -377,7 +616,22 @@
     "color": "オレンジ",
     "hex": "#e87808",
     "by": "Daniil Silantev",
-    "url": "https://unsplash.com/photos/4XYoPai3Mv0"
+    "url": "https://unsplash.com/photos/4XYoPai3Mv0",
+    "coverage": {
+      "#1c1c1e": 0.056,
+      "#8a8d91": 0.147,
+      "#ecebe6": 0.081,
+      "#c8322d": 0.276,
+      "#e8803a": 0.677,
+      "#f2c53d": 0.169,
+      "#ec9ab4": 0.105,
+      "#7b5537": 0.511
+    },
+    "share": {
+      "#8a8d91": 0.064,
+      "#e8803a": 0.52,
+      "#7b5537": 0.288
+    }
   },
   {
     "id": "O6N9RV2rzX8",
@@ -395,7 +649,25 @@
     "color": "紫",
     "hex": "#181808",
     "by": "Jeremy Thomas",
-    "url": "https://unsplash.com/photos/O6N9RV2rzX8"
+    "url": "https://unsplash.com/photos/O6N9RV2rzX8",
+    "coverage": {
+      "#1c1c1e": 0.111,
+      "#8a8d91": 0.088,
+      "#c8322d": 0.316,
+      "#e8803a": 0.245,
+      "#f2c53d": 0.164,
+      "#4f8a3c": 0.077,
+      "#ec9ab4": 0.241,
+      "#7b5537": 0.31
+    },
+    "share": {
+      "#1c1c1e": 0.08,
+      "#c8322d": 0.196,
+      "#e8803a": 0.122,
+      "#f2c53d": 0.098,
+      "#ec9ab4": 0.191,
+      "#7b5537": 0.155
+    }
   },
   {
     "id": "X8Cao0DbiDg",
@@ -410,7 +682,18 @@
     "color": "赤",
     "hex": "#183848",
     "by": "Amir Esrafili",
-    "url": "https://unsplash.com/photos/X8Cao0DbiDg"
+    "url": "https://unsplash.com/photos/X8Cao0DbiDg",
+    "coverage": {
+      "#1c1c1e": 0.616,
+      "#c8322d": 0.341,
+      "#2e64b0": 0.347,
+      "#7b5537": 0.323
+    },
+    "share": {
+      "#1c1c1e": 0.492,
+      "#c8322d": 0.336,
+      "#2e64b0": 0.129
+    }
   },
   {
     "id": "TapDWPQUsQY",
@@ -426,7 +709,14 @@
     "color": "赤",
     "hex": "#c80818",
     "by": "Allec Gomes",
-    "url": "https://unsplash.com/photos/TapDWPQUsQY"
+    "url": "https://unsplash.com/photos/TapDWPQUsQY",
+    "coverage": {
+      "#c8322d": 0.984,
+      "#7b5537": 0.866
+    },
+    "share": {
+      "#c8322d": 0.982
+    }
   },
   {
     "id": "2IzoIHBgYAo",
@@ -444,7 +734,26 @@
     "color": "黄",
     "hex": "#b8c8e8",
     "by": "Aaron Burden",
-    "url": "https://unsplash.com/photos/2IzoIHBgYAo"
+    "url": "https://unsplash.com/photos/2IzoIHBgYAo",
+    "coverage": {
+      "#1c1c1e": 0.184,
+      "#8a8d91": 0.391,
+      "#ecebe6": 0.282,
+      "#c8322d": 0.082,
+      "#e8803a": 0.193,
+      "#f2c53d": 0.089,
+      "#4f8a3c": 0.091,
+      "#8ec5e6": 0.384,
+      "#7b5537": 0.27
+    },
+    "share": {
+      "#1c1c1e": 0.17,
+      "#ecebe6": 0.126,
+      "#e8803a": 0.12,
+      "#4f8a3c": 0.076,
+      "#8ec5e6": 0.309,
+      "#7b5537": 0.154
+    }
   },
   {
     "id": "5lRxNLHfZOY",
@@ -461,7 +770,21 @@
     "color": "黄",
     "hex": "#f8f8f8",
     "by": "Paul Green",
-    "url": "https://unsplash.com/photos/5lRxNLHfZOY"
+    "url": "https://unsplash.com/photos/5lRxNLHfZOY",
+    "coverage": {
+      "#ecebe6": 0.401,
+      "#e8803a": 0.077,
+      "#f2c53d": 0.272,
+      "#4f8a3c": 0.241,
+      "#8ec5e6": 0.136,
+      "#7b5537": 0.118
+    },
+    "share": {
+      "#ecebe6": 0.384,
+      "#f2c53d": 0.229,
+      "#4f8a3c": 0.225,
+      "#7b5537": 0.094
+    }
   },
   {
     "id": "nD9tEn63suc",
@@ -479,7 +802,20 @@
     "color": "紫",
     "hex": "#f8c8d8",
     "by": "Antony BEC",
-    "url": "https://unsplash.com/photos/nD9tEn63suc"
+    "url": "https://unsplash.com/photos/nD9tEn63suc",
+    "coverage": {
+      "#1c1c1e": 0.214,
+      "#8a8d91": 0.262,
+      "#ecebe6": 0.139,
+      "#2e64b0": 0.454,
+      "#ec9ab4": 0.345
+    },
+    "share": {
+      "#1c1c1e": 0.178,
+      "#8a8d91": 0.098,
+      "#2e64b0": 0.391,
+      "#ec9ab4": 0.292
+    }
   },
   {
     "id": "McsNra2VRQQ",
@@ -499,7 +835,21 @@
     "color": "ピンク",
     "hex": "#c8e8f8",
     "by": "AJ",
-    "url": "https://unsplash.com/photos/McsNra2VRQQ"
+    "url": "https://unsplash.com/photos/McsNra2VRQQ",
+    "coverage": {
+      "#8a8d91": 0.294,
+      "#ecebe6": 0.574,
+      "#c8322d": 0.111,
+      "#e8803a": 0.153,
+      "#8ec5e6": 0.254,
+      "#ec9ab4": 0.721,
+      "#7b5537": 0.053
+    },
+    "share": {
+      "#ecebe6": 0.122,
+      "#8ec5e6": 0.224,
+      "#ec9ab4": 0.585
+    }
   },
   {
     "id": "YljyOLIE_N0",
@@ -517,7 +867,23 @@
     "color": "ピンク",
     "hex": "#483838",
     "by": "Kiriakos Verros",
-    "url": "https://unsplash.com/photos/YljyOLIE_N0"
+    "url": "https://unsplash.com/photos/YljyOLIE_N0",
+    "coverage": {
+      "#1c1c1e": 0.339,
+      "#8a8d91": 0.22,
+      "#ecebe6": 0.08,
+      "#c8322d": 0.255,
+      "#e8803a": 0.219,
+      "#ec9ab4": 0.285,
+      "#7b5537": 0.456
+    },
+    "share": {
+      "#1c1c1e": 0.271,
+      "#c8322d": 0.059,
+      "#e8803a": 0.066,
+      "#ec9ab4": 0.151,
+      "#7b5537": 0.243
+    }
   },
   {
     "id": "NMLv5HQZnK4",
@@ -536,7 +902,20 @@
     "color": "ピンク",
     "hex": "#f8e8e8",
     "by": "Mark Tegethoff",
-    "url": "https://unsplash.com/photos/NMLv5HQZnK4"
+    "url": "https://unsplash.com/photos/NMLv5HQZnK4",
+    "coverage": {
+      "#8a8d91": 0.424,
+      "#ecebe6": 0.663,
+      "#8ec5e6": 0.105,
+      "#ec9ab4": 0.492,
+      "#7b5537": 0.143
+    },
+    "share": {
+      "#8a8d91": 0.11,
+      "#ecebe6": 0.536,
+      "#ec9ab4": 0.252,
+      "#7b5537": 0.072
+    }
   },
   {
     "id": "IWenq-4JHqo",
@@ -555,7 +934,19 @@
     "color": "白",
     "hex": "#e8e8e8",
     "by": "Adam Chang",
-    "url": "https://unsplash.com/photos/IWenq-4JHqo"
+    "url": "https://unsplash.com/photos/IWenq-4JHqo",
+    "coverage": {
+      "#1c1c1e": 0.187,
+      "#8a8d91": 0.3,
+      "#ecebe6": 0.737,
+      "#8ec5e6": 0.762,
+      "#2e64b0": 0.051
+    },
+    "share": {
+      "#1c1c1e": 0.18,
+      "#8a8d91": 0.131,
+      "#ecebe6": 0.679
+    }
   },
   {
     "id": "HQ9OgAv6als",
@@ -574,7 +965,20 @@
     "color": "白",
     "hex": "#a8a8a8",
     "by": "Ryan Le",
-    "url": "https://unsplash.com/photos/HQ9OgAv6als"
+    "url": "https://unsplash.com/photos/HQ9OgAv6als",
+    "coverage": {
+      "#8a8d91": 0.952,
+      "#ecebe6": 0.516,
+      "#8ec5e6": 0.797,
+      "#2e64b0": 0.331,
+      "#ec9ab4": 0.062
+    },
+    "share": {
+      "#8a8d91": 0.419,
+      "#ecebe6": 0.193,
+      "#8ec5e6": 0.159,
+      "#2e64b0": 0.224
+    }
   },
   {
     "id": "ZpB56GzDELo",
@@ -593,7 +997,19 @@
     "color": "白",
     "hex": "#c8d8d8",
     "by": "Max Bottinger",
-    "url": "https://unsplash.com/photos/ZpB56GzDELo"
+    "url": "https://unsplash.com/photos/ZpB56GzDELo",
+    "coverage": {
+      "#8a8d91": 0.283,
+      "#ecebe6": 0.818,
+      "#f2c53d": 0.142,
+      "#8ec5e6": 0.513,
+      "#2e64b0": 0.074
+    },
+    "share": {
+      "#8a8d91": 0.091,
+      "#ecebe6": 0.743,
+      "#8ec5e6": 0.067
+    }
   },
   {
     "id": "GAnCCU7mqIU",
@@ -611,7 +1027,15 @@
     "color": "白",
     "hex": "#f8f8f8",
     "by": "Milad Fakurian",
-    "url": "https://unsplash.com/photos/GAnCCU7mqIU"
+    "url": "https://unsplash.com/photos/GAnCCU7mqIU",
+    "coverage": {
+      "#8a8d91": 0.175,
+      "#ecebe6": 1,
+      "#8ec5e6": 1
+    },
+    "share": {
+      "#ecebe6": 1
+    }
   },
   {
     "id": "Sc5RKXLBjGg",
@@ -629,7 +1053,20 @@
     "color": "灰",
     "hex": "#080818",
     "by": "Anders Jilden",
-    "url": "https://unsplash.com/photos/Sc5RKXLBjGg"
+    "url": "https://unsplash.com/photos/Sc5RKXLBjGg",
+    "coverage": {
+      "#1c1c1e": 0.653,
+      "#8a8d91": 0.378,
+      "#ecebe6": 0.134,
+      "#8ec5e6": 0.187,
+      "#2e64b0": 0.26
+    },
+    "share": {
+      "#1c1c1e": 0.592,
+      "#8a8d91": 0.24,
+      "#ecebe6": 0.062,
+      "#2e64b0": 0.105
+    }
   },
   {
     "id": "PzYiCWOHtfU",
@@ -648,7 +1085,20 @@
     "color": "オレンジ",
     "hex": "#5888d8",
     "by": "Ricardo Gomez Angel",
-    "url": "https://unsplash.com/photos/PzYiCWOHtfU"
+    "url": "https://unsplash.com/photos/PzYiCWOHtfU",
+    "coverage": {
+      "#8a8d91": 0.318,
+      "#c8322d": 0.652,
+      "#e8803a": 0.209,
+      "#8ec5e6": 0.31,
+      "#2e64b0": 0.319,
+      "#7b5537": 0.667
+    },
+    "share": {
+      "#c8322d": 0.394,
+      "#2e64b0": 0.319,
+      "#7b5537": 0.234
+    }
   },
   {
     "id": "rOvxxb4cxZo",
@@ -666,7 +1116,24 @@
     "color": "灰",
     "hex": "#080808",
     "by": "Leonardo Vargas",
-    "url": "https://unsplash.com/photos/rOvxxb4cxZo"
+    "url": "https://unsplash.com/photos/rOvxxb4cxZo",
+    "coverage": {
+      "#1c1c1e": 0.35,
+      "#8a8d91": 0.346,
+      "#ecebe6": 0.313,
+      "#f2c53d": 0.131,
+      "#4f8a3c": 0.333,
+      "#8ec5e6": 0.107,
+      "#7b5537": 0.204
+    },
+    "share": {
+      "#1c1c1e": 0.323,
+      "#8a8d91": 0.123,
+      "#ecebe6": 0.195,
+      "#f2c53d": 0.06,
+      "#4f8a3c": 0.196,
+      "#7b5537": 0.062
+    }
   },
   {
     "id": "Q5vfWNQQbhc",
@@ -683,7 +1150,19 @@
     "color": "白",
     "hex": "#e8f8f8",
     "by": "Wim van 't Einde",
-    "url": "https://unsplash.com/photos/Q5vfWNQQbhc"
+    "url": "https://unsplash.com/photos/Q5vfWNQQbhc",
+    "coverage": {
+      "#1c1c1e": 0.073,
+      "#8a8d91": 0.159,
+      "#ecebe6": 0.875,
+      "#8ec5e6": 0.89,
+      "#2e64b0": 0.051
+    },
+    "share": {
+      "#1c1c1e": 0.066,
+      "#8a8d91": 0.097,
+      "#ecebe6": 0.829
+    }
   },
   {
     "id": "4-HWH7iXU9o",
@@ -702,7 +1181,21 @@
     "color": "金",
     "hex": "#987858",
     "by": "Wolfgang Weiser",
-    "url": "https://unsplash.com/photos/4-HWH7iXU9o"
+    "url": "https://unsplash.com/photos/4-HWH7iXU9o",
+    "coverage": {
+      "#1c1c1e": 0.244,
+      "#8a8d91": 0.64,
+      "#ecebe6": 0.381,
+      "#e8803a": 0.351,
+      "#f2c53d": 0.272,
+      "#7b5537": 0.551
+    },
+    "share": {
+      "#1c1c1e": 0.15,
+      "#8a8d91": 0.19,
+      "#ecebe6": 0.31,
+      "#7b5537": 0.325
+    }
   },
   {
     "id": "EVnw-Y1Bxyg",
@@ -720,7 +1213,23 @@
     "color": "茶",
     "hex": "#c8b8a8",
     "by": "Ruben Hanssen",
-    "url": "https://unsplash.com/photos/EVnw-Y1Bxyg"
+    "url": "https://unsplash.com/photos/EVnw-Y1Bxyg",
+    "coverage": {
+      "#1c1c1e": 0.224,
+      "#8a8d91": 0.641,
+      "#ecebe6": 0.36,
+      "#c8322d": 0.083,
+      "#e8803a": 0.273,
+      "#f2c53d": 0.177,
+      "#8ec5e6": 0.061,
+      "#7b5537": 0.54
+    },
+    "share": {
+      "#1c1c1e": 0.052,
+      "#8a8d91": 0.342,
+      "#ecebe6": 0.192,
+      "#7b5537": 0.408
+    }
   },
   {
     "id": "0rTCXZM7Xfo",
@@ -738,7 +1247,23 @@
     "color": "白",
     "hex": "#484838",
     "by": "Andrik Langfield",
-    "url": "https://unsplash.com/photos/0rTCXZM7Xfo"
+    "url": "https://unsplash.com/photos/0rTCXZM7Xfo",
+    "coverage": {
+      "#1c1c1e": 0.367,
+      "#8a8d91": 0.58,
+      "#ecebe6": 0.258,
+      "#e8803a": 0.157,
+      "#4f8a3c": 0.071,
+      "#8ec5e6": 0.064,
+      "#ec9ab4": 0.083,
+      "#7b5537": 0.48
+    },
+    "share": {
+      "#1c1c1e": 0.258,
+      "#8a8d91": 0.341,
+      "#ecebe6": 0.089,
+      "#7b5537": 0.259
+    }
   },
   {
     "id": "w6692cmMbxQ",
@@ -755,7 +1280,22 @@
     "color": "茶",
     "hex": "#e8e8e8",
     "by": "Meghan Gordon",
-    "url": "https://unsplash.com/photos/w6692cmMbxQ"
+    "url": "https://unsplash.com/photos/w6692cmMbxQ",
+    "coverage": {
+      "#1c1c1e": 0.12,
+      "#8a8d91": 0.252,
+      "#ecebe6": 0.711,
+      "#c8322d": 0.104,
+      "#e8803a": 0.07,
+      "#8ec5e6": 0.652,
+      "#7b5537": 0.215
+    },
+    "share": {
+      "#1c1c1e": 0.086,
+      "#8a8d91": 0.054,
+      "#ecebe6": 0.679,
+      "#7b5537": 0.161
+    }
   },
   {
     "id": "lsmu0rUhUOk",
@@ -772,7 +1312,16 @@
     "color": "黒",
     "hex": "#080808",
     "by": "Ante Samarzija",
-    "url": "https://unsplash.com/photos/lsmu0rUhUOk"
+    "url": "https://unsplash.com/photos/lsmu0rUhUOk",
+    "coverage": {
+      "#1c1c1e": 0.903,
+      "#8a8d91": 0.057,
+      "#7b5537": 0.1
+    },
+    "share": {
+      "#1c1c1e": 0.881,
+      "#7b5537": 0.062
+    }
   },
   {
     "id": "xIcg61GWav8",
@@ -790,7 +1339,17 @@
     "color": "白",
     "hex": "#e8e8e8",
     "by": "Denis Zak",
-    "url": "https://unsplash.com/photos/xIcg61GWav8"
+    "url": "https://unsplash.com/photos/xIcg61GWav8",
+    "coverage": {
+      "#8a8d91": 0.186,
+      "#ecebe6": 0.948,
+      "#e8803a": 0.053,
+      "#f2c53d": 0.051,
+      "#8ec5e6": 0.929
+    },
+    "share": {
+      "#ecebe6": 0.93
+    }
   },
   {
     "id": "UWidxu7nZNg",
@@ -808,7 +1367,22 @@
     "color": "茶",
     "hex": "#a87858",
     "by": "T",
-    "url": "https://unsplash.com/photos/UWidxu7nZNg"
+    "url": "https://unsplash.com/photos/UWidxu7nZNg",
+    "coverage": {
+      "#8a8d91": 0.53,
+      "#ecebe6": 0.233,
+      "#c8322d": 0.133,
+      "#e8803a": 0.629,
+      "#8ec5e6": 0.078,
+      "#ec9ab4": 0.186,
+      "#7b5537": 0.682
+    },
+    "share": {
+      "#8a8d91": 0.189,
+      "#ecebe6": 0.098,
+      "#e8803a": 0.262,
+      "#7b5537": 0.435
+    }
   },
   {
     "id": "XS6oYlde5rc",
@@ -826,7 +1400,22 @@
     "color": "茶",
     "hex": "#282828",
     "by": "Pesce Huang",
-    "url": "https://unsplash.com/photos/XS6oYlde5rc"
+    "url": "https://unsplash.com/photos/XS6oYlde5rc",
+    "coverage": {
+      "#1c1c1e": 0.291,
+      "#8a8d91": 0.168,
+      "#ecebe6": 0.277,
+      "#c8322d": 0.194,
+      "#e8803a": 0.297,
+      "#f2c53d": 0.248,
+      "#7b5537": 0.538
+    },
+    "share": {
+      "#1c1c1e": 0.223,
+      "#ecebe6": 0.22,
+      "#e8803a": 0.117,
+      "#7b5537": 0.393
+    }
   },
   {
     "id": "uugOo5Lr_iM",
@@ -844,7 +1433,23 @@
     "color": "茶",
     "hex": "#a89878",
     "by": "Laura Ockel",
-    "url": "https://unsplash.com/photos/uugOo5Lr_iM"
+    "url": "https://unsplash.com/photos/uugOo5Lr_iM",
+    "coverage": {
+      "#8a8d91": 0.354,
+      "#ecebe6": 0.297,
+      "#c8322d": 0.081,
+      "#e8803a": 0.456,
+      "#f2c53d": 0.547,
+      "#4f8a3c": 0.231,
+      "#7b5537": 0.374
+    },
+    "share": {
+      "#8a8d91": 0.155,
+      "#ecebe6": 0.117,
+      "#e8803a": 0.237,
+      "#f2c53d": 0.23,
+      "#7b5537": 0.226
+    }
   },
   {
     "id": "A4BBdJQu2co",
@@ -860,7 +1465,19 @@
     "color": "オレンジ",
     "hex": "#f88808",
     "by": "Jen Gunter",
-    "url": "https://unsplash.com/photos/A4BBdJQu2co"
+    "url": "https://unsplash.com/photos/A4BBdJQu2co",
+    "coverage": {
+      "#c8322d": 0.545,
+      "#e8803a": 0.7,
+      "#f2c53d": 0.289,
+      "#7b5537": 0.507
+    },
+    "share": {
+      "#c8322d": 0.322,
+      "#e8803a": 0.413,
+      "#f2c53d": 0.142,
+      "#7b5537": 0.093
+    }
   },
   {
     "id": "8ZGgg6rhzxs",
@@ -877,7 +1494,16 @@
     "color": "オレンジ",
     "hex": "#08a898",
     "by": "Lucas George Wendt",
-    "url": "https://unsplash.com/photos/8ZGgg6rhzxs"
+    "url": "https://unsplash.com/photos/8ZGgg6rhzxs",
+    "coverage": {
+      "#e8803a": 0.207,
+      "#f2c53d": 0.098,
+      "#4f8a3c": 0.518
+    },
+    "share": {
+      "#e8803a": 0.193,
+      "#4f8a3c": 0.515
+    }
   },
   {
     "id": "uluH5a0sRdw",
@@ -894,7 +1520,18 @@
     "color": "白",
     "hex": "#181808",
     "by": "Mary Skrynnikova",
-    "url": "https://unsplash.com/photos/uluH5a0sRdw"
+    "url": "https://unsplash.com/photos/uluH5a0sRdw",
+    "coverage": {
+      "#1c1c1e": 0.856,
+      "#8a8d91": 0.115,
+      "#4f8a3c": 0.084,
+      "#7b5537": 0.278
+    },
+    "share": {
+      "#1c1c1e": 0.808,
+      "#8a8d91": 0.088,
+      "#7b5537": 0.09
+    }
   },
   {
     "id": "GRZFamgkbG8",
@@ -911,7 +1548,20 @@
     "color": "赤",
     "hex": "#080818",
     "by": "Sergey Semin",
-    "url": "https://unsplash.com/photos/GRZFamgkbG8"
+    "url": "https://unsplash.com/photos/GRZFamgkbG8",
+    "coverage": {
+      "#1c1c1e": 0.757,
+      "#8a8d91": 0.087,
+      "#ecebe6": 0.08,
+      "#c8322d": 0.054,
+      "#4f8a3c": 0.066,
+      "#8ec5e6": 0.06,
+      "#7b5537": 0.097
+    },
+    "share": {
+      "#1c1c1e": 0.741,
+      "#4f8a3c": 0.052
+    }
   },
   {
     "id": "k8yCrnGObZY",
@@ -930,7 +1580,19 @@
     "color": "黄",
     "hex": "#381808",
     "by": "Maria Ionova",
-    "url": "https://unsplash.com/photos/k8yCrnGObZY"
+    "url": "https://unsplash.com/photos/k8yCrnGObZY",
+    "coverage": {
+      "#1c1c1e": 0.758,
+      "#e8803a": 0.109,
+      "#f2c53d": 0.119,
+      "#7b5537": 0.453
+    },
+    "share": {
+      "#1c1c1e": 0.679,
+      "#e8803a": 0.053,
+      "#f2c53d": 0.084,
+      "#7b5537": 0.173
+    }
   },
   {
     "id": "YKDBj-ewtJk",
@@ -948,7 +1610,17 @@
     "color": "赤",
     "hex": "#281818",
     "by": "Nastia Petruk",
-    "url": "https://unsplash.com/photos/YKDBj-ewtJk"
+    "url": "https://unsplash.com/photos/YKDBj-ewtJk",
+    "coverage": {
+      "#1c1c1e": 0.653,
+      "#c8322d": 0.243,
+      "#e8803a": 0.052,
+      "#7b5537": 0.462
+    },
+    "share": {
+      "#1c1c1e": 0.59,
+      "#7b5537": 0.33
+    }
   },
   {
     "id": "G4IB-r6nsJI",
@@ -965,7 +1637,24 @@
     "color": "灰",
     "hex": "#484848",
     "by": "Anne Nygard",
-    "url": "https://unsplash.com/photos/G4IB-r6nsJI"
+    "url": "https://unsplash.com/photos/G4IB-r6nsJI",
+    "coverage": {
+      "#1c1c1e": 0.261,
+      "#8a8d91": 0.686,
+      "#ecebe6": 0.201,
+      "#c8322d": 0.106,
+      "#4f8a3c": 0.103,
+      "#8ec5e6": 0.199,
+      "#2e64b0": 0.167,
+      "#ec9ab4": 0.108,
+      "#7b5537": 0.451
+    },
+    "share": {
+      "#1c1c1e": 0.161,
+      "#8a8d91": 0.431,
+      "#2e64b0": 0.072,
+      "#7b5537": 0.246
+    }
   },
   {
     "id": "VCM99u6HltA",
@@ -984,7 +1673,21 @@
     "color": "赤",
     "hex": "#282808",
     "by": "David Emrich",
-    "url": "https://unsplash.com/photos/VCM99u6HltA"
+    "url": "https://unsplash.com/photos/VCM99u6HltA",
+    "coverage": {
+      "#1c1c1e": 0.167,
+      "#8a8d91": 0.063,
+      "#e8803a": 0.051,
+      "#f2c53d": 0.246,
+      "#4f8a3c": 0.534,
+      "#7b5537": 0.287
+    },
+    "share": {
+      "#1c1c1e": 0.141,
+      "#f2c53d": 0.175,
+      "#4f8a3c": 0.436,
+      "#7b5537": 0.135
+    }
   },
   {
     "id": "wJj5Bs1jHxg",
@@ -1003,7 +1706,20 @@
     "color": "金",
     "hex": "#080808",
     "by": "Erik Eastman",
-    "url": "https://unsplash.com/photos/wJj5Bs1jHxg"
+    "url": "https://unsplash.com/photos/wJj5Bs1jHxg",
+    "coverage": {
+      "#1c1c1e": 0.573,
+      "#8a8d91": 0.143,
+      "#f2c53d": 0.052,
+      "#2e64b0": 0.342,
+      "#7b5537": 0.171
+    },
+    "share": {
+      "#1c1c1e": 0.462,
+      "#8a8d91": 0.056,
+      "#2e64b0": 0.257,
+      "#7b5537": 0.121
+    }
   },
   {
     "id": "YbcX7QktfjA",
@@ -1022,7 +1738,24 @@
     "color": "赤",
     "hex": "#180808",
     "by": "Omkar Jori",
-    "url": "https://unsplash.com/photos/YbcX7QktfjA"
+    "url": "https://unsplash.com/photos/YbcX7QktfjA",
+    "coverage": {
+      "#1c1c1e": 0.225,
+      "#8a8d91": 0.277,
+      "#ecebe6": 0.297,
+      "#c8322d": 0.366,
+      "#e8803a": 0.166,
+      "#f2c53d": 0.133,
+      "#8ec5e6": 0.146,
+      "#7b5537": 0.57
+    },
+    "share": {
+      "#1c1c1e": 0.135,
+      "#8a8d91": 0.139,
+      "#ecebe6": 0.078,
+      "#f2c53d": 0.079,
+      "#7b5537": 0.46
+    }
   },
   {
     "id": "DZ66ut4KQzs",
@@ -1041,7 +1774,13 @@
     "color": "紫",
     "hex": "#080808",
     "by": "Hakan Nural",
-    "url": "https://unsplash.com/photos/DZ66ut4KQzs"
+    "url": "https://unsplash.com/photos/DZ66ut4KQzs",
+    "coverage": {
+      "#1c1c1e": 0.949
+    },
+    "share": {
+      "#1c1c1e": 0.948
+    }
   },
   {
     "id": "iJ-uantQb9I",
@@ -1059,7 +1798,13 @@
     "color": "青",
     "hex": "#081838",
     "by": "Tsvetoslav Hristov",
-    "url": "https://unsplash.com/photos/iJ-uantQb9I"
+    "url": "https://unsplash.com/photos/iJ-uantQb9I",
+    "coverage": {
+      "#1c1c1e": 0.934
+    },
+    "share": {
+      "#1c1c1e": 0.933
+    }
   },
   {
     "id": "PN-YnI5stdQ",
@@ -1077,7 +1822,18 @@
     "color": "青",
     "hex": "#4878a8",
     "by": "Eliobed Suarez",
-    "url": "https://unsplash.com/photos/PN-YnI5stdQ"
+    "url": "https://unsplash.com/photos/PN-YnI5stdQ",
+    "coverage": {
+      "#1c1c1e": 0.148,
+      "#8a8d91": 0.794,
+      "#8ec5e6": 0.401,
+      "#2e64b0": 0.781
+    },
+    "share": {
+      "#1c1c1e": 0.131,
+      "#8a8d91": 0.061,
+      "#2e64b0": 0.746
+    }
   },
   {
     "id": "anwgJufMts4",
@@ -1094,7 +1850,20 @@
     "color": "白",
     "hex": "#989898",
     "by": "A R",
-    "url": "https://unsplash.com/photos/anwgJufMts4"
+    "url": "https://unsplash.com/photos/anwgJufMts4",
+    "coverage": {
+      "#1c1c1e": 0.263,
+      "#8a8d91": 0.771,
+      "#ecebe6": 0.327,
+      "#8ec5e6": 0.371,
+      "#2e64b0": 0.076,
+      "#7b5537": 0.343
+    },
+    "share": {
+      "#1c1c1e": 0.213,
+      "#8a8d91": 0.617,
+      "#ecebe6": 0.111
+    }
   },
   {
     "id": "QWLQ9vgQEDw",
@@ -1113,7 +1882,26 @@
     "color": "青",
     "hex": "#e8e8e8",
     "by": "Andrey Haimin",
-    "url": "https://unsplash.com/photos/QWLQ9vgQEDw"
+    "url": "https://unsplash.com/photos/QWLQ9vgQEDw",
+    "coverage": {
+      "#1c1c1e": 0.093,
+      "#8a8d91": 0.098,
+      "#ecebe6": 0.498,
+      "#c8322d": 0.058,
+      "#e8803a": 0.088,
+      "#f2c53d": 0.102,
+      "#8ec5e6": 0.479,
+      "#2e64b0": 0.15,
+      "#7b5537": 0.136
+    },
+    "share": {
+      "#1c1c1e": 0.083,
+      "#ecebe6": 0.475,
+      "#e8803a": 0.057,
+      "#f2c53d": 0.08,
+      "#2e64b0": 0.141,
+      "#7b5537": 0.087
+    }
   },
   {
     "id": "nBHT1k1nHfc",
@@ -1131,7 +1919,21 @@
     "color": "緑",
     "hex": "#887868",
     "by": "James Cousins",
-    "url": "https://unsplash.com/photos/nBHT1k1nHfc"
+    "url": "https://unsplash.com/photos/nBHT1k1nHfc",
+    "coverage": {
+      "#8a8d91": 0.904,
+      "#ecebe6": 0.272,
+      "#c8322d": 0.085,
+      "#e8803a": 0.142,
+      "#4f8a3c": 0.137,
+      "#8ec5e6": 0.219,
+      "#7b5537": 0.429
+    },
+    "share": {
+      "#8a8d91": 0.609,
+      "#4f8a3c": 0.069,
+      "#7b5537": 0.237
+    }
   },
   {
     "id": "VOoo-QFL7Uo",
@@ -1150,7 +1952,20 @@
     "color": "金",
     "hex": "#180808",
     "by": "Karine Germain",
-    "url": "https://unsplash.com/photos/VOoo-QFL7Uo"
+    "url": "https://unsplash.com/photos/VOoo-QFL7Uo",
+    "coverage": {
+      "#1c1c1e": 0.531,
+      "#c8322d": 0.071,
+      "#e8803a": 0.154,
+      "#f2c53d": 0.179,
+      "#7b5537": 0.437
+    },
+    "share": {
+      "#1c1c1e": 0.445,
+      "#e8803a": 0.069,
+      "#f2c53d": 0.138,
+      "#7b5537": 0.335
+    }
   },
   {
     "id": "NkQD-RHhbvY",
@@ -1168,7 +1983,19 @@
     "color": "ピンク",
     "hex": "#9898a8",
     "by": "Alexander Grey",
-    "url": "https://unsplash.com/photos/NkQD-RHhbvY"
+    "url": "https://unsplash.com/photos/NkQD-RHhbvY",
+    "coverage": {
+      "#8a8d91": 0.79,
+      "#ecebe6": 0.719,
+      "#e8803a": 0.094,
+      "#8ec5e6": 0.389,
+      "#ec9ab4": 0.621
+    },
+    "share": {
+      "#8a8d91": 0.455,
+      "#ecebe6": 0.315,
+      "#ec9ab4": 0.229
+    }
   },
   {
     "id": "F3Dde_9thd8",
@@ -1186,7 +2013,19 @@
     "color": "黒",
     "hex": "#d8d8d8",
     "by": "NordWood Themes",
-    "url": "https://unsplash.com/photos/F3Dde_9thd8"
+    "url": "https://unsplash.com/photos/F3Dde_9thd8",
+    "coverage": {
+      "#1c1c1e": 0.143,
+      "#8a8d91": 0.77,
+      "#ecebe6": 0.736,
+      "#8ec5e6": 0.765,
+      "#7b5537": 0.089
+    },
+    "share": {
+      "#1c1c1e": 0.13,
+      "#8a8d91": 0.257,
+      "#ecebe6": 0.599
+    }
   },
   {
     "id": "QpkvxElLJ78",
@@ -1203,7 +2042,21 @@
     "color": "灰",
     "hex": "#c8c8d8",
     "by": "Tuaans",
-    "url": "https://unsplash.com/photos/QpkvxElLJ78"
+    "url": "https://unsplash.com/photos/QpkvxElLJ78",
+    "coverage": {
+      "#1c1c1e": 0.417,
+      "#8a8d91": 0.565,
+      "#ecebe6": 0.409,
+      "#8ec5e6": 0.401,
+      "#7b5537": 0.21
+    },
+    "share": {
+      "#1c1c1e": 0.376,
+      "#8a8d91": 0.174,
+      "#ecebe6": 0.218,
+      "#8ec5e6": 0.131,
+      "#7b5537": 0.094
+    }
   },
   {
     "id": "Cu_Gn4j6Fis",
@@ -1222,7 +2075,19 @@
     "color": "黒",
     "hex": "#d8d8d8",
     "by": "Didier Castelain",
-    "url": "https://unsplash.com/photos/Cu_Gn4j6Fis"
+    "url": "https://unsplash.com/photos/Cu_Gn4j6Fis",
+    "coverage": {
+      "#1c1c1e": 0.259,
+      "#8a8d91": 0.374,
+      "#ecebe6": 0.686,
+      "#8ec5e6": 0.695,
+      "#7b5537": 0.131
+    },
+    "share": {
+      "#1c1c1e": 0.246,
+      "#8a8d91": 0.085,
+      "#ecebe6": 0.655
+    }
   },
   {
     "id": "uy5t-CJuIK4",
@@ -1240,7 +2105,20 @@
     "color": "白",
     "hex": "#e8e8e8",
     "by": "Kate Stone Matheson",
-    "url": "https://unsplash.com/photos/uy5t-CJuIK4"
+    "url": "https://unsplash.com/photos/uy5t-CJuIK4",
+    "coverage": {
+      "#1c1c1e": 0.092,
+      "#8a8d91": 0.594,
+      "#ecebe6": 0.717,
+      "#8ec5e6": 0.767,
+      "#2e64b0": 0.056,
+      "#ec9ab4": 0.204
+    },
+    "share": {
+      "#1c1c1e": 0.087,
+      "#8a8d91": 0.319,
+      "#ecebe6": 0.583
+    }
   },
   {
     "id": "1awGskRJlKs",
@@ -1259,7 +2137,22 @@
     "color": "オレンジ",
     "hex": "#182818",
     "by": "Yue WU",
-    "url": "https://unsplash.com/photos/1awGskRJlKs"
+    "url": "https://unsplash.com/photos/1awGskRJlKs",
+    "coverage": {
+      "#1c1c1e": 0.613,
+      "#8a8d91": 0.058,
+      "#ecebe6": 0.059,
+      "#e8803a": 0.141,
+      "#f2c53d": 0.099,
+      "#4f8a3c": 0.155,
+      "#7b5537": 0.119
+    },
+    "share": {
+      "#1c1c1e": 0.599,
+      "#e8803a": 0.092,
+      "#4f8a3c": 0.14,
+      "#7b5537": 0.064
+    }
   },
   {
     "id": "u1QfqxhsrXQ",
@@ -1277,7 +2170,21 @@
     "color": "白",
     "hex": "#e8f8f8",
     "by": "Aimee Giles",
-    "url": "https://unsplash.com/photos/u1QfqxhsrXQ"
+    "url": "https://unsplash.com/photos/u1QfqxhsrXQ",
+    "coverage": {
+      "#1c1c1e": 0.183,
+      "#8a8d91": 0.442,
+      "#ecebe6": 0.459,
+      "#f2c53d": 0.089,
+      "#8ec5e6": 0.31,
+      "#ec9ab4": 0.079,
+      "#7b5537": 0.46
+    },
+    "share": {
+      "#8a8d91": 0.255,
+      "#ecebe6": 0.372,
+      "#7b5537": 0.315
+    }
   },
   {
     "id": "rr2EF3J5F2Y",
@@ -1295,7 +2202,19 @@
     "color": "灰",
     "hex": "#282828",
     "by": "Dejan Zakic",
-    "url": "https://unsplash.com/photos/rr2EF3J5F2Y"
+    "url": "https://unsplash.com/photos/rr2EF3J5F2Y",
+    "coverage": {
+      "#1c1c1e": 0.537,
+      "#8a8d91": 0.481,
+      "#ecebe6": 0.268,
+      "#8ec5e6": 0.333,
+      "#7b5537": 0.144
+    },
+    "share": {
+      "#1c1c1e": 0.522,
+      "#8a8d91": 0.393,
+      "#ecebe6": 0.074
+    }
   },
   {
     "id": "rFkXBLAwN18",
@@ -1313,7 +2232,13 @@
     "color": "黒",
     "hex": "#080808",
     "by": "Alexander Hohn",
-    "url": "https://unsplash.com/photos/rFkXBLAwN18"
+    "url": "https://unsplash.com/photos/rFkXBLAwN18",
+    "coverage": {
+      "#1c1c1e": 0.961
+    },
+    "share": {
+      "#1c1c1e": 0.954
+    }
   },
   {
     "id": "fWB4zQDl5WI",
@@ -1331,7 +2256,20 @@
     "color": "茶",
     "hex": "#080808",
     "by": "Ilia Bronskiy",
-    "url": "https://unsplash.com/photos/fWB4zQDl5WI"
+    "url": "https://unsplash.com/photos/fWB4zQDl5WI",
+    "coverage": {
+      "#1c1c1e": 0.72,
+      "#8a8d91": 0.144,
+      "#ecebe6": 0.1,
+      "#e8803a": 0.069,
+      "#7b5537": 0.223
+    },
+    "share": {
+      "#1c1c1e": 0.668,
+      "#8a8d91": 0.103,
+      "#ecebe6": 0.064,
+      "#7b5537": 0.121
+    }
   },
   {
     "id": "rL1arlJ12SQ",
@@ -1349,7 +2287,20 @@
     "color": "灰",
     "hex": "#080808",
     "by": "Dongsh",
-    "url": "https://unsplash.com/photos/rL1arlJ12SQ"
+    "url": "https://unsplash.com/photos/rL1arlJ12SQ",
+    "coverage": {
+      "#1c1c1e": 0.828,
+      "#8a8d91": 0.143,
+      "#ecebe6": 0.078,
+      "#8ec5e6": 0.093,
+      "#7b5537": 0.09
+    },
+    "share": {
+      "#1c1c1e": 0.796,
+      "#8a8d91": 0.071,
+      "#ecebe6": 0.057,
+      "#7b5537": 0.059
+    }
   },
   {
     "id": "k41x3iBJzno",
@@ -1366,7 +2317,24 @@
     "color": "茶",
     "hex": "#080808",
     "by": "Travis Fish",
-    "url": "https://unsplash.com/photos/k41x3iBJzno"
+    "url": "https://unsplash.com/photos/k41x3iBJzno",
+    "coverage": {
+      "#1c1c1e": 0.212,
+      "#8a8d91": 0.494,
+      "#ecebe6": 0.228,
+      "#c8322d": 0.266,
+      "#e8803a": 0.416,
+      "#f2c53d": 0.067,
+      "#8ec5e6": 0.062,
+      "#7b5537": 0.585
+    },
+    "share": {
+      "#1c1c1e": 0.157,
+      "#8a8d91": 0.211,
+      "#ecebe6": 0.105,
+      "#e8803a": 0.102,
+      "#7b5537": 0.423
+    }
   },
   {
     "id": "SWAHvtC8S2E",
@@ -1383,7 +2351,14 @@
     "color": "緑",
     "hex": "#080808",
     "by": "Fahim mohammed jaseem",
-    "url": "https://unsplash.com/photos/SWAHvtC8S2E"
+    "url": "https://unsplash.com/photos/SWAHvtC8S2E",
+    "coverage": {
+      "#1c1c1e": 0.981,
+      "#7b5537": 0.165
+    },
+    "share": {
+      "#1c1c1e": 0.953
+    }
   },
   {
     "id": "vrbZVyX2k4I",
@@ -1399,7 +2374,19 @@
     "color": "緑",
     "hex": "#282828",
     "by": "Markus Spiske",
-    "url": "https://unsplash.com/photos/vrbZVyX2k4I"
+    "url": "https://unsplash.com/photos/vrbZVyX2k4I",
+    "coverage": {
+      "#1c1c1e": 0.58,
+      "#8a8d91": 0.319,
+      "#4f8a3c": 0.265,
+      "#7b5537": 0.23
+    },
+    "share": {
+      "#1c1c1e": 0.538,
+      "#8a8d91": 0.25,
+      "#4f8a3c": 0.071,
+      "#7b5537": 0.104
+    }
   },
   {
     "id": "RBGIWOZJVU0",
@@ -1417,7 +2404,16 @@
     "color": "茶",
     "hex": "#080808",
     "by": "Nikolai Sidorov",
-    "url": "https://unsplash.com/photos/RBGIWOZJVU0"
+    "url": "https://unsplash.com/photos/RBGIWOZJVU0",
+    "coverage": {
+      "#1c1c1e": 0.812,
+      "#8a8d91": 0.077,
+      "#7b5537": 0.412
+    },
+    "share": {
+      "#1c1c1e": 0.703,
+      "#7b5537": 0.246
+    }
   },
   {
     "id": "eeSdJfLfx1A",
@@ -1435,7 +2431,25 @@
     "color": "赤",
     "hex": "#080808",
     "by": "Ed Robertson",
-    "url": "https://unsplash.com/photos/eeSdJfLfx1A"
+    "url": "https://unsplash.com/photos/eeSdJfLfx1A",
+    "coverage": {
+      "#1c1c1e": 0.44,
+      "#8a8d91": 0.204,
+      "#ecebe6": 0.057,
+      "#c8322d": 0.241,
+      "#e8803a": 0.115,
+      "#4f8a3c": 0.057,
+      "#8ec5e6": 0.057,
+      "#2e64b0": 0.199,
+      "#7b5537": 0.366
+    },
+    "share": {
+      "#1c1c1e": 0.357,
+      "#8a8d91": 0.082,
+      "#c8322d": 0.113,
+      "#2e64b0": 0.115,
+      "#7b5537": 0.178
+    }
   },
   {
     "id": "GJY1eAw6tn8",
@@ -1452,7 +2466,15 @@
     "color": "白",
     "hex": "#e8d8d8",
     "by": "Everyday basics",
-    "url": "https://unsplash.com/photos/GJY1eAw6tn8"
+    "url": "https://unsplash.com/photos/GJY1eAw6tn8",
+    "coverage": {
+      "#8a8d91": 0.287,
+      "#ecebe6": 0.942,
+      "#ec9ab4": 0.654
+    },
+    "share": {
+      "#ecebe6": 0.934
+    }
   },
   {
     "id": "6KYtZCjbC2M",
@@ -1469,7 +2491,23 @@
     "color": "茶",
     "hex": "#786868",
     "by": "T",
-    "url": "https://unsplash.com/photos/6KYtZCjbC2M"
+    "url": "https://unsplash.com/photos/6KYtZCjbC2M",
+    "coverage": {
+      "#1c1c1e": 0.191,
+      "#8a8d91": 0.781,
+      "#ecebe6": 0.306,
+      "#c8322d": 0.097,
+      "#e8803a": 0.236,
+      "#8ec5e6": 0.123,
+      "#ec9ab4": 0.304,
+      "#7b5537": 0.474
+    },
+    "share": {
+      "#1c1c1e": 0.125,
+      "#8a8d91": 0.452,
+      "#ecebe6": 0.149,
+      "#7b5537": 0.231
+    }
   },
   {
     "id": "KsOWP1sH6W4",
@@ -1487,7 +2525,25 @@
     "color": "紫",
     "hex": "#080808",
     "by": "Mateo Krossler",
-    "url": "https://unsplash.com/photos/KsOWP1sH6W4"
+    "url": "https://unsplash.com/photos/KsOWP1sH6W4",
+    "coverage": {
+      "#1c1c1e": 0.34,
+      "#8a8d91": 0.196,
+      "#c8322d": 0.116,
+      "#e8803a": 0.104,
+      "#4f8a3c": 0.052,
+      "#8ec5e6": 0.081,
+      "#2e64b0": 0.102,
+      "#7b5537": 0.323
+    },
+    "share": {
+      "#1c1c1e": 0.287,
+      "#8a8d91": 0.107,
+      "#c8322d": 0.061,
+      "#e8803a": 0.06,
+      "#2e64b0": 0.051,
+      "#7b5537": 0.183
+    }
   },
   {
     "id": "73F4pKoUkM0",
@@ -1505,7 +2561,24 @@
     "color": "青",
     "hex": "#080808",
     "by": "Tobias Keller",
-    "url": "https://unsplash.com/photos/73F4pKoUkM0"
+    "url": "https://unsplash.com/photos/73F4pKoUkM0",
+    "coverage": {
+      "#1c1c1e": 0.363,
+      "#8a8d91": 0.457,
+      "#ecebe6": 0.334,
+      "#f2c53d": 0.074,
+      "#8ec5e6": 0.296,
+      "#2e64b0": 0.259,
+      "#7b5537": 0.129
+    },
+    "share": {
+      "#1c1c1e": 0.275,
+      "#8a8d91": 0.205,
+      "#ecebe6": 0.187,
+      "#8ec5e6": 0.098,
+      "#2e64b0": 0.158,
+      "#7b5537": 0.068
+    }
   },
   {
     "id": "mmcSaJrRuCM",
@@ -1522,7 +2595,20 @@
     "color": "ピンク",
     "hex": "#083848",
     "by": "Gantavya Bhatt",
-    "url": "https://unsplash.com/photos/mmcSaJrRuCM"
+    "url": "https://unsplash.com/photos/mmcSaJrRuCM",
+    "coverage": {
+      "#1c1c1e": 0.507,
+      "#8a8d91": 0.273,
+      "#2e64b0": 0.357,
+      "#ec9ab4": 0.38,
+      "#7b5537": 0.12
+    },
+    "share": {
+      "#1c1c1e": 0.396,
+      "#8a8d91": 0.079,
+      "#2e64b0": 0.111,
+      "#ec9ab4": 0.362
+    }
   },
   {
     "id": "eHkhOBfXoBc",
@@ -1540,7 +2626,17 @@
     "color": "黒",
     "hex": "#686868",
     "by": "Baher Khairy",
-    "url": "https://unsplash.com/photos/eHkhOBfXoBc"
+    "url": "https://unsplash.com/photos/eHkhOBfXoBc",
+    "coverage": {
+      "#1c1c1e": 0.612,
+      "#8a8d91": 0.418,
+      "#7b5537": 0.425
+    },
+    "share": {
+      "#1c1c1e": 0.581,
+      "#8a8d91": 0.347,
+      "#7b5537": 0.071
+    }
   },
   {
     "id": "bsWh6w4nQio",
@@ -1557,7 +2653,17 @@
     "color": "白",
     "hex": "#a8b8b8",
     "by": "Royce Fonseca",
-    "url": "https://unsplash.com/photos/bsWh6w4nQio"
+    "url": "https://unsplash.com/photos/bsWh6w4nQio",
+    "coverage": {
+      "#8a8d91": 0.951,
+      "#ecebe6": 1,
+      "#8ec5e6": 1,
+      "#ec9ab4": 0.394
+    },
+    "share": {
+      "#8a8d91": 0.341,
+      "#ecebe6": 0.644
+    }
   },
   {
     "id": "8IZGBrOAdEY",
@@ -1574,7 +2680,22 @@
     "color": "オレンジ",
     "hex": "#c88838",
     "by": "Raul Mermans Garcia",
-    "url": "https://unsplash.com/photos/8IZGBrOAdEY"
+    "url": "https://unsplash.com/photos/8IZGBrOAdEY",
+    "coverage": {
+      "#1c1c1e": 0.102,
+      "#8a8d91": 0.113,
+      "#ecebe6": 0.05,
+      "#c8322d": 0.065,
+      "#e8803a": 0.557,
+      "#f2c53d": 0.347,
+      "#8ec5e6": 0.051,
+      "#7b5537": 0.619
+    },
+    "share": {
+      "#8a8d91": 0.062,
+      "#e8803a": 0.484,
+      "#7b5537": 0.414
+    }
   },
   {
     "id": "rAyCBQTH7ws",
@@ -1591,7 +2712,25 @@
     "color": "黄",
     "hex": "#884818",
     "by": "Michele Blackwell",
-    "url": "https://unsplash.com/photos/rAyCBQTH7ws"
+    "url": "https://unsplash.com/photos/rAyCBQTH7ws",
+    "coverage": {
+      "#1c1c1e": 0.109,
+      "#8a8d91": 0.102,
+      "#ecebe6": 0.141,
+      "#c8322d": 0.406,
+      "#e8803a": 0.207,
+      "#f2c53d": 0.2,
+      "#4f8a3c": 0.157,
+      "#7b5537": 0.565
+    },
+    "share": {
+      "#1c1c1e": 0.079,
+      "#ecebe6": 0.106,
+      "#e8803a": 0.09,
+      "#f2c53d": 0.089,
+      "#4f8a3c": 0.132,
+      "#7b5537": 0.447
+    }
   },
   {
     "id": "bfzAPllbqb0",
@@ -1608,7 +2747,25 @@
     "color": "茶",
     "hex": "#080808",
     "by": "Karthick Gislen",
-    "url": "https://unsplash.com/photos/bfzAPllbqb0"
+    "url": "https://unsplash.com/photos/bfzAPllbqb0",
+    "coverage": {
+      "#1c1c1e": 0.353,
+      "#8a8d91": 0.37,
+      "#ecebe6": 0.093,
+      "#c8322d": 0.129,
+      "#e8803a": 0.121,
+      "#4f8a3c": 0.074,
+      "#8ec5e6": 0.072,
+      "#2e64b0": 0.127,
+      "#7b5537": 0.505
+    },
+    "share": {
+      "#1c1c1e": 0.244,
+      "#8a8d91": 0.198,
+      "#4f8a3c": 0.052,
+      "#2e64b0": 0.073,
+      "#7b5537": 0.338
+    }
   },
   {
     "id": "jR4Zf-riEjI",
@@ -1625,7 +2782,22 @@
     "color": "ピンク",
     "hex": "#a8b8b8",
     "by": "Andrew Ridley",
-    "url": "https://unsplash.com/photos/jR4Zf-riEjI"
+    "url": "https://unsplash.com/photos/jR4Zf-riEjI",
+    "coverage": {
+      "#8a8d91": 0.947,
+      "#ecebe6": 0.486,
+      "#e8803a": 0.095,
+      "#8ec5e6": 0.484,
+      "#2e64b0": 0.084,
+      "#ec9ab4": 0.202,
+      "#7b5537": 0.196
+    },
+    "share": {
+      "#8a8d91": 0.609,
+      "#ecebe6": 0.138,
+      "#8ec5e6": 0.12,
+      "#7b5537": 0.067
+    }
   },
   {
     "id": "4OJtJo7Yqvg",
@@ -1643,7 +2815,19 @@
     "color": "青",
     "hex": "#e8e8d8",
     "by": "Aliya Sam",
-    "url": "https://unsplash.com/photos/4OJtJo7Yqvg"
+    "url": "https://unsplash.com/photos/4OJtJo7Yqvg",
+    "coverage": {
+      "#8a8d91": 0.914,
+      "#ecebe6": 0.533,
+      "#8ec5e6": 0.747,
+      "#2e64b0": 0.286,
+      "#ec9ab4": 0.082
+    },
+    "share": {
+      "#8a8d91": 0.63,
+      "#ecebe6": 0.265,
+      "#2e64b0": 0.083
+    }
   },
   {
     "id": "jntZsbQ1WoU",
@@ -1661,7 +2845,16 @@
     "color": "青",
     "hex": "#5888c8",
     "by": "Oskari Rasanen",
-    "url": "https://unsplash.com/photos/jntZsbQ1WoU"
+    "url": "https://unsplash.com/photos/jntZsbQ1WoU",
+    "coverage": {
+      "#8a8d91": 0.998,
+      "#8ec5e6": 0.947,
+      "#2e64b0": 0.98
+    },
+    "share": {
+      "#8ec5e6": 0.164,
+      "#2e64b0": 0.832
+    }
   },
   {
     "id": "swdRH05wYhA",
@@ -1679,7 +2872,18 @@
     "color": "白",
     "hex": "#c8d8e8",
     "by": "Alfred Kenneally",
-    "url": "https://unsplash.com/photos/swdRH05wYhA"
+    "url": "https://unsplash.com/photos/swdRH05wYhA",
+    "coverage": {
+      "#8a8d91": 0.865,
+      "#ecebe6": 0.858,
+      "#8ec5e6": 0.978,
+      "#2e64b0": 0.079
+    },
+    "share": {
+      "#8a8d91": 0.187,
+      "#ecebe6": 0.4,
+      "#8ec5e6": 0.403
+    }
   },
   {
     "id": "AaZlf5FgUws",
@@ -1697,7 +2901,13 @@
     "color": "赤",
     "hex": "#080808",
     "by": "David Tomaseti",
-    "url": "https://unsplash.com/photos/AaZlf5FgUws"
+    "url": "https://unsplash.com/photos/AaZlf5FgUws",
+    "coverage": {
+      "#1c1c1e": 0.947
+    },
+    "share": {
+      "#1c1c1e": 0.945
+    }
   },
   {
     "id": "QhlWFtwBBlI",
@@ -1715,7 +2925,14 @@
     "color": "黒",
     "hex": "#080808",
     "by": "Sixteen Miles Out",
-    "url": "https://unsplash.com/photos/QhlWFtwBBlI"
+    "url": "https://unsplash.com/photos/QhlWFtwBBlI",
+    "coverage": {
+      "#1c1c1e": 0.949,
+      "#7b5537": 0.071
+    },
+    "share": {
+      "#1c1c1e": 0.936
+    }
   },
   {
     "id": "YNM4KStg78I",
@@ -1733,7 +2950,16 @@
     "color": "緑",
     "hex": "#183838",
     "by": "Saad Chaudhry",
-    "url": "https://unsplash.com/photos/YNM4KStg78I"
+    "url": "https://unsplash.com/photos/YNM4KStg78I",
+    "coverage": {
+      "#1c1c1e": 0.819,
+      "#8a8d91": 0.162,
+      "#4f8a3c": 0.097
+    },
+    "share": {
+      "#1c1c1e": 0.818,
+      "#8a8d91": 0.152
+    }
   },
   {
     "id": "SGKQh9wNgAk",
@@ -1751,7 +2977,16 @@
     "color": "黒",
     "hex": "#080808",
     "by": "Herbert Goetsch",
-    "url": "https://unsplash.com/photos/SGKQh9wNgAk"
+    "url": "https://unsplash.com/photos/SGKQh9wNgAk",
+    "coverage": {
+      "#1c1c1e": 0.892,
+      "#8a8d91": 0.103,
+      "#7b5537": 0.055
+    },
+    "share": {
+      "#1c1c1e": 0.884,
+      "#8a8d91": 0.09
+    }
   },
   {
     "id": "IgDtMnJxYMg",
@@ -1769,7 +3004,19 @@
     "color": "オレンジ",
     "hex": "#181818",
     "by": "sayan Nath",
-    "url": "https://unsplash.com/photos/IgDtMnJxYMg"
+    "url": "https://unsplash.com/photos/IgDtMnJxYMg",
+    "coverage": {
+      "#1c1c1e": 0.758,
+      "#e8803a": 0.188,
+      "#f2c53d": 0.157,
+      "#7b5537": 0.114
+    },
+    "share": {
+      "#1c1c1e": 0.74,
+      "#e8803a": 0.115,
+      "#f2c53d": 0.072,
+      "#7b5537": 0.068
+    }
   },
   {
     "id": "KpBAYMNf9Tw",
@@ -1787,6 +3034,12 @@
     "color": "赤",
     "hex": "#080808",
     "by": "Melanie Magdalena",
-    "url": "https://unsplash.com/photos/KpBAYMNf9Tw"
+    "url": "https://unsplash.com/photos/KpBAYMNf9Tw",
+    "coverage": {
+      "#1c1c1e": 0.965
+    },
+    "share": {
+      "#1c1c1e": 0.959
+    }
   }
 ]
