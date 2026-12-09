@@ -149,6 +149,32 @@ describe("画像の保存先（Cloudflare R2 などの S3 互換ストレージ�
     expect(await db.select().from(posts)).toHaveLength(1);
   });
 
+  it("Next.js のサーバーの fetch でも、PUT に Content-Length が付く（R2 は無いと 411 で断る）", async () => {
+    // Next.js の fetch は、Request オブジェクトを渡されると本文をストリームにして作り直す（長さが分からなくなる）。
+    // 同じことをする fetch に差し替えて、写真を投稿する
+    const original = globalThis.fetch;
+    globalThis.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
+      if (input instanceof Request) {
+        const { method, headers, body, signal } = input;
+        return original(new Request(input.url, { method, headers, body, signal, duplex: "half" } as RequestInit));
+      }
+      return original(input, init);
+    }) as typeof fetch;
+    try {
+      const a = await makeUser();
+      const { row } = await createThemePost(a.viewer, { title: "空", caption: "", tags: "", meta: { mode: "auto" } }, await makeImage(), new Date());
+      const puts = s3.requests.filter((r) => r.method === "PUT");
+      expect(puts).toHaveLength(3);
+      for (const v of ["lg", "md", "sm"]) {
+        const stored = s3.objects.get(`${row.imageKey}/${v}.webp`)!;
+        const put = puts.find((r) => r.path === `/${BUCKET}/${row.imageKey}/${v}.webp`)!;
+        expect(put.contentLength).toBe(String(stored.body.length));
+      }
+    } finally {
+      globalThis.fetch = original;
+    }
+  });
+
   it("保存先が使えないと、写真の投稿は 503 になり、投稿は作られない", async () => {
     s3.failNext(503, "ServiceUnavailable", "Please reduce your request rate.", 10);
     const a = await makeUser();
