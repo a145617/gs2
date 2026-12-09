@@ -43,7 +43,7 @@ export function FollowButton({
       loading={busy}
       onClick={toggle}
       aria-pressed={following}
-      icon={following ? <UserCheck size={15} /> : <UserPlus size={15} />}
+      icon={following ? <UserCheck size={17} /> : <UserPlus size={17} />}
       data-testid="follow-button"
     >
       {following ? "フォロー中" : "フォローする"}

@@ -24,9 +24,9 @@ const SOURCE = { auto: "自動", admin: "管理者", debug: "デバッグ" } as 
 
 function ThemeRow({ t, actions }: { t: ThemeDTO; actions?: ReactNode }) {
   return (
-    <div className="neu neu-sm flex flex-col gap-2 rounded-[18px] p-3" data-testid="admin-theme-row">
+    <div className="neu neu-sm flex flex-col gap-2 p-3" data-testid="admin-theme-row">
       <div className="flex items-center gap-3">
-        <span className="h-9 w-9 shrink-0 rounded-xl" style={{ background: t.accent }} aria-hidden="true" />
+        <span className="h-9 w-7 shrink-0 rounded-[3px]" style={{ background: t.accent }} aria-hidden="true" />
         <div className="min-w-0 flex-1">
           <p className="truncate font-bold text-ink">「{t.title}」</p>
           <p className="truncate text-xs text-ink-3">
@@ -78,7 +78,7 @@ function AdminThemesContent() {
         <SectionTitle>現在のお題</SectionTitle>
         <Card className="flex flex-col gap-3 p-4" data-testid="admin-current-theme">
           <div className="flex items-center gap-3">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-white" style={{ background: current.accent }}>
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent">
               <CalendarClock size={22} />
             </span>
             <div className="min-w-0 flex-1">
@@ -163,7 +163,7 @@ function AdminThemesContent() {
             <div className="mt-2">
               {pool?.items.map((p) => (
                 <div key={p.id} className="flex items-center gap-3 border-b border-[var(--line)] py-1 last:border-b-0">
-                  <span className="h-6 w-6 shrink-0 rounded-lg" style={{ background: p.accent }} aria-hidden="true" />
+                  <span className="h-7 w-5 shrink-0 rounded-[3px]" style={{ background: p.accent }} aria-hidden="true" />
                   <div className="min-w-0 flex-1">
                     <Toggle
                       checked={p.enabled}

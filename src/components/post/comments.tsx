@@ -6,7 +6,7 @@ import Link from "next/link";
 import useSWRInfinite from "swr/infinite";
 import { Flag, Pencil, Send, ShieldCheck, Trash } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
+import { Button, IconButton } from "@/components/ui/button";
 import { TextArea } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
 import { useToast } from "@/components/ui/toast";
@@ -54,11 +54,11 @@ function CommentItem({ c, onChanged, onAdmin }: { c: CommentDTO; onChanged: () =
   return (
     <li className="flex gap-3" data-testid="comment">
       <Link href={`/u/${c.author.handle}`} className="shrink-0">
-        <Avatar src={c.author.avatarUrl} name={c.author.displayName} size={34} />
+        <Avatar src={c.author.avatarUrl} name={c.author.displayName} size={40} ring="beige" />
       </Link>
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-baseline gap-x-2 text-xs text-ink-3">
-          <Link href={`/u/${c.author.handle}`} className="text-sm font-bold text-ink">
+          <Link href={`/u/${c.author.handle}`} className="font-display text-[15px] font-bold text-ink">
             {c.author.displayName}
           </Link>
           <span>@{c.author.handle}</span>
@@ -80,33 +80,33 @@ function CommentItem({ c, onChanged, onAdmin }: { c: CommentDTO; onChanged: () =
             </div>
           </form>
         ) : (
-          <p className="mt-0.5 text-sm whitespace-pre-wrap text-ink-2" data-testid="comment-body">
+          <p className="text-[15px] leading-relaxed whitespace-pre-wrap text-ink-2" data-testid="comment-body">
             {c.body}
           </p>
         )}
         {!editing && (
-          <div className="mt-1 flex gap-3 text-xs text-ink-3">
+          <div className="-ml-2 flex text-xs text-ink-3 [&>button]:inline-flex [&>button]:h-8 [&>button]:items-center [&>button]:gap-1 [&>button]:px-2 [&>button]:active:opacity-50">
             {c.viewer.isMine && (
-              <button type="button" className="inline-flex items-center gap-1" onClick={() => setEditing(true)}>
-                <Pencil size={12} />
+              <button type="button" onClick={() => setEditing(true)}>
+                <Pencil size={13} />
                 編集
               </button>
             )}
             {c.viewer.canDelete && (
-              <button type="button" className="inline-flex items-center gap-1" onClick={remove}>
-                <Trash size={12} />
+              <button type="button" onClick={remove}>
+                <Trash size={13} />
                 削除
               </button>
             )}
             {!c.viewer.isMine && (
-              <button type="button" className="inline-flex items-center gap-1" onClick={() => setReporting(true)}>
-                <Flag size={12} />
+              <button type="button" onClick={() => setReporting(true)}>
+                <Flag size={13} />
                 通報
               </button>
             )}
             {onAdmin && !c.viewer.isMine && (
-              <button type="button" className="inline-flex items-center gap-1 text-accent" onClick={onAdmin} data-testid="admin-comment-menu">
-                <ShieldCheck size={12} />
+              <button type="button" className="text-accent" onClick={onAdmin} data-testid="admin-comment-menu">
+                <ShieldCheck size={13} />
                 管理
               </button>
             )}
@@ -140,6 +140,7 @@ export function Comments({ post }: { post: PostDTO }) {
   const toast = useToast();
   const items = data?.flatMap((p) => p.items) ?? [];
   const hasMore = !!data?.[data.length - 1]?.nextCursor;
+  const total = data?.[0]?.total ?? post.counts.comments;
 
   async function send(e: FormEvent) {
     e.preventDefault();
@@ -159,8 +160,8 @@ export function Comments({ post }: { post: PostDTO }) {
   if (post.locked) return null;
 
   return (
-    <section id="comments" className="neu flex scroll-mt-24 flex-col gap-4 rounded-[24px] p-4" aria-label="コメント">
-      <h2 className="text-sm font-bold text-ink-2">コメント {post.counts.comments > 0 && `（${post.counts.comments}）`}</h2>
+    <section id="comments" className="neu flex scroll-mt-[calc(var(--header-h)+12px)] flex-col gap-4 p-4" aria-label="コメント">
+      <h2 className="title text-[15px]">コメント{total > 0 && `（${total}）`}</h2>
       {isLoading ? (
         <div className="flex justify-center py-4 text-ink-3">
           <Spinner />
@@ -199,7 +200,9 @@ export function Comments({ post }: { post: PostDTO }) {
               aria-label="コメントを書く"
             />
           </div>
-          <Button type="submit" variant="accent" loading={sending} disabled={!body.trim()} aria-label="コメントを送信" icon={<Send size={16} />} />
+          <IconButton type="submit" variant="accent" size={48} label="コメントを送信" disabled={sending || !body.trim()}>
+            {sending ? <Spinner size={18} /> : <Send size={19} />}
+          </IconButton>
         </form>
       )}
     </section>

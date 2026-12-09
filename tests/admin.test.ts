@@ -6,7 +6,7 @@ import { createThemePost, getHashtag, getPost, listThemePosts, updatePost } from
 import { getCurrentTheme, scheduleTheme, seedThemePool } from "@/server/services/themes";
 import { addComment, listComments } from "@/server/services/social";
 import { createReport } from "@/server/services/moderation";
-import { authenticate } from "@/server/services/users";
+import { loginByName } from "@/server/services/users";
 import {
   acknowledgeWarning,
   adminDeleteComment,
@@ -160,7 +160,7 @@ describe("管理者（仕様: 任意の投稿・コメントの編集と削除�
     await expect(adminDeleteUser(admin.viewer, admin.id, "")).rejects.toMatchObject({ status: 400 });
     await adminDeleteUser(admin.viewer, a.id, "規約違反");
 
-    await expect(authenticate(a.email, "password1")).rejects.toMatchObject({ status: 401 });
+    await expect(loginByName(a.displayName)).rejects.toMatchObject({ status: 401 });
     expect((await listThemePosts(b.viewer, theme.id, AT, null)).items.map((p) => p.title)).toEqual(["Bの投稿"]);
     expect((await getHashtag("海"))?.postCount).toBe(1);
     expect((await db.query.posts.findFirst({ where: eq(posts.id, bPost.id) }))?.commentCount).toBe(0);

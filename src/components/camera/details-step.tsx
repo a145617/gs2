@@ -2,8 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
-import { ChevronLeft, Hash, Send } from "lucide-react";
-import { Button, IconButton } from "@/components/ui/button";
+import { Hash, Send } from "lucide-react";
+import { PageHeader } from "@/components/shell/page-header";
+import { Button } from "@/components/ui/button";
 import { TextArea, TextField } from "@/components/ui/field";
 import { collectTags } from "@/lib/hashtags";
 import { CAPTURE_MODE_LABEL, formatPhotoMeta, type PhotoMeta } from "@/lib/photo-meta";
@@ -56,24 +57,19 @@ export function DetailsStep({
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
-      <div className="flex items-center gap-3">
-        <IconButton label="現像に戻る" onClick={onBack}>
-          <ChevronLeft size={20} />
-        </IconButton>
-        <h1 className="flex-1 text-lg font-bold text-ink">投稿の内容</h1>
-      </div>
+      <PageHeader title="投稿の内容" onBack={onBack} backLabel="現像に戻る" />
       {context}
-      <div className="neu flex gap-4 rounded-[22px] p-3">
+      <div className="neu flex items-center gap-4 p-2">
         {url && (
           // eslint-disable-next-line @next/next/no-img-element -- 端末内の画像（blob URL）
           <img
             src={url}
             alt="投稿する写真"
-            className="h-28 w-28 shrink-0 rounded-2xl object-cover"
+            className="max-h-40 max-w-[45%] shrink-0 object-contain"
             data-testid="details-preview"
           />
         )}
-        <div className="flex min-w-0 flex-col justify-center gap-1 text-xs text-ink-2">
+        <div className="flex min-w-0 flex-col gap-1 pr-2 text-[13px] leading-relaxed text-ink-2">
           <span className="font-bold text-ink">{CAPTURE_MODE_LABEL[meta.mode]}</span>
           {metaLine.length > 0 ? <span>{metaLine.join(" ・ ")}</span> : <span className="text-ink-3">撮影情報なし</span>}
           {(meta.make || meta.model) && <span className="truncate text-ink-3">{[meta.make, meta.model].filter(Boolean).join(" ")}</span>}
@@ -115,14 +111,14 @@ export function DetailsStep({
       {tagPreview.length > 0 && (
         <ul className="-mt-2 flex flex-wrap gap-2 px-1" aria-label="付くハッシュタグ">
           {tagPreview.map((t) => (
-            <li key={t} className="neu-inset neu-sm inline-flex items-center gap-0.5 rounded-full px-3 py-1 text-xs text-accent">
-              <Hash size={11} />
+            <li key={t} className="inline-flex items-center gap-0.5 rounded-full bg-accent-soft px-3 py-1 text-[13px] text-accent">
+              <Hash size={12} />
               {t}
             </li>
           ))}
         </ul>
       )}
-      <Button type="submit" variant="accent" size="lg" loading={submitting} icon={<Send size={17} />} data-testid="submit-post">
+      <Button type="submit" variant="accent" size="lg" loading={submitting} icon={<Send size={18} />} data-testid="submit-post">
         投稿する
       </Button>
     </form>

@@ -56,6 +56,7 @@ function ProfileForm({ detail, onSaved, onCancel }: { detail: AdminUserDetail; o
         onChange={(e) => setDisplayName(e.target.value)}
         maxLength={LIMITS.displayName}
         error={errors.displayName}
+        hint="ユーザー名はログインにも使われます。変えると、本人は次から新しいユーザー名でログインします"
       />
       <TextArea label="自己紹介" value={bio} onChange={(e) => setBio(e.target.value)} maxLength={LIMITS.bio} error={errors.bio} rows={3} />
       {u.avatarUrl && (
@@ -172,12 +173,12 @@ function UserAdminPanel({ userId, onChanged, onClose }: { userId: string; onChan
 
   return (
     <div className="flex flex-col gap-3" data-testid="admin-user-panel">
-      <div className="neu-inset neu-sm flex items-center gap-3 rounded-[18px] p-3">
+      <div className="neu-inset neu-sm flex items-center gap-3 p-3">
         <Avatar src={u.avatarUrl} name={u.displayName} size={52} />
         <div className="min-w-0 flex-1">
           <p className="truncate font-bold text-ink">{u.displayName}</p>
           <p className="truncate text-xs text-ink-3">
-            @{u.handle} ・ {u.email}
+            @{u.handle}
           </p>
           <div className="mt-1 flex flex-wrap gap-1.5">
             {u.role === "admin" && <StatusChip tone="accent">管理者</StatusChip>}
@@ -192,7 +193,7 @@ function UserAdminPanel({ userId, onChanged, onClose }: { userId: string; onChan
       {u.bio && <p className="px-1 text-sm whitespace-pre-wrap text-ink-2">{u.bio}</p>}
 
       {data.warnings.length > 0 && (
-        <details className="neu-inset neu-sm rounded-[16px] px-4 py-3">
+        <details className="neu-inset neu-sm px-4 py-3">
           <summary className="cursor-pointer text-sm font-bold text-ink-2">これまでの警告（{data.warnings.length}件）</summary>
           <ul className="mt-2 flex flex-col gap-2">
             {data.warnings.map((w) => (

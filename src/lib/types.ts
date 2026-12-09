@@ -17,7 +17,6 @@ export type PublicUser = {
 
 /** ログイン中の本人の情報 */
 export type Me = PublicUser & {
-  email: string;
   isTestUser: boolean;
 };
 
@@ -99,7 +98,7 @@ export type ThemeDTO = {
   template: import("./templates").TemplateKey;
   /** 表示テンプレートの名前（窓・額縁 など） */
   templateName: string;
-  /** お題の色（UIのアクセント色にも使う） */
+  /** お題の色（写真の表示テンプレートの効果に使う） */
   accent: string;
   startsAt: string;
   endsAt: string;
@@ -182,6 +181,9 @@ export type FeedItemDebug = {
 
 export type FeedPost = PostDTO & { feedSection: "following" | "discover"; feedDebug?: FeedItemDebug };
 
+/** ホームの上に並べる、フォロー中の人。todayPostId は今日のお題への最新の投稿（まだなら null） */
+export type FollowingToday = PostAuthor & { todayPostId: string | null };
+
 // ------------------------------------------------------------------ イベント
 export type EventColor = {
   index: number;
@@ -204,11 +206,15 @@ export type EventDTO = {
   deltaE: number;
   startsAt: string;
   endsAt: string;
+  /** 完成予定時刻（毎日のモザイクアートはその日の16時、ほかのイベントは終了時刻と同じ） */
+  dueAt: string;
   completedAt: string | null;
   status: "upcoming" | "active" | "completed" | "ended";
   totalCells: number;
   filledCells: number;
+  /** 写真でマスを埋めた人の数 */
   participants: number;
+  /** auto は毎日のモザイクアート */
   source: "auto" | "admin" | "debug";
 };
 
@@ -239,8 +245,10 @@ export type EventPostResult = { post: PostDTO; cellIndex: number; coverage: numb
 export type CurrentEventResponse = {
   event: EventDTO | null;
   myColor: MyEventColor;
-  /** 次に予定されているイベント（あれば） */
+  /** 管理者が予約した次のイベント（あれば） */
   upcoming: EventDTO | null;
+  /** 次のモザイクアートが始まる時刻（毎日の開催を止めているときは null） */
+  nextDailyAt: string | null;
   serverNow: string;
 };
 

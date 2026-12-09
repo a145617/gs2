@@ -9,6 +9,19 @@ import { Spinner } from "@/components/ui/spinner";
 import { formatDayKey } from "@/lib/time";
 import type { ThemeDTO } from "@/lib/types";
 
+/** 日付の札 例: 12/9（水） */
+function DayMark({ dayKey }: { dayKey: string }) {
+  const [, m, d] = dayKey.split("-").map(Number);
+  return (
+    <span className="flex w-12 shrink-0 flex-col items-center leading-tight" aria-hidden="true">
+      <span className="font-display text-[17px] font-bold tracking-normal text-accent tabular-nums">
+        {m}/{d}
+      </span>
+      <span className="text-[11px] text-ink-3">{formatDayKey(dayKey).slice(-2, -1)}</span>
+    </span>
+  );
+}
+
 type Page = { items: ThemeDTO[]; nextCursor: string | null };
 
 /** これまでのお題の一覧 */
@@ -29,27 +42,21 @@ export function ThemeArchive() {
           <Spinner />
         </div>
       ) : (
-        <ul className="flex flex-col gap-3" data-testid="theme-archive">
+        <ul className="neu divide-y divide-line px-3" data-testid="theme-archive">
           {items.map((t) => (
             <li key={t.id}>
-              <Link
-                href={`/themes/${t.id}`}
-                className="neu neu-sm neu-press flex items-center gap-4 rounded-[18px] px-4 py-3"
-              >
-                <span
-                  aria-hidden="true"
-                  className="h-10 w-10 shrink-0 rounded-full"
-                  style={{ background: `radial-gradient(circle at 35% 30%, color-mix(in oklab, ${t.accent} 45%, white), ${t.accent})` }}
-                />
+              <Link href={`/themes/${t.id}`} className="flex items-center gap-3 py-3 active:opacity-60">
+                <DayMark dayKey={t.dayKey} />
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="font-display truncate text-lg font-bold text-ink">{t.title}</span>
+                  <span className="font-display truncate text-lg leading-snug font-bold text-ink">{t.title}</span>
                   <span className="text-xs text-ink-3">
-                    {formatDayKey(t.dayKey)} ・ {t.templateName}
+                    <span className="sr-only">{formatDayKey(t.dayKey)} ・ </span>
+                    {t.templateName}の日
                     {t.isCurrent && <span className="ml-2 font-bold text-accent">開催中</span>}
                     {t.source !== "auto" && <span className="ml-2">（{t.source === "admin" ? "管理者" : "デバッグ"}）</span>}
                   </span>
                 </span>
-                <ChevronRight size={18} className="text-ink-3" />
+                <ChevronRight size={18} className="shrink-0 text-ink-3" />
               </Link>
             </li>
           ))}

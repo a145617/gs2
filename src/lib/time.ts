@@ -2,6 +2,8 @@
 
 export const JST_OFFSET_MS = 9 * 60 * 60 * 1000;
 export const THEME_CHANGE_HOUR = 5;
+/** 毎日のモザイクアートの完成予定時刻（日本時間の時） */
+export const MOSAIC_DUE_HOUR = 16;
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
 
@@ -52,6 +54,20 @@ export function formatJstDateTime(t: Date | string, withYear = false): string {
   const p = jstParts(new Date(t));
   const time = `${String(p.h).padStart(2, "0")}:${String(p.min).padStart(2, "0")}`;
   return `${withYear ? `${p.y}年` : ""}${p.m}月${p.d}日(${WEEK[p.w]}) ${time}`;
+}
+
+/** 例: 16:00 */
+export function formatJstTime(t: Date | string): string {
+  const p = jstParts(new Date(t));
+  return `${p.h}:${String(p.min).padStart(2, "0")}`;
+}
+
+/** 予定の時刻。now と同じ日なら時刻だけ、別の日なら日付も付ける 例: 16:00 / 11/20 16:00 */
+export function formatJstSchedule(t: Date | string, now: Date | string): string {
+  const p = jstParts(new Date(t));
+  const n = jstParts(new Date(now));
+  const sameDay = p.y === n.y && p.m === n.m && p.d === n.d;
+  return sameDay ? formatJstTime(t) : `${p.m}/${p.d} ${formatJstTime(t)}`;
 }
 
 /** お題の日（dayKey）の表示 例: 11月18日(水)のお題 */

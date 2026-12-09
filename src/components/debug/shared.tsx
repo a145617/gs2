@@ -56,12 +56,12 @@ export function useAfterSwitch() {
 /** デバッグ画面の1つの区切り（見出し・説明・中身） */
 export function Panel({ id, icon, title, description, children }: { id: string; icon: ReactNode; title: string; description?: ReactNode; children: ReactNode }) {
   return (
-    <section id={id} className="scroll-mt-24" aria-labelledby={`${id}-title`} data-testid={`panel-${id}`}>
+    <section id={id} className="scroll-mt-[calc(var(--header-h)+12px)]" aria-labelledby={`${id}-title`} data-testid={`panel-${id}`}>
       <Card className="flex flex-col gap-4 p-4">
         <div className="flex items-start gap-3">
-          <span className="neu-inset neu-sm flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] text-accent">{icon}</span>
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent">{icon}</span>
           <div className="min-w-0">
-            <h2 id={`${id}-title`} className="text-[17px] font-bold text-ink">
+            <h2 id={`${id}-title`} className="title">
               {title}
             </h2>
             {description && <p className="mt-0.5 text-xs leading-relaxed text-ink-3">{description}</p>}

@@ -1,46 +1,34 @@
-"use client";
-
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Logo } from "./logo";
 
-export function Logo({ size = 22 }: { size?: number }) {
+/** 画面上部の帯（左にロゴ、右に検索・お知らせなど） */
+export function Header({ right }: { right?: ReactNode }) {
   return (
-    <span className="inline-flex items-center gap-2">
-      <span
-        aria-hidden="true"
-        className="neu neu-sm neu-convex relative inline-flex items-center justify-center rounded-full"
-        style={{ width: size + 8, height: size + 8 }}
-      >
-        <span
-          className="rounded-full"
-          style={{
-            width: size * 0.55,
-            height: size * 0.55,
-            background: "radial-gradient(circle at 35% 35%, color-mix(in oklab, var(--accent) 50%, white), var(--accent))",
-            boxShadow: "inset 0 0 0 2px color-mix(in oklab, var(--accent) 40%, transparent)",
-          }}
-        />
-      </span>
-      <span className="font-display text-[19px] font-bold tracking-[0.18em] text-ink">ひとこま</span>
-    </span>
+    <header
+      className="sticky top-0 z-40 bg-accent text-bg shadow-[0_2px_14px_rgba(15,118,110,.22)]"
+      style={{ height: "var(--header-h)", paddingTop: "var(--safe-top)" }}
+    >
+      <div className="mx-auto flex h-full max-w-2xl items-center justify-between gap-2 pr-2 pl-[17px]">
+        <Link href="/" aria-label="FRAME ホーム" className="py-3 focus-visible:outline-bg">
+          <Logo aria-hidden="true" className="w-[clamp(112px,39vw,158px)]" />
+        </Link>
+        <div className="flex items-center">{right}</div>
+      </div>
+    </header>
   );
 }
 
-/** 画面上部のすりガラスのヘッダー */
-export function Header({ right, left }: { right?: ReactNode; left?: ReactNode }) {
+/** 帯の右側に並べるアイコンのリンク */
+export function HeaderLink({ href, label, children, testId }: { href: string; label: string; children: ReactNode; testId?: string }) {
   return (
-    <header
-      className="sticky top-0 z-40 px-3"
-      style={{ paddingTop: "calc(var(--safe-top) + 8px)" }}
+    <Link
+      href={href}
+      aria-label={label}
+      className="relative flex h-11 w-10 items-center justify-center rounded-full transition-opacity focus-visible:outline-bg active:opacity-60"
+      data-testid={testId}
     >
-      <div className="glass glass-sheen mx-auto flex h-[52px] max-w-2xl items-center justify-between rounded-[20px] pr-2 pl-3">
-        {left ?? (
-          <Link href="/" aria-label="ひとこま ホーム">
-            <Logo />
-          </Link>
-        )}
-        <div className="flex items-center gap-2">{right}</div>
-      </div>
-    </header>
+      {children}
+    </Link>
   );
 }

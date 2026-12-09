@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import clsx from "clsx";
-import { ChevronLeft, RotateCw, Undo2 } from "lucide-react";
+import { RotateCw, Undo2 } from "lucide-react";
+import { PageHeader } from "@/components/shell/page-header";
 import { Button, IconButton } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Segmented } from "@/components/ui/segmented";
 import { PageSpinner } from "@/components/ui/spinner";
 import { useToast } from "@/components/ui/toast";
@@ -19,7 +20,7 @@ import {
   type Geometry,
 } from "@/lib/client/develop";
 import { CAPTURE_MODE_LABEL, formatPhotoMeta } from "@/lib/photo-meta";
-import type { Captured } from "./capture-step";
+import type { Captured, Viewfinder } from "./capture-step";
 
 export type Developed = { blob: Blob; width: number; height: number };
 
@@ -40,14 +41,24 @@ const SLIDERS: Record<Exclude<Tab, "crop">, { key: keyof Adjustments; label: str
   effect: [{ key: "vignette", label: "周辺減光", min: 0, max: 1, step: 0.02 }],
 };
 
-const ASPECTS: { label: string; value: number | null }[] = [
-  { label: "元のまま", value: null },
+/** 切り抜き方。view は撮影画面で見えていた範囲、full は撮った写真の全体、数値は縦横比 */
+type Crop = "view" | "full" | number;
+
+const CROPS: { label: string; value: Crop }[] = [
+  { label: "画面のとおり", value: "view" },
+  { label: "写真の全体", value: "full" },
   { label: "1:1", value: 1 },
   { label: "4:5", value: 4 / 5 },
   { label: "3:4", value: 3 / 4 },
   { label: "3:2", value: 3 / 2 },
   { label: "16:9", value: 16 / 9 },
 ];
+
+/** 撮影画面で見えていた範囲の縦横比（端末を横に構えて撮ると、写真は映像と縦横が入れ替わる） */
+function viewAspect(v: Viewfinder, photo: { width: number; height: number }) {
+  const turned = v.videoWidth > v.videoHeight !== photo.width > photo.height;
+  return turned ? v.height / v.width : v.width / v.height;
+}
 
 function formatValue(key: keyof Adjustments, v: number) {
   if (key === "exposure") return `${v > 0 ? "+" : ""}${v.toFixed(2)} EV`;
@@ -69,7 +80,8 @@ export function DevelopStep({
   const [source, setSource] = useState<DevelopSource | null>(null);
   const [supported] = useState(() => Developer.isSupported());
   const [adj, setAdj] = useState<Adjustments>(DEFAULT_ADJUSTMENTS);
-  const [geo, setGeo] = useState<Geometry>({ rotation: 0, aspect: null });
+  const [rotation, setRotation] = useState<Geometry["rotation"]>(0);
+  const [crop, setCrop] = useState<Crop>(captured.view ? "view" : "full");
   const [tab, setTab] = useState<Tab>("light");
   const [compare, setCompare] = useState(false);
   const [exporting, setExporting] = useState(false);
@@ -98,6 +110,8 @@ export function DevelopStep({
     return () => {
       cancelled = true;
       bitmap?.close();
+      // ほかの画面へ移って戻ってきたときは、ここからやり直す（閉じた画像や解放した WebGL を使わないように）
+      setSource(null);
     };
   }, [captured]);
 
@@ -118,6 +132,13 @@ export function DevelopStep({
       return () => window.clearTimeout(id);
     }
   }, [source, supported]);
+
+  const geo = useMemo<Geometry>(() => {
+    if (crop === "full" || !source) return { rotation, aspect: null };
+    if (crop !== "view" || !captured.view) return { rotation, aspect: crop === "view" ? null : crop };
+    const aspect = viewAspect(captured.view, source);
+    return { rotation, aspect: rotation % 2 === 1 ? 1 / aspect : aspect };
+  }, [crop, rotation, source, captured.view]);
 
   const preview = useMemo(() => {
     if (!source) return null;
@@ -153,9 +174,10 @@ export function DevelopStep({
 
   if (loadError) {
     return (
-      <div className="flex flex-col gap-4">
-        <p className="neu rounded-2xl p-4 text-sm text-danger">{loadError}</p>
-        <Button onClick={onBack} icon={<ChevronLeft size={16} />}>
+      <div className="flex flex-col gap-3">
+        <PageHeader title="現像" onBack={onBack} backLabel="撮り直す" />
+        <p className="neu p-5 text-sm leading-relaxed text-danger">{loadError}</p>
+        <Button className="mt-2 self-center" onClick={onBack}>
           撮り直す
         </Button>
       </div>
@@ -164,47 +186,50 @@ export function DevelopStep({
   if (!source) return <PageSpinner label="写真を準備しています…" />;
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-3">
-        <IconButton label="撮り直す" onClick={onBack}>
-          <ChevronLeft size={20} />
-        </IconButton>
-        <div className="min-w-0 flex-1">
-          <h1 className="text-lg font-bold text-ink">{captured.mode === "raw" ? "RAW現像" : "現像"}</h1>
-          <p className="truncate text-xs text-ink-3">
+    <div className="flex flex-col gap-3">
+      <PageHeader
+        title={captured.mode === "raw" ? "RAW現像" : "現像"}
+        onBack={onBack}
+        backLabel="撮り直す"
+        right={
+          <IconButton label="調整をリセット" variant="ghost" size={44} className="-mr-2" onClick={() => setAdj(DEFAULT_ADJUSTMENTS)}>
+            <Undo2 size={22} />
+          </IconButton>
+        }
+      />
+
+      <figure className="neu p-2 pb-3">
+        <div
+          className="flex items-center justify-center bg-bg select-none"
+          onPointerDown={() => setCompare(true)}
+          onPointerUp={() => setCompare(false)}
+          onPointerLeave={() => setCompare(false)}
+          onPointerCancel={() => setCompare(false)}
+        >
+          {supported ? (
+            <canvas
+              ref={canvasRef}
+              data-testid="develop-canvas"
+              className="max-h-[50svh] max-w-full"
+              style={{ aspectRatio: preview ? `${preview.width} / ${preview.height}` : undefined }}
+              aria-label="現像のプレビュー（押している間は調整前を表示）"
+            />
+          ) : (
+            <p className="p-6 text-sm text-ink-2">この端末では現像の調整ができません。このまま次へ進めます。</p>
+          )}
+        </div>
+        <figcaption className="mt-2.5 flex flex-col gap-0.5 px-1.5 text-center text-xs text-ink-3">
+          <span className="text-ink-2">
             {CAPTURE_MODE_LABEL[captured.mode]}
             {metaLine.length > 0 && ` ・ ${metaLine.join(" ・ ")}`}
             {captured.meta.rawPreview && " ・ 埋め込みプレビューから現像"}
-          </p>
-        </div>
-        <IconButton label="調整をリセット" onClick={() => setAdj(DEFAULT_ADJUSTMENTS)}>
-          <Undo2 size={18} />
-        </IconButton>
-      </div>
-
-      <div
-        className="neu-inset flex items-center justify-center overflow-hidden rounded-[22px] p-3"
-        onPointerDown={() => setCompare(true)}
-        onPointerUp={() => setCompare(false)}
-        onPointerLeave={() => setCompare(false)}
-        onPointerCancel={() => setCompare(false)}
-      >
-        {supported ? (
-          <canvas
-            ref={canvasRef}
-            data-testid="develop-canvas"
-            className="max-h-[52dvh] max-w-full rounded-xl"
-            style={{ aspectRatio: preview ? `${preview.width} / ${preview.height}` : undefined }}
-            aria-label="現像のプレビュー（押している間は調整前を表示）"
-          />
-        ) : (
-          <p className="p-6 text-sm text-ink-2">この端末では現像の調整ができません。このまま次へ進めます。</p>
-        )}
-      </div>
-      {supported && <p className="-mt-2 text-center text-[11px] text-ink-3">写真を押している間は調整前の状態を表示します</p>}
+          </span>
+          {supported && <span>写真を押している間は、調整する前の状態を表示します</span>}
+        </figcaption>
+      </figure>
 
       {supported && (
-        <div className="neu flex flex-col gap-4 rounded-[22px] p-4">
+        <Card className="flex flex-col gap-4 p-4">
           <Segmented<Tab>
             ariaLabel="調整の種類"
             value={tab}
@@ -219,26 +244,13 @@ export function DevelopStep({
           {tab === "crop" ? (
             <div className="flex flex-col gap-3">
               <div className="flex flex-wrap gap-2">
-                {ASPECTS.map((a) => (
-                  <button
-                    key={a.label}
-                    type="button"
-                    onClick={() => setGeo((g) => ({ ...g, aspect: a.value }))}
-                    aria-pressed={geo.aspect === a.value}
-                    className={clsx(
-                      "h-9 rounded-full px-4 text-sm",
-                      geo.aspect === a.value ? "neu-inset neu-sm font-bold text-accent" : "neu neu-sm neu-convex text-ink-2",
-                    )}
-                  >
-                    {a.label}
-                  </button>
+                {CROPS.filter((c) => c.value !== "view" || captured.view).map((c) => (
+                  <Button key={c.label} size="sm" variant={crop === c.value ? "accent" : "neu"} aria-pressed={crop === c.value} onClick={() => setCrop(c.value)}>
+                    {c.label}
+                  </Button>
                 ))}
               </div>
-              <Button
-                size="sm"
-                icon={<RotateCw size={15} />}
-                onClick={() => setGeo((g) => ({ ...g, rotation: (((g.rotation + 1) % 4) as Geometry["rotation"]) }))}
-              >
+              <Button size="sm" className="self-start" icon={<RotateCw size={16} />} onClick={() => setRotation((r) => ((r + 1) % 4) as Geometry["rotation"])}>
                 90°回転
               </Button>
             </div>
@@ -246,7 +258,7 @@ export function DevelopStep({
             <div className="flex flex-col gap-3">
               {SLIDERS[tab].map((s) => (
                 <label key={s.key} className="flex flex-col gap-1">
-                  <span className="flex items-baseline justify-between px-1 text-xs font-bold text-ink-2">
+                  <span className="flex items-baseline justify-between px-1 text-[13px] font-bold text-ink-2">
                     {s.label}
                     <button
                       type="button"
@@ -271,10 +283,10 @@ export function DevelopStep({
               ))}
             </div>
           )}
-        </div>
+        </Card>
       )}
 
-      <Button variant="accent" size="lg" loading={exporting} onClick={finish} data-testid="develop-next">
+      <Button variant="accent" size="lg" className="mt-2" loading={exporting} onClick={finish} data-testid="develop-next">
         次へ
       </Button>
     </div>

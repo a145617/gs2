@@ -17,7 +17,7 @@ export function UserList({ endpoint, emptyText }: { endpoint: string; emptyText:
   const { data, size, setSize, isLoading, isValidating } = useSWRInfinite<UserListPage>((i, prev) => {
     if (i === 0) return endpoint;
     if (!prev?.nextCursor) return null;
-    return `${endpoint}?cursor=${encodeURIComponent(prev.nextCursor)}`;
+    return `${endpoint}${endpoint.includes("?") ? "&" : "?"}cursor=${encodeURIComponent(prev.nextCursor)}`;
   });
   const items = data?.flatMap((p) => p.items) ?? [];
   const hasMore = !!data?.[data.length - 1]?.nextCursor;
@@ -30,14 +30,14 @@ export function UserList({ endpoint, emptyText }: { endpoint: string; emptyText:
   }
   if (items.length === 0) return <EmptyState icon={<Users size={24} />} title={emptyText} />;
   return (
-    <div className="flex flex-col gap-3">
-      <ul className="flex flex-col gap-3" data-testid="user-list">
+    <div className="flex flex-col items-stretch gap-4">
+      <ul className="neu divide-y divide-line px-4" data-testid="user-list">
         {items.map((u) => (
-          <li key={u.id} className="neu neu-sm flex items-center gap-3 rounded-[18px] px-4 py-3">
-            <Link href={`/u/${u.handle}`} className="flex min-w-0 flex-1 items-center gap-3">
-              <Avatar src={u.avatarUrl} name={u.displayName} size={42} />
+          <li key={u.id} className="flex items-center gap-3 py-3">
+            <Link href={`/u/${u.handle}`} className="flex min-w-0 flex-1 items-center gap-3 active:opacity-60">
+              <Avatar src={u.avatarUrl} name={u.displayName} size={50} ring="beige" />
               <span className="flex min-w-0 flex-col">
-                <span className="truncate text-sm font-bold text-ink">{u.displayName}</span>
+                <span className="font-display truncate text-[17px] leading-snug font-bold text-ink">{u.displayName}</span>
                 <span className="truncate text-xs text-ink-3">@{u.handle}</span>
                 {u.bio && <span className="truncate text-xs text-ink-2">{u.bio}</span>}
               </span>
@@ -47,7 +47,7 @@ export function UserList({ endpoint, emptyText }: { endpoint: string; emptyText:
         ))}
       </ul>
       {hasMore && (
-        <Button size="sm" loading={isValidating} onClick={() => setSize(size + 1)}>
+        <Button size="sm" className="self-center" loading={isValidating} onClick={() => setSize(size + 1)}>
           もっと見る
         </Button>
       )}

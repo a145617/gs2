@@ -5,10 +5,10 @@ import { ImageUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty";
 import { Spinner } from "@/components/ui/spinner";
-import { PostThumb } from "./post-parts";
+import { PostTile } from "./post-parts";
 import type { PostPage } from "@/lib/types";
 
-/** 投稿の一覧（3列のグリッド、もっと見る付き） */
+/** 投稿の一覧（縦長の写真を3列に並べる。続きは「もっと見る」で読み込む） */
 export function PostGrid({ endpoint, emptyText = "まだ投稿がありません" }: { endpoint: string; emptyText?: string }) {
   const { data, size, setSize, isLoading, isValidating } = useSWRInfinite<PostPage>((i, prev) => {
     if (i === 0) return endpoint;
@@ -27,11 +27,11 @@ export function PostGrid({ endpoint, emptyText = "まだ投稿がありません
   }
   if (items.length === 0) return <EmptyState icon={<ImageUp size={24} />} title={emptyText} />;
   return (
-    <div className="flex flex-col gap-4">
-      <ul className="grid grid-cols-3 gap-2.5" data-testid="post-grid">
+    <div className="flex flex-col gap-5">
+      <ul className="grid grid-cols-3 gap-x-[7.5px] gap-y-3.5" data-testid="post-grid">
         {items.map((p) => (
           <li key={p.id}>
-            <PostThumb post={p} />
+            <PostTile post={p} />
           </li>
         ))}
       </ul>

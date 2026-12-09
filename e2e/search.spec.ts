@@ -23,14 +23,14 @@ async function quickPost(page: Page, title: string, caption: string, tags: strin
 test.describe("検索", () => {
   test("タイトル・キャプション・ハッシュタグで投稿を検索できる", async ({ page }) => {
     const word = `検索語${Date.now().toString(36)}`;
-    await signup(page, { name: "検索する人" });
+    const me = await signup(page, { name: "検索する人" });
     const byTitle = await quickPost(page, `${word}のタイトル`, "", "");
     const byCaption = await quickPost(page, "べつの写真", `本文に${word}を含む`, "");
     const byTag = await quickPost(page, "タグの写真", "", `${word}タグ`);
 
     await open(page, "/explore");
     await page.getByTestId("search-input").fill(word);
-    await page.getByRole("button", { name: "検索" }).click();
+    await page.getByRole("button", { name: "検索", exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`q=${encodeURIComponent(word)}`));
     const grid = page.getByTestId("post-grid");
     await expect(grid.locator("a")).toHaveCount(3);
@@ -40,7 +40,7 @@ test.describe("検索", () => {
 
     // ハッシュタグで絞り込む
     await page.getByTestId("search-input").fill(`#${word}タグ`);
-    await page.getByRole("button", { name: "検索" }).click();
+    await page.getByRole("button", { name: "検索", exact: true }).click();
     await expect(page).toHaveURL(/q=%23/);
     await expect(page.getByTestId("post-grid").locator("a")).toHaveCount(1);
     await expect(page.getByTestId("post-grid").locator(`a[href="/p/${byTag.id}"]`)).toHaveCount(1);
@@ -50,10 +50,10 @@ test.describe("検索", () => {
     await expect(page.getByTestId("tag-results")).toContainText(`${word}タグ`);
 
     // ユーザーのタブ
-    await page.getByTestId("search-input").fill("検索する人");
-    await page.getByRole("button", { name: "検索" }).click();
-    await expect(page).toHaveURL(new RegExp(`q=${encodeURIComponent("検索する人")}`));
+    await page.getByTestId("search-input").fill(me.name);
+    await page.getByRole("button", { name: "検索", exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`q=${encodeURIComponent(me.name)}`));
     await page.getByRole("tab", { name: "ユーザー" }).click();
-    await expect(page.getByTestId("user-list")).toContainText("検索する人");
+    await expect(page.getByTestId("user-list")).toContainText(me.name);
   });
 });

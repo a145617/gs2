@@ -90,11 +90,15 @@ export function isoOptions(r: Range): number[] {
 
 export type ManualSettings = { shutterSec?: number; iso?: number };
 
-/** 手動設定を反映する。対応していない項目は無視される */
-export async function applyManual(track: MediaStreamTrack, caps: CameraCapabilities, s: ManualSettings | null) {
+/**
+ * 手動の露出（null ならオート）とライトを反映する。対応していない項目は無視される。
+ * 呼ぶたびに前の設定はすべて置き換わるので、露出とライトは必ずまとめて渡す。
+ */
+export async function applySettings(track: MediaStreamTrack, caps: CameraCapabilities, s: ManualSettings | null, torch: boolean) {
   const c: Record<string, unknown> = {};
+  if (caps.torch) c.torch = torch;
   if (!s) {
-    c.exposureMode = "continuous";
+    if (caps.shutter || caps.iso) c.exposureMode = "continuous";
   } else {
     if (caps.shutter && s.shutterSec) {
       c.exposureMode = "manual";
@@ -117,7 +121,7 @@ export function describeCameraError(e: CameraError): string {
     case "insecure":
       return "カメラはHTTPSで開いたページでのみ使えます。";
     case "unsupported":
-      return "このブラウザはアプリ内カメラに対応していません。下の「標準カメラで撮る」を使ってください。";
+      return "このブラウザはアプリ内カメラに対応していません。";
     case "denied":
       return "カメラの使用が許可されていません。ブラウザの設定でカメラを許可してください。";
     case "notfound":

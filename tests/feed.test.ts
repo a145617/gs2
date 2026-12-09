@@ -4,7 +4,7 @@ import { createThemePost, getPost } from "@/server/services/posts";
 import { seedThemePool } from "@/server/services/themes";
 import { follow, likePost } from "@/server/services/social";
 import { mute } from "@/server/services/moderation";
-import { buildFeedOrder, buildPreference, getFeedPage, popularity, preferenceScore } from "@/server/services/feed";
+import { buildFeedOrder, buildPreference, getFeedPage, listFollowingToday, popularity, preferenceScore } from "@/server/services/feed";
 import { recordViews } from "@/server/services/views";
 import { resetDb } from "./support/db";
 import { makeImage, makeUser } from "./support/factories";
@@ -44,6 +44,29 @@ describe("フィード（仕様: 上部にフォローユーザーの投稿、�
     expect(ids).not.toContain(m.id);
     expect(page.items.map((p) => p.title)).not.toContain("自分");
     expect(page.total).toBe(4);
+  });
+
+  it("ホームの上には、フォロー中の人を、今日のお題に投稿した人から並べる（ミュートした人は出ない）", async () => {
+    const viewer = await makeUser("見る人");
+    const [quiet, early, late, muted] = [await makeUser("まだの人"), await makeUser("先に投稿"), await makeUser("後に投稿"), await makeUser("ミュート")];
+    await makeUser("フォローしていない人").then((u) => post(u, "関係ない投稿"));
+    for (const [i, u] of [early, late, muted, quiet].entries()) await follow(viewer.viewer, u.id, later(i));
+    await mute(viewer.viewer, muted.id);
+    await post(quiet, "昨日の投稿", "", later(-24 * 60));
+    await post(early, "朝の1枚", "", later(1));
+    const newest = await post(late, "2枚目", "", later(5));
+    await post(late, "1枚目", "", later(3));
+    const second = await post(early, "昼の1枚", "", later(2));
+    await post(muted, "ミュートした人の投稿", "", later(6));
+
+    const list = await listFollowingToday(viewer.viewer, later(10));
+    expect(list.map((u) => [u.id, u.todayPostId])).toEqual([
+      [late.id, newest.id],
+      [early.id, second.id],
+      [quiet.id, null],
+    ]);
+    expect(list[0]).toMatchObject({ handle: late.handle, displayName: late.displayName, avatarUrl: null });
+    expect(await listFollowingToday(quiet.viewer, later(10))).toEqual([]);
   });
 
   it("同じ種なら同じ順番で、ページ送りしても重複しない。種が変わると順番も変わる", async () => {

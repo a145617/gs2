@@ -3,9 +3,11 @@
 import { forwardRef, useId } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import clsx from "clsx";
+import { ChevronDown } from "lucide-react";
 
+// 文字は16px以上にする（iPhone の Safari は、小さい文字の入力欄を選ぶと画面を拡大してしまうため）
 const inputBase =
-  "neu-inset neu-sm w-full rounded-[14px] bg-transparent px-4 text-[15px] text-ink placeholder:text-ink-3 outline-none focus-visible:outline-2 focus-visible:outline-accent";
+  "neu-inset neu-sm w-full px-3.5 text-base text-ink placeholder:text-ink-3/75 outline-none focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-accent disabled:text-ink-3";
 
 type FieldWrapProps = {
   label?: ReactNode;
@@ -20,7 +22,7 @@ function FieldWrap({ label, hint, error, id, children, counter }: FieldWrapProps
   return (
     <div className="flex flex-col gap-1.5">
       {(label || counter) && (
-        <div className="flex items-baseline justify-between px-1">
+        <div className="flex items-baseline justify-between">
           {label ? (
             <label htmlFor={id} className="text-[13px] font-bold text-ink-2">
               {label}
@@ -28,16 +30,16 @@ function FieldWrap({ label, hint, error, id, children, counter }: FieldWrapProps
           ) : (
             <span />
           )}
-          {counter && <span className="text-xs text-ink-3">{counter}</span>}
+          {counter && <span className="text-xs text-ink-3 tabular-nums">{counter}</span>}
         </div>
       )}
       {children}
       {error ? (
-        <p id={`${id}-error`} role="alert" className="px-1 text-[13px] text-danger">
+        <p id={`${id}-error`} role="alert" className="text-[13px] text-danger">
           {error}
         </p>
       ) : hint ? (
-        <p id={`${id}-hint`} className="px-1 text-xs text-ink-3">
+        <p id={`${id}-hint`} className="text-xs text-ink-3">
           {hint}
         </p>
       ) : null}
@@ -110,9 +112,12 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
   const fid = id ?? auto;
   return (
     <FieldWrap label={label} hint={hint} error={error} id={fid}>
-      <select ref={ref} id={fid} className={clsx(inputBase, "h-12 appearance-none", className)} {...rest}>
-        {children}
-      </select>
+      <div className="relative">
+        <select ref={ref} id={fid} className={clsx(inputBase, "h-12 appearance-none pr-10", className)} {...rest}>
+          {children}
+        </select>
+        <ChevronDown size={18} aria-hidden="true" className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-ink-3" />
+      </div>
     </FieldWrap>
   );
 });

@@ -67,7 +67,7 @@ function AdminAuditContent() {
       ) : (
         <ul className="flex flex-col gap-2" data-testid="admin-audit">
           {list.items.map((l) => (
-            <li key={l.id} className="neu neu-sm rounded-[16px] px-4 py-3" data-testid="audit-row">
+            <li key={l.id} className="neu neu-sm px-4 py-3" data-testid="audit-row">
               <p className="flex items-baseline justify-between gap-2">
                 <span className="text-sm font-bold text-ink">{ACTION_LABEL[l.action] ?? l.action}</span>
                 <span className="shrink-0 text-xs text-ink-3">{formatJstDateTime(l.createdAt)}</span>

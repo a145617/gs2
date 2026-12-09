@@ -3,75 +3,73 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import clsx from "clsx";
-import { Camera, Compass, House, Palette, UserRound } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { CameraIcon, HomeIcon, ProfileIcon } from "@/components/ui/icons";
 
-type Item = { href: string; label: string; icon: LucideIcon; match: (p: string) => boolean };
+type Tab = "/" | "/camera" | "/me";
 
-const ITEMS: Item[] = [
-  { href: "/", label: "ホーム", icon: House, match: (p) => p === "/" },
-  { href: "/explore", label: "さがす", icon: Compass, match: (p) => p.startsWith("/explore") || p.startsWith("/tags") || p.startsWith("/themes") },
-  { href: "/camera", label: "撮る", icon: Camera, match: (p) => p.startsWith("/camera") },
-  { href: "/event", label: "イベント", icon: Palette, match: (p) => p.startsWith("/event") },
-  { href: "/me", label: "マイページ", icon: UserRound, match: (p) => p === "/me" || p.startsWith("/settings") || p.startsWith("/bookmarks") },
+const ITEMS: { href: Tab; label: string; icon: typeof HomeIcon }[] = [
+  { href: "/", label: "ホーム", icon: HomeIcon },
+  { href: "/camera", label: "撮る", icon: CameraIcon },
+  { href: "/me", label: "マイページ", icon: ProfileIcon },
 ];
 
-type TabBarProps = { meHref?: string; eventActive?: boolean };
-
-/** 画面下のすりガラスのタブバー（現在のページを強調表示する） */
-export function TabBar(props: TabBarProps) {
-  const pathname = usePathname() ?? "/";
-  return <TabBarView {...props} pathname={pathname} />;
+/** 開いているページが、どのタブの中にあるか */
+function tabOf(pathname: string): Tab | null {
+  const under = (...paths: string[]) => paths.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  if (under("/camera", "/event/camera")) return "/camera";
+  if (under("/me", "/settings", "/bookmarks")) return "/me";
+  if (!pathname || under("/admin", "/debug", "/design")) return null;
+  return "/";
 }
 
-/** タブバーの見た目。中央の「撮る」だけ浮き出たボタンにする */
-export function TabBarView({ meHref = "/me", eventActive = false, pathname }: TabBarProps & { pathname: string }) {
+type Props = {
+  /** 今日のお題にまだ投稿していないとき、「撮る」に合図の印を付ける */
+  cue?: boolean;
+};
+
+/** 画面下に浮かぶタブバー */
+export function TabBar(props: Props) {
+  return <TabBarView {...props} pathname={usePathname() ?? ""} />;
+}
+
+export function TabBarView({ cue = false, pathname }: Props & { pathname: string }) {
+  const current = tabOf(pathname);
   return (
     <nav
       aria-label="メインメニュー"
-      className="fixed inset-x-0 bottom-0 z-40 flex justify-center px-3"
-      style={{ paddingBottom: "calc(var(--safe-bottom) + 10px)" }}
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-2.5"
+      style={{ paddingBottom: "var(--tabbar-gap)" }}
     >
-      <ul className="glass glass-sheen flex h-[64px] w-full max-w-md items-center justify-between rounded-[26px] px-2">
-        {ITEMS.map((item) => {
-          const href = item.href === "/me" ? meHref : item.href;
-          const active = item.match(pathname) || (item.href === "/me" && pathname === meHref);
-          const Icon = item.icon;
-          if (item.href === "/camera") {
-            return (
-              <li key={item.href} className="flex flex-1 justify-center">
-                <Link
-                  href={href}
-                  aria-label={item.label}
-                  aria-current={active ? "page" : undefined}
-                  className="neu-accent neu-press -mt-9 flex h-[62px] w-[62px] items-center justify-center rounded-full ring-4 ring-[var(--bg)]"
-                >
-                  <Icon size={26} strokeWidth={2.2} />
-                </Link>
-              </li>
-            );
-          }
+      <ul
+        className="pointer-events-auto flex w-full max-w-[420px] items-stretch rounded-full border-[6px] border-beige bg-white/85 px-3 shadow-[0_8px_24px_rgba(64,46,46,.12)] backdrop-blur-xl backdrop-saturate-150"
+        style={{ height: "var(--tabbar-h)" }}
+      >
+        {ITEMS.map(({ href, label, icon: Icon }) => {
+          const active = href === current;
+          const notice = href === "/camera" && cue && !active;
           return (
-            <li key={item.href} className="flex flex-1 justify-center">
+            <li key={href} className="flex flex-1">
               <Link
                 href={href}
-                aria-current={active ? "page" : undefined}
+                aria-label={notice ? `${label}（今日のお題にまだ投稿していません）` : label}
+                aria-current={pathname === href ? "page" : active ? "true" : undefined}
+                onClick={(e) => {
+                  // 開いているタブをもう一度押したら、いちばん上に戻る
+                  if (pathname !== href) return;
+                  e.preventDefault();
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
                 className={clsx(
-                  "relative flex flex-col items-center gap-0.5 rounded-2xl px-2 py-1.5 text-[10px] font-medium transition-colors",
-                  active ? "text-accent" : "text-ink-3",
+                  "relative flex flex-1 items-center justify-center rounded-full transition-[color,transform] active:scale-95",
+                  active ? "text-accent" : "text-beige",
                 )}
               >
-                <span
-                  className={clsx(
-                    "flex h-8 w-11 items-center justify-center rounded-xl transition-[box-shadow]",
-                    active && "neu-inset neu-sm",
-                  )}
-                >
-                  <Icon size={21} strokeWidth={active ? 2.3 : 1.9} />
-                </span>
-                {item.label}
-                {item.href === "/event" && eventActive && (
-                  <span className="absolute top-1 right-2 h-2 w-2 rounded-full bg-accent" aria-label="開催中" />
+                <Icon size={46} />
+                {notice && (
+                  <span
+                    className="absolute top-1/2 left-1/2 h-3 w-3 translate-x-[14px] -translate-y-[24px] rounded-full bg-cue ring-[3px] ring-white"
+                    data-testid="camera-cue"
+                  />
                 )}
               </Link>
             </li>

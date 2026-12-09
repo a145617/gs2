@@ -38,13 +38,13 @@ export function MutedUsers() {
           items.map((u) => (
             <div key={u.id} className="flex items-center gap-3">
               <Link href={`/u/${u.handle}`} className="flex min-w-0 flex-1 items-center gap-3">
-                <Avatar src={u.avatarUrl} name={u.displayName} size={36} />
+                <Avatar src={u.avatarUrl} name={u.displayName} size={44} ring="beige" />
                 <span className="flex min-w-0 flex-col">
-                  <span className="truncate text-sm font-bold text-ink">{u.displayName}</span>
+                  <span className="font-display truncate font-bold text-ink">{u.displayName}</span>
                   <span className="truncate text-xs text-ink-3">@{u.handle}</span>
                 </span>
               </Link>
-              <Button size="sm" icon={<Volume2 size={14} />} onClick={() => unmute(u.handle, u.displayName)}>
+              <Button size="sm" icon={<Volume2 size={16} />} onClick={() => unmute(u.handle, u.displayName)}>
                 解除
               </Button>
             </div>

@@ -46,7 +46,7 @@ function AdminNav() {
 function AdminNavView({ pathname }: { pathname: string }) {
   const { data: stats } = useSWR<AdminStats>("/api/admin/stats", { refreshInterval: 60_000 });
   return (
-    <nav aria-label="管理メニュー" className="-mx-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none]">
+    <nav aria-label="管理メニュー" className="no-scrollbar -mx-[21px] overflow-x-auto px-[21px] py-1.5">
       <ul className="flex w-max gap-2">
         {ITEMS.map((item) => {
           const active = item.href === "/admin" ? pathname === "/admin" : pathname.startsWith(item.href);
@@ -58,8 +58,8 @@ function AdminNavView({ pathname }: { pathname: string }) {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={clsx(
-                  "relative flex h-10 items-center gap-1.5 rounded-full px-4 text-sm font-medium whitespace-nowrap",
-                  active ? "neu-inset neu-sm text-accent" : "neu neu-sm neu-convex neu-press text-ink-2",
+                  "relative flex h-10 items-center gap-1.5 rounded-full px-4 text-sm font-bold whitespace-nowrap",
+                  active ? "neu-accent neu-sm" : "neu neu-sm neu-press text-ink-2",
                 )}
               >
                 <Icon size={16} />

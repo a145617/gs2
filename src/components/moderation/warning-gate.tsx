@@ -38,7 +38,7 @@ export function WarningGate() {
     <Sheet open={!!w} onClose={() => {}} dismissible={false} title="管理者からの警告">
       {w && (
         <div className="flex flex-col gap-4" data-testid="warning-gate">
-          <div className="flex items-start gap-3 rounded-[18px] bg-[color-mix(in_oklab,var(--warn)_14%,transparent)] p-4">
+          <div className="flex items-start gap-3 rounded-frame bg-[color-mix(in_oklab,var(--warn)_12%,var(--paper))] p-4">
             <TriangleExclamationPoint size={22} className="mt-0.5 shrink-0 text-warn" />
             <p className="text-[15px] leading-relaxed whitespace-pre-wrap text-ink" data-testid="warning-message">
               {w.message}
@@ -46,7 +46,7 @@ export function WarningGate() {
           </div>
           <p className="text-xs text-ink-3">{formatJstDateTime(w.createdAt, true)}</p>
           <p className="text-sm leading-relaxed text-ink-2">
-            ひとこまを安心して楽しめる場所にするため、ガイドラインを守ってご利用ください。
+            FRAME を安心して楽しめる場所にするため、ガイドラインを守ってご利用ください。
             違反が続く場合は、アカウントを削除することがあります。
           </p>
           {items.length > 1 && <p className="text-xs text-ink-3">ほかに {items.length - 1} 件の警告があります。</p>}

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { and, desc, eq, inArray, lt, ne, notInArray, or, sql, type SQL } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, lt, ne, notInArray, or, sql, type SQL } from "drizzle-orm";
 import { db } from "../db/client";
 import { bookmarks, eventCells, events, hashtags, likes, mutes, postHashtags, posts, themes, users, type PostRow } from "../db/schema";
 import { conflict, forbidden, notFound, tooMany, badRequest } from "../http/respond";
@@ -325,7 +325,7 @@ export async function insertPost(
           width: processed.width,
           height: processed.height,
           placeholder: processed.placeholder,
-          tile: input.kind === "event" ? processed.tile : null,
+          tile: processed.tile,
           colors: processed.colors,
           meta: input.meta,
           searchText: buildSearchText(input.title, input.caption, tags),
@@ -415,6 +415,16 @@ export async function deletePost(viewer: ViewerCtx, id: string, opts: { asAdmin?
   }
   const [deleted] = await db.transaction(async (tx) => {
     await detachTags(tx, id);
+    // 完成していないモザイクアートの写真なら、そのマスを空けて、もう一度埋められるようにする
+    await tx
+      .update(eventCells)
+      .set({ postId: null, userId: null, coverage: null, filledAt: null })
+      .where(
+        and(
+          eq(eventCells.postId, id),
+          inArray(eventCells.eventId, tx.select({ id: events.id }).from(events).where(isNull(events.completedAt))),
+        ),
+      );
     return tx.update(posts).set({ status: "deleted", updatedAt: new Date() }).where(eq(posts.id, id)).returning();
   });
   await deletePostImages(row.imageKey);

@@ -1,21 +1,18 @@
-import { randomBytes } from "node:crypto";
 import { and, asc, count, desc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import { db } from "../db/client";
 import { eventCells, eventParticipants, posts, themePool, users, type UserRow } from "../db/schema";
 import { badRequest, HttpError } from "../http/respond";
 import { getClockOffsetMs, setClockOffsetMs } from "../clock";
-import { processPostImage, type ProcessedPostImage } from "../images";
+import { mosaicTileWidth, processPostImage, type ProcessedPostImage } from "../images";
 import { mediaUrl } from "../storage";
-import { randomId } from "../auth/tokens";
 import { avatarPhoto, loadDemoPhoto, photoForColor, pickDemoPhotos, requireDemoPhoto } from "../debug/demo-photos";
 import { purgeUserContent } from "./admin";
 import {
   completeIfFilled,
-  ensureAutoEvent,
   findCurrentEvent,
-  getAutoSchedule,
+  getDailySchedule,
   getEventRow,
-  setAutoSchedule,
+  startDailyEvent,
   toEventDTO,
 } from "./events";
 import { createReport } from "./moderation";
@@ -115,15 +112,19 @@ export async function listTestUsers(): Promise<UserRow[]> {
     .orderBy(asc(users.createdAt));
 }
 
+/** テスト用のアカウントを作る（その名前をほかの人が使っていれば、「テスト・ハル（2）」のように番号を付ける） */
+async function createTestAccount(displayName: string, role: "user" | "admin"): Promise<UserRow> {
+  for (let k = 1; ; k++) {
+    try {
+      return await createUser({ displayName: k === 1 ? displayName : `${displayName}（${k}）`, role, isTestUser: true });
+    } catch (e) {
+      if (!(e instanceof HttpError && e.code === "name_taken") || k >= 20) throw e;
+    }
+  }
+}
+
 async function makeTestUser(displayName: string, seed: number, role: "user" | "admin" = "user") {
-  const u = await createUser({
-    email: `debug-${randomId(10).toLowerCase()}@hitokoma.test`,
-    // テスト用ユーザーには「切り替え」でだけ入れる（パスワードは誰にも分からない値にする）
-    password: randomBytes(24).toString("base64url"),
-    displayName,
-    role,
-    isTestUser: true,
-  });
+  const u = await createTestAccount(displayName, role);
   const image = await loadDemoPhoto(avatarPhoto(seed));
   return image ? setAvatar(u.id, image) : u;
 }
@@ -313,7 +314,7 @@ export async function fillEventCells(eventId: string | null, countOrAll: number 
     const photo = photoForColor(color.hex);
     let processed = images.get(photo.id);
     if (!processed) {
-      processed = await processPostImage(await requireDemoPhoto(photo));
+      processed = await processPostImage(await requireDemoPhoto(photo), { tileWidth: mosaicTileWidth(ev.gridW) });
       images.set(photo.id, processed);
     }
     const coverage = colorCoverage(processed.analysis.data, 3, color.hex, ev.deltaE);
@@ -352,16 +353,10 @@ export async function fillEventCells(eventId: string | null, countOrAll: number 
   return { eventId: ev.id, filled, remaining, completed };
 }
 
-/** 「1週間に1度程度の不定期開催」を今すぐ発生させる（開催中のイベントが無いときだけ始まる） */
-export async function triggerAutoEvent(at: Date) {
-  if (await findCurrentEvent(at)) {
-    throw badRequest("開催中のイベントがあるため、自動開催は始まりません。先にイベントを終了してください");
-  }
-  await setAutoSchedule({ enabled: true, nextAutoAt: new Date(at.getTime() - 1000) });
-  await ensureAutoEvent(at);
-  const ev = await findCurrentEvent(at);
-  if (!ev) throw badRequest("自動開催を始められませんでした");
-  return ev;
+/** 毎朝5時に始まるモザイクアートを、次の朝を待たずに新しい絵で始める（開催中のイベントが無いときだけ） */
+export async function triggerDailyEvent(at: Date) {
+  if (await findCurrentEvent(at)) throw badRequest("開催中のイベントがあります。先に終了してください");
+  return startDailyEvent(at);
 }
 
 // ------------------------------------------------------------------ 通報
@@ -390,11 +385,11 @@ export async function sendTestReports(viewer: ViewerCtx, input: { postId?: strin
 
 // ------------------------------------------------------------------ 状態
 export async function getDebugStatus(viewer: { id: string; impersonatorId: string | null }, at: Date) {
-  const [offsetMs, theme, event, auto, testUsers] = await Promise.all([
+  const [offsetMs, theme, event, daily, testUsers] = await Promise.all([
     getClockOffsetMs(),
     getCurrentTheme(at),
     findCurrentEvent(at),
-    getAutoSchedule(),
+    getDailySchedule(at),
     listTestUsers(),
   ]);
   const ids = testUsers.map((u) => u.id);
@@ -411,7 +406,7 @@ export async function getDebugStatus(viewer: { id: string; impersonatorId: strin
     theme: toThemeDTO(theme, at),
     nextChangeAt: (await getNextChangeAt(theme, at)).toISOString(),
     event: event ? await toEventDTO(event, at) : null,
-    eventAuto: auto,
+    daily,
     testUsers: testUsers.map((u) => ({
       id: u.id,
       handle: u.handle,

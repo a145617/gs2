@@ -20,7 +20,7 @@ export function Segmented<T extends string>({
   ariaLabel: string;
 }) {
   return (
-    <div role="tablist" aria-label={ariaLabel} className={clsx("neu-inset neu-sm flex gap-1 rounded-[16px] p-1", className)}>
+    <div role="tablist" aria-label={ariaLabel} className={clsx("neu-inset neu-sm flex gap-1 rounded-full p-1", className)}>
       {options.map((o) => {
         const active = o.value === value;
         return (
@@ -31,8 +31,8 @@ export function Segmented<T extends string>({
             aria-selected={active}
             onClick={() => onChange(o.value)}
             className={clsx(
-              "h-9 flex-1 rounded-[12px] px-3 text-sm font-medium transition-[box-shadow,color]",
-              active ? "neu neu-sm neu-convex text-accent" : "text-ink-3",
+              "h-9 flex-1 rounded-full px-3 text-sm font-bold transition-[box-shadow,color]",
+              active ? "neu-accent neu-sm" : "text-ink-3",
             )}
           >
             {o.label}

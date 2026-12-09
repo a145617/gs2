@@ -7,7 +7,7 @@ import { now } from "@/server/clock";
 import { setSetting, SETTING_KEYS } from "@/server/settings";
 import { createThemePost } from "@/server/services/posts";
 import { getCurrentTheme, seedThemePool } from "@/server/services/themes";
-import { createEvent, findCurrentEvent, getEventDetail } from "@/server/services/events";
+import { createEvent, endEventNow, findCurrentEvent, getEventDetail } from "@/server/services/events";
 import {
   endCurrentTheme,
   ensureTestAdmin,
@@ -19,7 +19,7 @@ import {
   sendTestReports,
   shiftClock,
   startDebugTheme,
-  triggerAutoEvent,
+  triggerDailyEvent,
 } from "@/server/services/debug";
 import { runSelfTests } from "@/server/services/selftest";
 import { photosNearColor } from "@/server/debug/demo-photos";
@@ -143,12 +143,18 @@ describe("デバッグモード（仕様: 任意のタイミング・内容で�
     await expect(fillEventCells(null, 1, new Date(at.getTime() + 2 * HOUR))).rejects.toMatchObject({ status: 400 });
   });
 
-  it("不定期の自動開催を今すぐ発生させられる（開催中のイベントがあるときは始まらない）", async () => {
+  it("毎日のモザイクアートを、次の朝5時を待たずに新しい絵で始められる（開催中のイベントがあるときは始まらない）", async () => {
     const at = await now();
-    const ev = await triggerAutoEvent(at);
+    const ev = await triggerDailyEvent(at);
     expect(ev.source).toBe("auto");
     expect((await findCurrentEvent(at))?.id).toBe(ev.id);
-    await expect(triggerAutoEvent(at)).rejects.toMatchObject({ status: 400 });
+    await expect(triggerDailyEvent(at)).rejects.toMatchObject({ status: 400 });
+    // 終わらせたあとなら、同じ日にもう一度始められる
+    const later = new Date(at.getTime() + 1000);
+    await endEventNow(ev.id, later);
+    const again = await triggerDailyEvent(later);
+    expect(again.id).not.toBe(ev.id);
+    expect((await findCurrentEvent(later))?.id).toBe(again.id);
   });
 
   it("テスト用ユーザーから通報を送ると、件数に応じて自動で非表示になる", async () => {

@@ -1,7 +1,7 @@
-// ひとこま Service Worker
+// FRAME Service Worker
 // - ページ遷移: ネットワーク優先。オフライン時は /offline を表示
 // - Next.js の静的ファイル・投稿画像（/media）: キャッシュ優先（内容が変わらないURLのため）
-const VERSION = "v1";
+const VERSION = "v2";
 const STATIC_CACHE = `hk-static-${VERSION}`;
 const MEDIA_CACHE = `hk-media-${VERSION}`;
 const OFFLINE_URL = "/offline";

@@ -33,7 +33,7 @@ function AdminCommentsContent() {
               <button
                 type="button"
                 onClick={() => setSelected({ id: c.id, postId: c.postId, body: c.body, status: c.status, author: c.author })}
-                className="neu neu-sm neu-press flex w-full flex-col gap-1 rounded-[18px] px-4 py-3 text-left"
+                className="neu neu-sm neu-press flex w-full flex-col gap-1 px-4 py-3 text-left"
                 data-testid="admin-comment-row"
               >
                 <span className="flex items-center gap-2 text-xs text-ink-3">

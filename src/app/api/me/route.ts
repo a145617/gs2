@@ -2,10 +2,9 @@ import type { NextRequest } from "next/server";
 import { route, json, readJson, badRequest } from "@/server/http/respond";
 import { assertSameOrigin } from "@/server/http/csrf";
 import { clearSessionCookie, getViewer, requireViewer } from "@/server/http/viewer";
-import { verifyPassword } from "@/server/auth/password";
 import { SESSION_COOKIE } from "@/server/auth/session";
 import { deleteAccount, getUserById, toMe, updateProfile } from "@/server/services/users";
-import { accountDeleteSchema, profileUpdateSchema } from "@/lib/validation";
+import { accountDeleteSchema, nameKey, profileUpdateSchema } from "@/lib/validation";
 import { env } from "@/server/env";
 import { now } from "@/server/clock";
 import { unreadCount } from "@/server/services/notifications";
@@ -42,13 +41,13 @@ export const PATCH = route(async (req: NextRequest) => {
   return json({ user: toMe(user) });
 });
 
-/** 退会（本人によるアカウント削除） */
+/** 退会（本人によるアカウント削除）。まちがえて押していないことを、自分のユーザー名の入力で確かめる */
 export const DELETE = route(async (req: NextRequest) => {
   assertSameOrigin(req);
   const viewer = await requireViewer(req);
-  const { password } = accountDeleteSchema.parse(await readJson(req));
-  if (!(await verifyPassword(password, viewer.passwordHash))) {
-    throw badRequest("パスワードが違います", { fields: { password: "パスワードが違います" } });
+  const { confirmName } = accountDeleteSchema.parse(await readJson(req));
+  if (nameKey(confirmName) !== nameKey(viewer.displayName)) {
+    throw badRequest("ユーザー名が一致しません", { fields: { confirmName: "ユーザー名が一致しません" } });
   }
   await deleteAccount(viewer.id);
   const res = json({ ok: true });

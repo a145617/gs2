@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { Shippori_Mincho, Zen_Kaku_Gothic_New } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/providers";
-import { BootScript } from "@/components/shell/boot-script";
 
 const zen = Zen_Kaku_Gothic_New({
   weight: ["400", "500", "700"],
@@ -12,6 +11,7 @@ const zen = Zen_Kaku_Gothic_New({
   preload: false,
 });
 
+// 見出し・お題・名前に使う明朝体
 const mincho = Shippori_Mincho({
   weight: ["500", "700"],
   subsets: ["latin"],
@@ -21,10 +21,11 @@ const mincho = Shippori_Mincho({
 });
 
 export const metadata: Metadata = {
-  title: { default: "ひとこま", template: "%s | ひとこま" },
-  description: "毎朝5時に届く抽象的なお題に沿って、日常のひとこまを撮って共有する写真SNS",
-  applicationName: "ひとこま",
-  appleWebApp: { capable: true, title: "ひとこま", statusBarStyle: "default" },
+  title: { default: "FRAME", template: "%s | FRAME" },
+  description: "毎朝5時に届く抽象的なお題に沿って写真を撮り、日常の中の芸術を分かち合う写真SNS",
+  applicationName: "FRAME",
+  // ホーム画面から開いたときは、上の帯の色が時計や電波の表示の後ろまで続くようにする
+  appleWebApp: { capable: true, title: "FRAME", statusBarStyle: "black-translucent" },
   formatDetection: { telephone: false },
   icons: {
     icon: [
@@ -39,24 +40,15 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#e6e9ef" },
-    { media: "(prefers-color-scheme: dark)", color: "#23272f" },
-  ],
+  themeColor: "#0f766e",
+  // ライトモードのみ（ブラウザの自動ダーク化も受けない）
+  colorScheme: "only light",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ja" className={`${zen.variable} ${mincho.variable}`} suppressHydrationWarning>
-      <head>
-        <BootScript />
-      </head>
+    <html lang="ja" className={`${zen.variable} ${mincho.variable}`}>
       <body>
-        <div className="ambient" aria-hidden="true">
-          <span />
-          <span />
-          <span />
-        </div>
         <Providers>{children}</Providers>
       </body>
     </html>
