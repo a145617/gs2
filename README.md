@@ -165,6 +165,11 @@ npm test          # 単体・統合テスト（vitest、テスト用DBを使う�
 npm run test:e2e  # ブラウザでのE2Eテスト（Playwright）
 ```
 
+vitest は `npm test`（監視するときは `npm run test:watch`）で起動してください。Windows では、ドライブ文字が小文字のフォルダ
+（`c:\…`。VS Code のターミナルはこの形で開くことが多い）から vitest を起動すると、vitest が二重に読み込まれてすべてのテストが
+「reading 'config'」で失敗します。`npm test` は `scripts/vitest.mjs` がドライブ文字を大文字にそろえて起動するので起きません。
+`npx vitest` を直接実行してこの状態になったときは、直し方を表示して止まります。
+
 E2Eテストは、スマートフォンを想定した3種類（Android の Chrome = Pixel 7、iPhone の Safari = iPhone 15 の WebKit、Firefox）で
 同じテストを実行します。Windows 版の WebKit にはカメラの機能がないため、iPhone ではカメラを使う3件のテストを省略しています。
 
