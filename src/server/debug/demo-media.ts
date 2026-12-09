@@ -1,5 +1,5 @@
 import { BUNDLED_PREFIX } from "../storage";
-import { prepareBundledImage, processAvatar, renderPostVariant, type BundledPostImage } from "../images";
+import { prepareBundledImage, processAvatar, renderPostVariant, type BundledPostImage, type TileOptions } from "../images";
 import { demoPhotoById, loadDemoPhoto, requireDemoPhoto, type DemoPhoto } from "./demo-photos";
 
 // =============================================================================
@@ -16,7 +16,7 @@ export const demoPostKey = (photo: Pick<DemoPhoto, "id">) => `${BUNDLED_PREFIX}$
 export const demoAvatarKey = (photo: Pick<DemoPhoto, "id">) => `${BUNDLED_PREFIX}${photo.id}/avatar.webp`;
 
 /** 同梱の写真を、投稿の画像として使う準備をする（色の特徴量・マスの画像などを作る。アップロードはしない） */
-export async function prepareDemoPostImage(photo: DemoPhoto, opts: { tileWidth?: number } = {}): Promise<BundledPostImage> {
+export async function prepareDemoPostImage(photo: DemoPhoto, opts: TileOptions = {}): Promise<BundledPostImage> {
   return prepareBundledImage(await requireDemoPhoto(photo), demoPostKey(photo), opts);
 }
 

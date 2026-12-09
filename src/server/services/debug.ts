@@ -5,7 +5,7 @@ import { badRequest, HttpError } from "../http/respond";
 import { getClockOffsetMs, setClockOffsetMs } from "../clock";
 import { mosaicTileWidth, type BundledPostImage } from "../images";
 import { mediaUrl } from "../storage";
-import { avatarPhoto, photoForColor, pickDemoPhotos } from "../debug/demo-photos";
+import { avatarPhoto, PHOTOS_PER_COLOR, photosWithColor, pickDemoPhotos, type DemoPhoto } from "../debug/demo-photos";
 import { demoAvatarKey, prepareDemoPostImage } from "../debug/demo-media";
 import { purgeUserContent } from "./admin";
 import {
@@ -287,6 +287,9 @@ export async function purgeTestData(): Promise<{ users: number; posts: number }>
 }
 
 // ------------------------------------------------------------------ イベント
+/** マスを埋めるときに、1色に使う写真の数（多いほど絵がにぎやかになるが、写真の処理に時間がかかる） */
+const FILL_PHOTOS_PER_COLOR = 12;
+
 /**
  * 開催中のイベントの空いているマスを、テスト用ユーザーの写真で埋める（count 個、または全部）。
  * 全部埋まればイベントが完成し、参加者にお知らせが届く。
@@ -303,7 +306,15 @@ export async function fillEventCells(eventId: string | null, countOrAll: number 
   const limit = countOrAll === "all" ? 600 : Math.max(1, Math.min(600, countOrAll));
   const targets = empty.slice(0, limit);
   const people = targets.length > 0 ? await ensureTestUsers(Math.min(8, Math.max(3, ev.palette.length))) : [];
-  // 同じ写真の処理（マスの画像・色の特徴量）は1回だけ行う。写真は保存先にアップロードせず、同梱の写真をそのまま配信する
+  // 色ごとに、その色がたくさん写っている写真を選んでおき（見た目にその色と分かる写真から、1色につき最大12枚）、
+  // マスごとに順に使う。写真の色は変えず、マスの画像はその色が多く写っている所を切り抜く
+  const photosByColor = new Map<number, DemoPhoto[]>();
+  for (const c of new Set(targets.map((t) => t.c))) {
+    const list = await photosWithColor(ev.palette[c].hex, { deltaE: ev.deltaE, threshold: ev.threshold });
+    photosByColor.set(c, shuffle(list.slice(0, PHOTOS_PER_COLOR)).slice(0, FILL_PHOTOS_PER_COLOR));
+  }
+  const used = new Map<number, number>();
+  // 同じ写真の処理（マスの画像・色の特徴量）は色ごとに1回だけ行う。写真は保存先にアップロードせず、同梱の写真をそのまま配信する
   const images = new Map<string, BundledPostImage>();
   let filled = 0;
   for (const [k, cell] of targets.entries()) {
@@ -313,11 +324,15 @@ export async function fillEventCells(eventId: string | null, countOrAll: number 
       .insert(eventParticipants)
       .values({ eventId: ev.id, userId: p.id, colorIndex: cell.c })
       .onConflictDoUpdate({ target: [eventParticipants.eventId, eventParticipants.userId], set: { colorIndex: cell.c } });
-    const photo = photoForColor(color.hex);
-    let processed = images.get(photo.id);
+    const choices = photosByColor.get(cell.c)!;
+    const n = used.get(cell.c) ?? 0;
+    used.set(cell.c, n + 1);
+    const photo = choices[n % choices.length];
+    const cacheKey = `${photo.id}:${cell.c}`;
+    let processed = images.get(cacheKey);
     if (!processed) {
-      processed = await prepareDemoPostImage(photo, { tileWidth: mosaicTileWidth(ev.gridW) });
-      images.set(photo.id, processed);
+      processed = await prepareDemoPostImage(photo, { tileWidth: mosaicTileWidth(ev.gridW), tileColor: { hex: color.hex, deltaE: ev.deltaE } });
+      images.set(cacheKey, processed);
     }
     const coverage = colorCoverage(processed.analysis.data, 3, color.hex, ev.deltaE);
     const row = await insertPost(

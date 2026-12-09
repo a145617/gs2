@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from "react";
 import { Maximize2, Minus, Plus } from "lucide-react";
-import { CELL_ASPECT } from "@/lib/pixel-art";
+import { CELL_ASPECT, PRESET_SIZE } from "@/lib/pixel-art";
 import type { EventCellDTO, EventDTO } from "@/lib/types";
 
 /** まだ埋まっていないマスの色（globals.css の --blank と同じ） */
@@ -28,7 +28,8 @@ function span(i: number, count: number, length: number, gapRatio: number): [numb
 
 /**
  * モザイクアート（台紙に縦長のマスを並べた絵）。下の帯に、絵の題と進み具合を出す。
- * 埋まったマスは写真（担当の色に染めて表示）、まだのマスは灰色にし、自分の担当のマスには色の点を付ける。
+ * 埋まったマスは写真（色は変えずにそのまま。マスの画像は、担当の色が多く写っている所を切り抜いてある）、
+ * まだのマスは灰色にし、自分の担当のマスには色の点を付ける。
  */
 export function Mosaic({
   event,
@@ -98,13 +99,6 @@ export function Mosaic({
           // マスの縦横比に合わせて、中央を切り抜く
           const s = Math.min(img.naturalWidth / cw, img.naturalHeight / ch);
           ctx.drawImage(img, (img.naturalWidth - cw * s) / 2, (img.naturalHeight - ch * s) / 2, cw * s, ch * s, x, y, cw, ch);
-          // 写真の明るさを残したまま、担当の色に染める
-          ctx.globalCompositeOperation = "color";
-          ctx.globalAlpha = 0.72;
-          ctx.fillStyle = hex;
-          ctx.fillRect(x, y, cw, ch);
-          ctx.globalCompositeOperation = "source-over";
-          ctx.globalAlpha = 1;
           continue;
         }
         // 写真を読み込み中、または完成したあとで写真が消されたマスは、担当の色で塗る
@@ -238,8 +232,8 @@ function ZoomButton({ label, onClick, children }: { label: string; onClick: () =
 export function MosaicSkeleton() {
   return (
     <div className="rounded-[5px] bg-mat px-[5px] pt-[5px]" aria-hidden="true">
-      <div className="grid grid-cols-6 gap-x-[3px] gap-y-[5px]" style={{ aspectRatio: String(CELL_ASPECT) }}>
-        {Array.from({ length: 36 }, (_, i) => (
+      <div className="grid grid-cols-8 gap-x-[3px] gap-y-[5px]" style={{ aspectRatio: String(CELL_ASPECT) }}>
+        {Array.from({ length: PRESET_SIZE * PRESET_SIZE }, (_, i) => (
           <span key={i} className="bg-blank" />
         ))}
       </div>

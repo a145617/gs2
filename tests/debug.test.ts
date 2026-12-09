@@ -3,7 +3,7 @@ import { readdir } from "node:fs/promises";
 import { NextRequest } from "next/server";
 import { and, eq, inArray } from "drizzle-orm";
 import { closeDb, db } from "@/server/db/client";
-import { follows, notifications, posts, users } from "@/server/db/schema";
+import { eventCells, follows, notifications, posts, users } from "@/server/db/schema";
 import { now } from "@/server/clock";
 import { setSetting, SETTING_KEYS } from "@/server/settings";
 import { createThemePost } from "@/server/services/posts";
@@ -23,7 +23,7 @@ import {
   triggerDailyEvent,
 } from "@/server/services/debug";
 import { runSelfTests } from "@/server/services/selftest";
-import { photosNearColor } from "@/server/debug/demo-photos";
+import { photosWithColor } from "@/server/debug/demo-photos";
 import { themeDayKey } from "@/lib/time";
 import { resetDb } from "./support/db";
 import { makeImage, makeUser } from "./support/factories";
@@ -161,10 +161,12 @@ describe("デバッグモード（仕様: 任意のタイミング・内容で�
     const detail = await getEventDetail(me.viewer, ev.id, at);
     expect(detail.event.status).toBe("completed");
     expect(detail.cells.every((c) => c.postId && c.tile)).toBe(true);
-    // マスは、その色に近い Unsplash の写真で埋まる（撮影者をキャプションに表示）
+    // マスは、その色がたくさん写っている（イベントの判定に合格する）Unsplash の写真で埋まる（撮影者をキャプションに表示）
+    const filled = await db.select().from(eventCells).where(eq(eventCells.eventId, ev.id));
+    expect(filled.every((c) => (c.coverage ?? 0) >= ev.threshold)).toBe(true);
     const p = await db.query.posts.findFirst({ where: eq(posts.id, detail.cells[1].postId!) });
-    const nearRed = photosNearColor("#d64545").slice(0, 3).map((x) => x.title);
-    expect(nearRed).toContain(p?.title);
+    const reds = (await photosWithColor("#d64545")).map((x) => x.title);
+    expect(reds).toContain(p?.title);
     expect(p?.caption).toContain("「赤」の1ピクセルに");
     expect(p?.caption).toMatch(/写真: .+（Unsplash）/);
     await expect(fillEventCells(null, 1, new Date(at.getTime() + 2 * HOUR))).rejects.toMatchObject({ status: 400 });

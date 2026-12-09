@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import { existsSync, statSync } from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
-import { DEMO_PHOTOS, loadDemoPhoto, pickDemoPhotos, seededRandom, themeMatchScore } from "@/server/debug/demo-photos";
+import { DEMO_PHOTOS, loadDemoPhoto, photosWithColor, photoWithColor, pickDemoPhotos, seededRandom, themeMatchScore } from "@/server/debug/demo-photos";
+import { colorCoverage } from "@/lib/color";
+import { MOSAIC_COLORS } from "@/lib/pixel-art";
+import { analysisPixels } from "@/server/images";
 import { DEFAULT_THEME_POOL } from "@/server/seed/theme-pool";
 
 describe("デバッグ用のダミー投稿の写真（Unsplash の100枚）", () => {
@@ -67,6 +70,29 @@ describe("デバッグ用のダミー投稿の写真（Unsplash の100枚）", (
 
     // 枚数は写真の数まで
     expect(pickDemoPhotos({ title: "空" }, 500, random).photos).toHaveLength(100);
+  });
+
+  it("モザイクアートの色は、判定に合格する写真だけを、見た目にその色と分かる順に選ぶ（写真の色は加工しない）", async () => {
+    const measured = async (p: (typeof DEMO_PHOTOS)[number], hex: string) => colorCoverage((await analysisPixels((await loadDemoPhoto(p))!)).data, 3, hex, 22);
+    for (const { hex } of Object.values(MOSAIC_COLORS)) {
+      const key = hex.toLowerCase();
+      const list = await photosWithColor(hex);
+      expect(list.length, hex).toBeGreaterThan(0);
+      for (const p of list) expect(p.coverage?.[key] ?? 0, `${hex} ${p.title}`).toBeGreaterThanOrEqual(0.25);
+      for (let i = 1; i < list.length; i++) expect(list[i - 1].share?.[key] ?? 0).toBeGreaterThanOrEqual(list[i].share?.[key] ?? 0);
+      // photos.json の割合は、写真そのものを測った値と同じ（写真を差し替えたら測り直す: scripts/measure-demo-photos.ts）
+      expect(await measured(list[0], hex)).toBeCloseTo(list[0].coverage?.[key] ?? 0, 2);
+    }
+    // 合格ラインを上げると、合う写真は減る
+    expect((await photosWithColor(MOSAIC_COLORS.k.hex, { threshold: 0.9 })).length).toBeLessThan((await photosWithColor(MOSAIC_COLORS.k.hex)).length);
+  });
+
+  it("ほかの色（画像から作った絵の色など）は、代表色が近い写真をその場で測って選ぶ", async () => {
+    const list = await photosWithColor("#12131c");
+    expect(list.length).toBeGreaterThan(0);
+    for (const p of list.slice(0, 5)) expect(colorCoverage((await analysisPixels((await loadDemoPhoto(p))!)).data, 3, "#12131c", 22)).toBeGreaterThanOrEqual(0.25);
+    const one = await photoWithColor("#12131c", { random: seededRandom(1) });
+    expect(list.map((p) => p.id)).toContain(one.id);
   });
 
   it("写真のファイルを読み込める（投稿の画像の処理に渡せる）", async () => {

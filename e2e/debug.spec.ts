@@ -91,14 +91,14 @@ test.describe("デバッグモード", () => {
     expect((await page.request.delete("/api/debug/events")).status()).toBe(200);
     expect((await page.request.get("/api/events/current")).status()).toBe(200);
     await open(page, "/debug");
-    await page.getByLabel("マス目の大きさ").selectOption("4");
+    await page.getByLabel("マス目の大きさ").selectOption("8");
     await page.getByTestId("debug-event-start").click();
-    await expect(page.getByTestId("debug-event-status")).toHaveText("開催中（0/16マス）");
+    await expect(page.getByTestId("debug-event-status")).toHaveText("開催中（0/64マス）");
     await page.getByTestId("debug-event-fill").click();
-    await expect(page.getByTestId("debug-event-status")).toHaveText("開催中（5/16マス）", { timeout: 60_000 });
+    await expect(page.getByTestId("debug-event-status")).toHaveText("開催中（5/64マス）", { timeout: 60_000 });
     await page.getByTestId("debug-event-complete").click();
     await expect(page.getByText("すべてのマスが埋まり、絵が完成しました！")).toBeVisible({ timeout: 60_000 });
-    await expect(page.getByTestId("debug-event-status")).toHaveText("完成（16/16マス）");
+    await expect(page.getByTestId("debug-event-status")).toHaveText("完成（64/64マス）");
 
     await open(page, "/event");
     await expect(page.getByTestId("event-status")).toHaveText("完成！");
@@ -106,7 +106,7 @@ test.describe("デバッグモード", () => {
     await open(page, "/debug");
     await page.getByTestId("debug-event-end").click();
     await expect(page.getByTestId("debug-event-none")).toBeVisible();
-    // マスを埋めた単色の写真が開発用のDBに残らないよう、テスト用データを片付ける
+    // マスを埋めたテスト用ユーザーの投稿が開発用のDBに残らないよう、テスト用データを片付ける
     expect((await page.request.delete("/api/debug/seed")).status()).toBe(200);
   });
 
