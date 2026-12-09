@@ -38,7 +38,7 @@ test.describe("通報・ミュート", () => {
   test("ミュートすると、その人の投稿が表示されなくなり、設定から解除できる", async ({ page, browser }) => {
     const ctx = await browser.newContext({ ...test.info().project.use });
     const other = await ctx.newPage();
-    await signup(other, { name: "ミュートされる人" });
+    const mutedUser = await signup(other, { name: "ミュートされる人" });
     const theirs = await quickPost(other, `ミュート対象${Date.now()}`);
 
     await ctx.close();
@@ -50,7 +50,7 @@ test.describe("通報・ミュート", () => {
 
     await open(page, `/u/${theirs.author.handle}`);
     await page.getByRole("button", { name: "このユーザーのメニュー" }).click();
-    await page.getByRole("button", { name: "ミュートされる人さんをミュート" }).click();
+    await page.getByRole("button", { name: `${mutedUser.name}さんをミュート` }).click();
     await expect(page.getByTestId("muted-notice")).toBeVisible();
 
     // 今日のお題の投稿一覧（新しい順）にも、ホームのフィード（全ページ）にも出てこない
@@ -63,7 +63,7 @@ test.describe("通報・ミュート", () => {
     // 設定から解除すると戻る
     await open(page, "/settings");
     const muted = page.getByTestId("muted-users");
-    await expect(muted).toContainText("ミュートされる人");
+    await expect(muted).toContainText(mutedUser.name);
     await muted.getByRole("button", { name: "解除" }).click();
     await expect(muted).toContainText("ミュートしているユーザーはいません");
     await open(page, `/themes/${themeId}`);

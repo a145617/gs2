@@ -33,7 +33,7 @@ export function SelfTestPanel() {
       id="selftest"
       icon={<FlaskConical size={20} />}
       title="自己診断"
-      description="サーバー側の各機能（データベース・画像の保存・写真の処理・お題の切り替え計算・投稿前の閲覧制限・色の判定・検索・パスワード）を、この環境で実際に動かして確かめます。デプロイ後の確認にも使えます。"
+      description="サーバー側の各機能（データベース・画像の保存・写真の処理・お題の切り替え計算・投稿前の閲覧制限・色の判定・検索・ユーザー名の重なりの判定）を、この環境で実際に動かして確かめます。デプロイ後の確認にも使えます。"
     >
       <Button variant="accent" loading={busy} onClick={runTests} data-testid="debug-selftest">
         自己診断を実行

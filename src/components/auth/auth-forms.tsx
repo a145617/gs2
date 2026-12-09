@@ -5,7 +5,6 @@ import type { FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSWRConfig } from "swr";
-import { Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { TextField } from "@/components/ui/field";
@@ -14,41 +13,8 @@ import { api, ApiError, fieldErrors } from "@/lib/client/api";
 import { safeNext } from "@/lib/client/session";
 import { LIMITS } from "@/lib/validation";
 
+// 登録・ログインは、メールアドレスやパスワードを使わず、ユーザー名だけで行う。
 // 入力欄は「非制御」にしている（画面の準備が終わる前に入力された文字も消えないように）
-
-function PasswordField({
-  error,
-  autoComplete,
-  label = "パスワード",
-}: {
-  error?: string;
-  autoComplete: string;
-  label?: string;
-}) {
-  const [show, setShow] = useState(false);
-  return (
-    <div className="relative">
-      <TextField
-        label={label}
-        type={show ? "text" : "password"}
-        name="password"
-        autoComplete={autoComplete}
-        error={error}
-        hint={autoComplete === "new-password" ? `${LIMITS.passwordMin}文字以上` : undefined}
-        className="pr-12"
-        required
-      />
-      <button
-        type="button"
-        onClick={() => setShow(!show)}
-        aria-label={show ? "パスワードを隠す" : "パスワードを表示"}
-        className="absolute top-[30px] right-0.5 flex h-11 w-11 items-center justify-center rounded-full text-ink-3"
-      >
-        {show ? <EyeOff size={20} /> : <Eye size={20} />}
-      </button>
-    </div>
-  );
-}
 
 const str = (form: FormData, key: string) => String(form.get(key) ?? "");
 
@@ -69,10 +35,7 @@ export function LoginForm() {
     setErrors({});
     setMessage(null);
     try {
-      await api("/api/auth/login", {
-        method: "POST",
-        json: { email: str(form, "email"), password: str(form, "password") },
-      });
+      await api("/api/auth/login", { method: "POST", json: { displayName: str(form, "displayName") } });
       await mutate("/api/me");
       toast.success("ログインしました");
       router.replace(safeNext(next));
@@ -89,16 +52,15 @@ export function LoginForm() {
       <h1 className="title text-center text-xl">ログイン</h1>
       <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
         <TextField
-          label="メールアドレス"
-          type="email"
-          name="email"
-          autoComplete="email"
-          inputMode="email"
-          error={errors.email}
+          label="ユーザー名"
+          name="displayName"
+          autoComplete="username"
+          maxLength={LIMITS.displayName}
+          error={errors.displayName}
+          hint="登録したユーザー名を入力してください（パスワードはありません）"
           required
         />
-        <PasswordField error={errors.password} autoComplete="current-password" />
-        {message && !errors.email && !errors.password && (
+        {message && !errors.displayName && (
           <p role="alert" className="px-1 text-[13px] text-danger">
             {message}
           </p>
@@ -134,21 +96,12 @@ export function SignupForm() {
     setErrors({});
     setMessage(null);
     try {
-      await api("/api/auth/signup", {
-        method: "POST",
-        json: {
-          displayName: str(form, "displayName"),
-          email: str(form, "email"),
-          password: str(form, "password"),
-        },
-      });
+      await api("/api/auth/signup", { method: "POST", json: { displayName: str(form, "displayName") } });
       await mutate("/api/me");
       toast.success("FRAME へようこそ");
       router.replace(safeNext(params.get("next")));
     } catch (err) {
-      const fields = fieldErrors(err);
-      if (err instanceof ApiError && err.code === "email_taken") fields.email = err.message;
-      setErrors(fields);
+      setErrors(fieldErrors(err));
       setMessage(err instanceof ApiError ? err.message : "登録に失敗しました");
     } finally {
       setLoading(false);
@@ -165,24 +118,14 @@ export function SignupForm() {
         <TextField
           label="ユーザー名"
           name="displayName"
-          autoComplete="nickname"
+          autoComplete="username"
           onChange={(e) => setNameLength(e.target.value.length)}
           error={errors.displayName}
           counter={`${nameLength} / ${LIMITS.displayName}`}
           maxLength={LIMITS.displayName}
-          hint="あとから変更できます"
+          hint="ログインにも使います。ほかの人と同じ名前は使えません（あとから変更できます）"
           required
         />
-        <TextField
-          label="メールアドレス"
-          type="email"
-          name="email"
-          autoComplete="email"
-          inputMode="email"
-          error={errors.email}
-          required
-        />
-        <PasswordField error={errors.password} autoComplete="new-password" />
         {message && Object.keys(errors).length === 0 && (
           <p role="alert" className="px-1 text-[13px] text-danger">
             {message}

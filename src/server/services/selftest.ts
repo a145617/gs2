@@ -3,7 +3,7 @@ import sharp from "sharp";
 import { db } from "../db/client";
 import { env } from "../env";
 import { getClockOffsetMs, now } from "../clock";
-import { hashPassword, verifyPassword } from "../auth/password";
+import { nameKeySql } from "../db/schema";
 import { randomId } from "../auth/tokens";
 import { processPostImage } from "../images";
 import { DEMO_PHOTOS, demoPhotoById, requireDemoPhoto } from "../debug/demo-photos";
@@ -172,14 +172,22 @@ const CHECKS: Check[] = [
     },
   },
   {
-    id: "password",
-    name: "パスワードの保存（scrypt でハッシュ化し、照合できる）",
+    id: "names",
+    name: "ユーザー名の重なりの判定（全角・大文字・空白のゆれを同じ名前とみなす）",
     run: async () => {
-      const h = await hashPassword("selftest-password");
-      assert(!h.includes("selftest-password"), "パスワードがそのまま保存されています");
-      assert(await verifyPassword("selftest-password", h), "正しいパスワードで照合できません");
-      assert(!(await verifyPassword("wrong-password", h)), "違うパスワードで照合できてしまいます");
-      return "ハッシュ化と照合に成功";
+      const key = (s: string) => nameKeySql(sql`${s}::text`);
+      const [row] = await db.execute<{ a: string; b: string; c: string; has_index: boolean }>(
+        sql`SELECT ${key("ＨＡＲＵ　テスト")} AS a, ${key(" haru  テスト")} AS b, ${key("ハル")} AS c,
+          to_regclass('users_name_key_idx') IS NOT NULL AS has_index`,
+      );
+      assert(row.has_index, "同じユーザー名を防ぐ仕組み（索引）がありません（npm run db:migrate を実行してください）");
+      assert(row.a === row.b, "全角・大文字・空白のゆれがそろえられていません");
+      assert(row.a !== row.c, "ちがう名前が同じ名前とみなされています");
+      const [dup] = await db.execute<{ n: number }>(
+        sql`SELECT count(*)::int AS n FROM (SELECT 1 FROM users WHERE status = 'active' GROUP BY name_key HAVING count(*) > 1) d`,
+      );
+      assert(dup.n === 0, `同じユーザー名のアカウントが ${dup.n} 組あります`);
+      return `「ＨＡＲＵ　テスト」と「 haru  テスト」を、同じ名前「${row.a}」と判定`;
     },
   },
   {

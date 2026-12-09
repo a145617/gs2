@@ -17,7 +17,6 @@ export type PublicUser = {
 
 /** ログイン中の本人の情報 */
 export type Me = PublicUser & {
-  email: string;
   isTestUser: boolean;
 };
 

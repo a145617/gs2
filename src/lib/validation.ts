@@ -12,24 +12,19 @@ export const cleanText = (s: string) =>
 export const LIMITS = {
   displayName: 30,
   bio: 160,
-  passwordMin: 8,
-  passwordMax: 128,
 } as const;
 
-export const emailSchema = z
-  .string("メールアドレスを入力してください")
-  .trim()
-  .toLowerCase()
-  .min(1, "メールアドレスを入力してください")
-  .max(254, "メールアドレスが長すぎます")
-  .pipe(z.email("メールアドレスの形式が正しくありません"));
+/** 削除されたアカウントの表示に使う名前（ほかの人はこの名前を使えない） */
+export const DELETED_USER_NAME = "削除されたユーザー";
 
-export const passwordSchema = z
-  .string("パスワードを入力してください")
-  .min(LIMITS.passwordMin, `パスワードは${LIMITS.passwordMin}文字以上にしてください`)
-  .max(LIMITS.passwordMax, `パスワードは${LIMITS.passwordMax}文字以内にしてください`);
+/**
+ * ユーザー名を比べるときの形（全角・半角、英字の大文字・小文字、空白の続き方のゆれをそろえる）。
+ * DB の users.name_key と同じ考え方で、退会時の名前の確認などに使う。
+ */
+export const nameKey = (s: string) => s.normalize("NFKC").toLowerCase().replace(/\s+/g, " ").trim();
 
-export const displayNameSchema = z
+/** 入力されたユーザー名（前後の空白を詰め、1〜30文字） */
+const nameInputSchema = z
   .string("ユーザー名を入力してください")
   .transform(cleanText)
   .pipe(
@@ -39,20 +34,25 @@ export const displayNameSchema = z
       .max(LIMITS.displayName, `ユーザー名は${LIMITS.displayName}文字以内にしてください`),
   );
 
+/** 新しく付けるユーザー名（ほかの人と重ならないかは、サーバーが登録・変更のときに確かめる） */
+export const displayNameSchema = nameInputSchema.refine(
+  (s) => nameKey(s) !== nameKey(DELETED_USER_NAME),
+  "このユーザー名は使えません",
+);
+
 export const bioSchema = z
   .string()
   .transform(cleanText)
   .pipe(z.string().max(LIMITS.bio, `自己紹介は${LIMITS.bio}文字以内にしてください`));
 
+/** 新規登録（ユーザー名だけで登録する） */
 export const signupSchema = z.object({
   displayName: displayNameSchema,
-  email: emailSchema,
-  password: passwordSchema,
 });
 
+/** ログイン（ユーザー名だけでログインする） */
 export const loginSchema = z.object({
-  email: emailSchema,
-  password: z.string("パスワードを入力してください").min(1, "パスワードを入力してください").max(LIMITS.passwordMax),
+  displayName: nameInputSchema,
 });
 
 export const profileUpdateSchema = z.object({
@@ -60,13 +60,9 @@ export const profileUpdateSchema = z.object({
   bio: bioSchema.optional(),
 });
 
-export const passwordChangeSchema = z.object({
-  currentPassword: z.string().min(1, "現在のパスワードを入力してください"),
-  newPassword: passwordSchema,
-});
-
+/** 退会（確認のため、自分のユーザー名を入力してもらう） */
 export const accountDeleteSchema = z.object({
-  password: z.string().min(1, "パスワードを入力してください"),
+  confirmName: z.string("ユーザー名を入力してください").max(200).transform(cleanText),
 });
 
 // ------------------------------------------------------------------ 投稿
