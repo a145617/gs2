@@ -41,6 +41,9 @@ const ACTION_LABEL: Record<string, string> = {
   "event.end": "イベントを終了",
   "event.delete": "イベントの予約を取り消し",
   "settings.update": "設定を変更",
+  "debug.unlock": "パスワードでデバッグモードを開始",
+  "debug.lock": "デバッグモードを終了",
+  "debug.unlock_failed": "デバッグモードのパスワードの誤り",
 };
 
 /** 記録の中身を短い文にする */

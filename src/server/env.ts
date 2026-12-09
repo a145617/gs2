@@ -13,6 +13,9 @@ export type S3Settings = {
 
 const trimSlash = (s: string) => s.trim().replace(/\/+$/, "");
 
+/** DEBUG_PASSWORD の最低の長さ */
+export const DEBUG_PASSWORD_MIN_LENGTH = 8;
+
 export const env = {
   get databaseUrl(): string {
     const url = process.env.DATABASE_URL;
@@ -25,6 +28,15 @@ export const env = {
   /** デバッグモード。true のとき全ユーザーにデバッグパネルを表示する */
   get debugMode(): boolean {
     return process.env.DEBUG_MODE === "true";
+  },
+  /**
+   * 管理者がデバッグモードを使うためのパスワード（DEBUG_PASSWORD）。DEBUG_MODE=false の公開中の環境でも、
+   * これを入力した管理者は、そのログインでだけデバッグモードを使える。
+   * 前後の空白は除き、短すぎる（8文字未満）ときは設定されていないものとして扱う。
+   */
+  get debugPassword(): string | null {
+    const value = (process.env.DEBUG_PASSWORD ?? "").trim();
+    return value.length >= DEBUG_PASSWORD_MIN_LENGTH ? value : null;
   },
   get storageDriver(): "local" | "blob" | "s3" {
     const driver = process.env.STORAGE_DRIVER;

@@ -5,7 +5,7 @@ import { clearSessionCookie, getViewer, requireViewer } from "@/server/http/view
 import { SESSION_COOKIE } from "@/server/auth/session";
 import { deleteAccount, getUserById, toMe, updateProfile } from "@/server/services/users";
 import { accountDeleteSchema, nameKey, profileUpdateSchema } from "@/lib/validation";
-import { env } from "@/server/env";
+import { debugAccess, debugUnlockAvailable } from "@/server/http/debug";
 import { now } from "@/server/clock";
 import { unreadCount } from "@/server/services/notifications";
 import type { MeResponse } from "@/lib/types";
@@ -23,9 +23,12 @@ export const GET = route(async (req: NextRequest) => {
     const u = await getUserById(viewer.session.impersonatorId);
     if (u) impersonator = { id: u.id, handle: u.handle, displayName: u.displayName };
   }
+  const access = debugAccess(viewer);
   const body: MeResponse = {
     user: toMe(viewer),
-    debugMode: env.debugMode,
+    debugMode: access !== null,
+    debugAccess: access,
+    debugUnlockAvailable: debugUnlockAvailable(viewer),
     serverNow: (await now()).toISOString(),
     impersonator,
     unreadNotifications: await unreadCount(viewer.id),

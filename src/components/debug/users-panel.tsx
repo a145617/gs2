@@ -6,6 +6,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
 import { api, ApiError } from "@/lib/client/api";
+import { useMe } from "@/lib/client/session";
 import { Panel, useAfterSwitch, useDebugAction, type DebugStatus } from "./shared";
 
 type Listing = { items: DebugStatus["testUsers"] };
@@ -16,6 +17,7 @@ export function UsersPanel({ status, impersonating }: { status: DebugStatus; imp
   const [switching, setSwitching] = useState<string | null>(null);
   const toast = useToast();
   const afterSwitch = useAfterSwitch();
+  const byPassword = useMe().debugAccess === "password";
 
   async function switchTo(userId: string) {
     setSwitching(userId);
@@ -92,7 +94,9 @@ export function UsersPanel({ status, impersonating }: { status: DebugStatus; imp
       </div>
       {impersonating && <p className="text-xs text-warn">いまはテスト用ユーザーとして操作しています。</p>}
       <p className="text-xs leading-relaxed text-ink-3">
-        デバッグモードでは、だれでもテスト管理者として管理画面を確認できます。公開する環境では必ず DEBUG_MODE を false にしてください。
+        {byPassword
+          ? "切り替えたあとも、このログインでデバッグモードを使えます。上の帯の「元に戻る」で、いつでも元のアカウントに戻れます。"
+          : "デバッグモードでは、だれでもテスト管理者として管理画面を確認できます。公開する環境では必ず DEBUG_MODE を false にしてください。"}
       </p>
     </Panel>
   );
