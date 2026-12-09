@@ -5,12 +5,12 @@ import type { FormEvent } from "react";
 import clsx from "clsx";
 import { ImagePlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { TextArea, TextField } from "@/components/ui/field";
+import { Select, TextArea, TextField } from "@/components/ui/field";
 import { Segmented } from "@/components/ui/segmented";
 import { Spinner } from "@/components/ui/spinner";
 import { useToast } from "@/components/ui/toast";
 import { api, ApiError } from "@/lib/client/api";
-import { PRESETS, PRESET_KEYS, type PixelArt } from "@/lib/pixel-art";
+import { PRESET_SIZE, PRESET_SIZES, PRESETS, PRESET_KEYS, presetSize, type PixelArt } from "@/lib/pixel-art";
 import { fromJstInputValue, toJstInputValue } from "@/lib/time";
 import type { EventDTO } from "@/lib/types";
 import { ArtPreview, PaletteChips } from "./art-preview";
@@ -60,7 +60,7 @@ function useImageArt(file: File | null, size: number, colors: number) {
 }
 
 /** イベントを開催する（用意された絵 / アップロードした画像から作る絵、今すぐ / 日時を指定） */
-export function EventCreateForm({ serverNow, suggestedSize = 12, onCreated }: { serverNow: string; suggestedSize?: number; onCreated: () => void }) {
+export function EventCreateForm({ serverNow, suggestedSize = PRESET_SIZE, onCreated }: { serverNow: string; suggestedSize?: number; onCreated: () => void }) {
   const [source, setSource] = useState<"preset" | "image">("preset");
   const [preset, setPreset] = useState<string>(PRESET_KEYS[0]);
   const [file, setFile] = useState<File | null>(null);
@@ -76,9 +76,10 @@ export function EventCreateForm({ serverNow, suggestedSize = 12, onCreated }: { 
   const [busy, setBusy] = useState(false);
   const toast = useToast();
 
-  const size = clampInt(sizeText, 4, 48, 12);
+  // 用意された絵は 8×8 の絵を縦横そのまま広げるので、マス目は 8 の倍数から選ぶ。画像から作る絵は 8〜48 の好きな大きさ
+  const size = source === "preset" ? presetSize(clampInt(sizeText, 8, 48, PRESET_SIZE)) : clampInt(sizeText, 8, 48, PRESET_SIZE);
   const colors = clampInt(colorsText, 2, 12, 6);
-  const presetArt = useMemo(() => PRESETS[preset].build(size, size), [preset, size]);
+  const presetArt = useMemo(() => PRESETS[preset].build(size), [preset, size]);
   const image = useImageArt(source === "image" ? file : null, size, colors);
   const art = source === "preset" ? presetArt : image.art;
   const effectiveTitle = title.trim() || (source === "preset" ? PRESETS[preset].name : "");
@@ -151,7 +152,7 @@ export function EventCreateForm({ serverNow, suggestedSize = 12, onCreated }: { 
                 preset === k ? "font-bold text-accent outline-2 outline-accent" : "text-ink-2",
               )}
             >
-              <ArtPreview art={PRESETS[k].build(12, 12)} size={56} />
+              <ArtPreview art={PRESETS[k].build()} size={56} />
               {PRESETS[k].name}
             </button>
           ))}
@@ -185,17 +186,27 @@ export function EventCreateForm({ serverNow, suggestedSize = 12, onCreated }: { 
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        <TextField
-          type="number"
-          inputMode="numeric"
-          label="マス目（一辺）"
-          min={4}
-          max={48}
-          value={sizeText}
-          onChange={(e) => setSizeText(e.target.value)}
-          hint={`${size}×${size}＝${size * size}マス`}
-          error={errors.size}
-        />
+        {source === "preset" ? (
+          <Select label="マス目" value={String(size)} onChange={(e) => setSizeText(e.target.value)} error={errors.size} data-testid="event-size">
+            {PRESET_SIZES.map((n) => (
+              <option key={n} value={n}>
+                {n}×{n}（{n * n}マス）
+              </option>
+            ))}
+          </Select>
+        ) : (
+          <TextField
+            type="number"
+            inputMode="numeric"
+            label="マス目（一辺）"
+            min={8}
+            max={48}
+            value={sizeText}
+            onChange={(e) => setSizeText(e.target.value)}
+            hint={`${size}×${size}＝${size * size}マス`}
+            error={errors.size}
+          />
+        )}
         {source === "image" ? (
           <TextField
             type="number"

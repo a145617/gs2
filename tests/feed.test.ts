@@ -108,8 +108,8 @@ describe("フィード（仕様: 上部にフォローユーザーの投稿、�
     const pref = await buildPreference(viewer.id, later(5));
     expect(pref.signals).toBeGreaterThan(0);
     const colors = { dominant: [], hue: [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], lightness: 45, chroma: 40 };
-    const cat = preferenceScore({ tags: ["猫"], userId: "x", template: null, colors }, pref);
-    const dog = preferenceScore({ tags: ["犬"], userId: "x", template: null, colors }, pref);
+    const cat = preferenceScore({ tags: ["猫"], userId: "x", colors }, pref);
+    const dog = preferenceScore({ tags: ["犬"], userId: "x", colors }, pref);
     expect(cat.tag).toBe(1);
     expect(dog.tag).toBe(0);
     expect(cat.total).toBeGreaterThan(dog.total);

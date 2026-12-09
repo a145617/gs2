@@ -136,6 +136,19 @@ export async function setAvatar(userId: string, image: Buffer): Promise<UserRow>
   return row;
 }
 
+/** アプリに同梱した写真をアイコンにする（デバッグのテスト用ユーザー。保存先にはアップロードしない） */
+export async function setBundledAvatar(userId: string, key: string): Promise<UserRow> {
+  const user = await getUserById(userId);
+  if (!user) throw notFound();
+  const [row] = await db
+    .update(users)
+    .set({ avatarKey: key, updatedAt: new Date() })
+    .where(eq(users.id, userId))
+    .returning();
+  await deleteObject(user.avatarKey);
+  return row;
+}
+
 export async function removeAvatar(userId: string): Promise<UserRow> {
   const user = await getUserById(userId);
   if (!user) throw notFound();

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import path from "node:path";
-import { login, open, signup, uniqueName } from "./helpers";
+import { expectImageLoaded, login, open, signup, uniqueName } from "./helpers";
 
 test.describe("アカウント・ログイン", () => {
   test("未ログインで開くとログイン画面に誘導される", async ({ page }) => {
@@ -79,7 +79,7 @@ test.describe("アカウント・ログイン", () => {
     await open(page, "/me");
     await expect(page.getByTestId("profile-name")).toHaveText(after);
     await expect(page.getByText("空の写真をよく撮ります")).toBeVisible();
-    await expect(page.locator("img[src^='/media/avatars/']").first()).toBeVisible();
+    await expectImageLoaded(page.locator("img[src*='/avatars/']").first());
 
     // 前の名前ではログインできず、新しい名前でログインできる
     await page.context().clearCookies();
@@ -105,7 +105,7 @@ test.describe("アカウント・ログイン", () => {
     await expect(page.getByRole("dialog", { name: "アイコンの切り抜き" })).toBeVisible();
     await page.getByRole("button", { name: "この範囲で保存" }).click();
     await expect(page.getByText("アイコンを変更しました")).toBeVisible();
-    await expect(page.locator("img[src^='/media/avatars/']").first()).toBeVisible();
+    await expectImageLoaded(page.locator("img[src*='/avatars/']").first());
   });
 
   test("退会するときは、確認のために自分のユーザー名を入力する", async ({ page }) => {

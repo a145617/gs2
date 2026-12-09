@@ -18,7 +18,7 @@ import {
   toEventDTO,
 } from "@/server/services/events";
 import { cleanText, isoDateSchema } from "@/lib/validation";
-import { PRESET_KEYS, PRESETS, type PixelArt } from "@/lib/pixel-art";
+import { PRESET_KEYS, PRESET_SIZE, PRESET_SIZES, PRESETS, type PixelArt } from "@/lib/pixel-art";
 
 const HOUR = 3600_000;
 
@@ -48,7 +48,7 @@ const schema = z.object({
   /** 絵の作り方: 用意された絵（preset）か、アップロードした画像（image） */
   source: z.enum(["preset", "image"]).default("preset"),
   preset: z.enum(PRESET_KEYS as [string, ...string[]], "絵の種類を選んでください").optional(),
-  size: z.coerce.number().int().min(4, "マス目は4〜48にしてください").max(48, "マス目は4〜48にしてください").default(12),
+  size: z.coerce.number().int().min(8, "マス目は8〜48にしてください").max(48, "マス目は8〜48にしてください").default(PRESET_SIZE),
   colors: z.coerce.number().int().min(2, "色の数は2〜12にしてください").max(12, "色の数は2〜12にしてください").default(6),
   threshold: z.coerce.number().min(0.05, "合格ラインは5〜90%にしてください").max(0.9, "合格ラインは5〜90%にしてください").default(0.25),
   /** 省略すると今すぐ開始 */
@@ -59,6 +59,9 @@ const schema = z.object({
     .union([z.boolean(), z.enum(["true", "false", "1", "0"])])
     .transform((v) => v === true || v === "true" || v === "1")
     .default(false),
+}).refine((v) => v.source !== "preset" || (PRESET_SIZES as readonly number[]).includes(v.size), {
+  path: ["size"],
+  message: `用意された絵のマス目は ${PRESET_SIZES.join("・")} から選んでください`,
 });
 
 async function readInput(req: NextRequest): Promise<{ raw: Record<string, unknown>; image: Buffer | null }> {
@@ -89,7 +92,7 @@ export const POST = route(async (req: NextRequest) => {
     art = await artFromImage(image, input.size, input.size, input.colors);
   } else {
     presetKey = input.preset ?? PRESET_KEYS[Math.floor(Math.random() * PRESET_KEYS.length)];
-    art = buildPreset(presetKey, input.size, input.size);
+    art = buildPreset(presetKey, input.size);
   }
   if (input.preview) return json({ art });
 

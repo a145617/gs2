@@ -6,7 +6,7 @@ import { Palette } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/field";
 import { api } from "@/lib/client/api";
-import { PRESETS, PRESET_KEYS } from "@/lib/pixel-art";
+import { PRESET_SIZE, PRESETS, PRESET_KEYS } from "@/lib/pixel-art";
 import { formatJstDateTime } from "@/lib/time";
 import type { EventDTO } from "@/lib/types";
 import { ArtPreview } from "@/components/admin/art-preview";
@@ -19,7 +19,7 @@ type FillResult = { filled: number; remaining: number; completed: boolean };
 export function EventPanel({ status }: { status: DebugStatus }) {
   const { busy, run } = useDebugAction();
   const [preset, setPreset] = useState(PRESET_KEYS[0]);
-  const [size, setSize] = useState(6);
+  const [size, setSize] = useState<number>(PRESET_SIZE);
   const ev = status.event;
   const { daily } = status;
   const fillMessage = (r: FillResult) =>
@@ -51,7 +51,7 @@ export function EventPanel({ status }: { status: DebugStatus }) {
       )}
 
       <div className="flex items-center gap-3">
-        <ArtPreview art={PRESETS[preset].build(size, size)} size={84} />
+        <ArtPreview art={PRESETS[preset].build(size)} size={84} />
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <Select label="絵" value={preset} onChange={(e) => setPreset(e.target.value)} aria-label="絵の種類">
             {PRESET_KEYS.map((k) => (
@@ -61,7 +61,7 @@ export function EventPanel({ status }: { status: DebugStatus }) {
             ))}
           </Select>
           <Select label="マス目" value={String(size)} onChange={(e) => setSize(Number(e.target.value))} aria-label="マス目の大きさ">
-            {[4, 6, 8, 12, 16, 24].map((n) => (
+            {[8, 16, 24].map((n) => (
               <option key={n} value={n}>
                 {n}×{n}（{n * n}マス）
               </option>

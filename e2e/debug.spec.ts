@@ -29,16 +29,15 @@ test.describe("デバッグモード", () => {
     }
   });
 
-  test("任意の内容・表示テンプレートのお題を今すぐ開始し、終わらせられる", async ({ page }) => {
+  test("任意の内容のお題を今すぐ開始し、終わらせられる", async ({ page }) => {
     await signup(page, { name: "お題を出す人" });
     await open(page, "/debug");
     const title = `デバッグ${Date.now().toString(36).slice(-4)}`;
     await page.getByTestId("debug-theme-input").fill(title);
-    await page.getByTestId("debug-theme-template").selectOption("water");
     await page.getByTestId("debug-theme-start").click();
     await expect(page.getByTestId("debug-theme-title")).toHaveText(`「${title}」`);
     const current = await (await page.request.get("/api/themes/current")).json();
-    expect(current.theme).toMatchObject({ title, template: "water", source: "debug" });
+    expect(current.theme).toMatchObject({ title, source: "debug" });
 
     await open(page, "/");
     await expect(page.getByTestId("today-theme").getByTestId("theme-title")).toContainText(title);
@@ -91,14 +90,14 @@ test.describe("デバッグモード", () => {
     expect((await page.request.delete("/api/debug/events")).status()).toBe(200);
     expect((await page.request.get("/api/events/current")).status()).toBe(200);
     await open(page, "/debug");
-    await page.getByLabel("マス目の大きさ").selectOption("4");
+    await page.getByLabel("マス目の大きさ").selectOption("8");
     await page.getByTestId("debug-event-start").click();
-    await expect(page.getByTestId("debug-event-status")).toHaveText("開催中（0/16マス）");
+    await expect(page.getByTestId("debug-event-status")).toHaveText("開催中（0/64マス）");
     await page.getByTestId("debug-event-fill").click();
-    await expect(page.getByTestId("debug-event-status")).toHaveText("開催中（5/16マス）", { timeout: 60_000 });
+    await expect(page.getByTestId("debug-event-status")).toHaveText("開催中（5/64マス）", { timeout: 60_000 });
     await page.getByTestId("debug-event-complete").click();
     await expect(page.getByText("すべてのマスが埋まり、絵が完成しました！")).toBeVisible({ timeout: 60_000 });
-    await expect(page.getByTestId("debug-event-status")).toHaveText("完成（16/16マス）");
+    await expect(page.getByTestId("debug-event-status")).toHaveText("完成（64/64マス）");
 
     await open(page, "/event");
     await expect(page.getByTestId("event-status")).toHaveText("完成！");
@@ -106,7 +105,7 @@ test.describe("デバッグモード", () => {
     await open(page, "/debug");
     await page.getByTestId("debug-event-end").click();
     await expect(page.getByTestId("debug-event-none")).toBeVisible();
-    // マスを埋めた単色の写真が開発用のDBに残らないよう、テスト用データを片付ける
+    // マスを埋めたテスト用ユーザーの投稿が開発用のDBに残らないよう、テスト用データを片付ける
     expect((await page.request.delete("/api/debug/seed")).status()).toBe(200);
   });
 
@@ -122,7 +121,7 @@ test.describe("デバッグモード", () => {
 
     await expect(page.getByTestId("debug-capabilities").locator("li")).not.toHaveCount(0);
     await expect(page.getByTestId("debug-device")).not.toHaveText("…");
-    await expect(page.getByTestId("checklist-item")).toHaveCount(17);
+    await expect(page.getByTestId("checklist-item")).toHaveCount(16);
 
     // 確認済みの印は、この端末に保存される
     const first = page.getByTestId("checklist-item").first().getByRole("checkbox");

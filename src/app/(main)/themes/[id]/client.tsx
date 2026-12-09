@@ -8,7 +8,6 @@ import { LinkButton } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty";
 import { PageSpinner } from "@/components/ui/spinner";
 import { PostGrid } from "@/components/post/post-grid";
-import { TEMPLATES } from "@/lib/templates";
 import { formatDayKey, formatJstDateTime } from "@/lib/time";
 import type { ApiError } from "@/lib/client/api";
 import type { ThemeDTO } from "@/lib/types";
@@ -33,8 +32,6 @@ export function ThemePage() {
       <div className="flex flex-col items-center gap-3 text-center">
         {t.description && <p className="font-display text-[15px] leading-relaxed font-medium text-ink">{t.description}</p>}
         <p className="text-xs leading-relaxed text-ink-3">
-          写真の見せ方: {t.templateName}（{TEMPLATES[t.template].description}）
-          <br />
           {formatJstDateTime(t.startsAt)} 〜 {formatJstDateTime(t.endsAt)}
         </p>
         {t.isCurrent && (

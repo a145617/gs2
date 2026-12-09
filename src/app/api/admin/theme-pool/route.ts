@@ -15,8 +15,6 @@ export const GET = route(async (req: NextRequest) => {
       id: r.id,
       title: r.title,
       description: r.description,
-      template: r.template,
-      accent: r.accent,
       enabled: r.enabled,
       timesUsed: r.timesUsed,
       lastUsedAt: r.lastUsedAt?.toISOString() ?? null,
@@ -30,6 +28,6 @@ export const POST = route(async (req: NextRequest) => {
   const admin = await requireAdmin(req);
   const input = themeInputSchema.parse(await readJson(req));
   const row = await addPoolEntry(input);
-  await audit(admin.id, "pool.add", "theme_pool", row.id, { title: row.title, template: row.template });
+  await audit(admin.id, "pool.add", "theme_pool", row.id, { title: row.title });
   return json({ id: row.id }, { status: 201 });
 });

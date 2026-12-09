@@ -7,7 +7,7 @@ import { mosaicTileWidth, processPostImage } from "../images";
 import { getSetting, setSetting } from "../settings";
 import { insertPost, deletePostImages, hydratePosts, type CreatePostInput, type ViewerCtx } from "./posts";
 import { colorCoverage } from "@/lib/color";
-import { CELL_ASPECT, pixelize, PRESETS, PRESET_KEYS, type PixelArt } from "@/lib/pixel-art";
+import { CELL_ASPECT, pixelize, PRESET_SIZE, PRESET_SIZES, PRESETS, PRESET_KEYS, type PixelArt } from "@/lib/pixel-art";
 import { currentThemeDayStart, MOSAIC_DUE_HOUR, nextThemeChange, THEME_CHANGE_HOUR } from "@/lib/time";
 import type { CurrentEventResponse, EventCellDTO, EventColor, EventDTO, EventDetailResponse, EventPostResult, MyEventColor } from "@/lib/types";
 
@@ -133,10 +133,11 @@ export async function createEvent(input: EventInput, ex: Executor = db): Promise
   });
 }
 
-export function buildPreset(presetKey: string, w: number, h: number): PixelArt {
+/** 用意された絵を、一辺 size マス（8・16・24・32・40・48 のどれか。ほかの値は近い大きさにそろえる）で作る */
+export function buildPreset(presetKey: string, size: number): PixelArt {
   const preset = PRESETS[presetKey];
   if (!preset) throw badRequest("絵のプリセットが見つかりません");
-  return preset.build(w, h);
+  return preset.build(size);
 }
 
 /** 管理者がアップロードした画像から、ピクセルアートを作る */
@@ -190,10 +191,14 @@ async function activeUserCount(at: Date): Promise<number> {
   return row?.n ?? 0;
 }
 
-/** 1日で埋められるマス目の大きさ（6×6〜24×24）。最近投稿した人が1人2枚ほど撮れば完成する数にする */
+/**
+ * 1日で埋められるマス目の大きさ（8×8・16×16・24×24）。用意された絵（8×8）を縦横そのまま・2倍・3倍に広げた大きさで、
+ * 最近投稿した人が1人2枚ほど撮れば埋まるときだけ大きくする
+ */
 export async function suggestedGridSize(at: Date): Promise<number> {
   const n = await activeUserCount(at);
-  return Math.max(6, Math.min(24, Math.round(Math.sqrt(n * 2))));
+  const scale = Math.max(1, Math.min(3, Math.floor(Math.sqrt(n * 2) / PRESET_SIZE)));
+  return PRESET_SIZES[scale - 1];
 }
 
 /** その日の絵を選ぶ（最近使った絵は避ける） */
@@ -216,7 +221,7 @@ async function dailyEventInput(at: Date, startsAt = currentThemeDayStart(at)): P
   return {
     title: preset.name,
     description: `${preset.description}。指定された色が多く写った写真で、みんなで1枚の絵を完成させよう。`,
-    art: preset.build(size, size),
+    art: preset.build(size),
     startsAt,
     endsAt: nextThemeChange(at),
     source: "auto",
@@ -480,7 +485,8 @@ export async function createEventPost(
 
   const colorIndex = await assignColor(ev.id, viewer.id);
   const target = ev.palette[colorIndex];
-  const processed = await processPostImage(image, { tileWidth: mosaicTileWidth(ev.gridW) });
+  // マスの画像は、担当の色がいちばん多く写っている所を切り抜く（写真の色は変えない）
+  const processed = await processPostImage(image, { tileWidth: mosaicTileWidth(ev.gridW), tileColor: { hex: target.hex, deltaE: ev.deltaE } });
   const coverage = colorCoverage(processed.analysis.data, 3, target.hex, ev.deltaE);
   if (coverage < ev.threshold) {
     throw badRequest(

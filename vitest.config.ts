@@ -7,6 +7,16 @@ try {
   // CI では環境変数をそのまま使う
 }
 
+// vitest 本体を小文字のドライブ文字のパス（c:\…）で起動すると、vitest が二重に読み込まれて
+// すべてのテストファイルが「reading 'config'」で落ちる。わかりにくい失敗の代わりに、直し方を表示して止める
+// （npm test は scripts/vitest.mjs が大文字にそろえて起動するので、この状態にならない）
+if (/^[a-z]:[\\/]/.test(process.argv[1] ?? "")) {
+  throw new Error(
+    "vitest が小文字のドライブ文字のパス（c:\\…）で起動されたため、このままではすべてのテストが失敗します。" +
+      "npm test（監視するときは npm run test:watch）で実行してください。",
+  );
+}
+
 export default defineConfig({
   resolve: {
     alias: {

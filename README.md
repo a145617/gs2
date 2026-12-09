@@ -23,8 +23,7 @@
 | 撮影・投稿 | 撮影 → 現像（露出・コントラスト・色温度など。撮影枠で見えていたとおりに切り抜く）→ タイトル・キャプション・ハッシュタグを付けて投稿 | 撮る |
 | 投稿後にほかの人の投稿を閲覧 | 今日のお題の他人の投稿は、自分が投稿するまでぼかして表示 | ホーム・お題 |
 | いいね・ブックマーク・コメント・ハッシュタグ | 通知つき。いいねは写真の一覧のハートからもできる。ハッシュタグはキャプション中の `#タグ` からも自動で付く | 投稿・タグ |
-| お題ごとに異なる表示 | お題ごとに12種類の表示テンプレート（窓・額縁・フィルム・水面・暗闇・万華鏡など）で表示 | 投稿・お題 |
-| 毎日のモザイクアート | 毎朝5時に新しい絵で開催（完成予定は16時。間に合わなければ翌朝5時まで受け付ける）。参加者ごとに色を割り当て、その色が多く写った写真が絵の1マスになり、全員で1枚の絵を完成させる | ホーム・モザイクアート |
+| 毎日のモザイクアート | 毎朝5時に新しい絵で開催（完成予定は16時。間に合わなければ翌朝5時まで受け付ける）。参加者ごとに色を割り当て、その色が多く写った写真が絵の1マスになり、全員で1枚の絵を完成させる。絵は、決まった11色のうち3〜4色で1マスずつ描いた 8×8 のドット絵（17種類）で、参加する人が多い日は縦横2倍・3倍（16×16・24×24）に広げる。マスには写真をそのままの色で並べ、担当の色が多く写っている所を切り抜いて使う | ホーム・モザイクアート |
 | スクロール形式の表示 | お題とモザイクアートの下に、フォロー中の人の投稿、その後は閲覧数・いいね・好みで重み付けしたランダム順 | ホーム |
 | 検索 | タイトル・キャプション・ハッシュタグ（全角/半角・大文字/小文字のゆれを吸収） | さがす（右上の虫めがね） |
 | アカウント | ユーザー名だけで登録・ログイン（メールアドレス・パスワードは使わない。ユーザー名はほかの人と重ならない）。変更できるアイコン・ユーザー名と、登録時に自動で付くユーザーID（@xxxx） | マイページ・設定 |
@@ -85,9 +84,9 @@ npm run dev                    # http://localhost:3000
 | 項目 | できること |
 | --- | --- |
 | 時計 | アプリの中の時刻だけを進める（次の朝5時の30秒前へ、+1時間〜+1週間、日時指定、元に戻す）。お題・モザイクアートの切り替えを待たずに確認できる |
-| お題 | 任意の内容・表示テンプレートのお題を今すぐ開始、ランダムに開始、今のお題を終了 |
-| イベント | 用意された絵・マス目で今すぐ開始、テスト用ユーザーの写真でマスを埋める（5マス／全部で完成）、終了、今日のモザイクアートを新しい絵で始め直す |
-| テスト用のデータ | テスト用ユーザーが今日のお題に投稿し（写真は Unsplash の100枚から、お題に合うものを優先。一覧と撮影者は [assets/demo-photos/CREDITS.md](assets/demo-photos/CREDITS.md)）、いいね・コメント・フォロー・閲覧を付ける。自分の投稿への通報（自動非表示の確認）、まとめて削除 |
+| お題 | 任意の内容のお題を今すぐ開始、ランダムに開始、今のお題を終了 |
+| イベント | 用意された絵・マス目（8×8・16×16・24×24）で今すぐ開始、テスト用ユーザーの写真でマスを埋める（5マス／全部で完成。マスの色がたくさん写っている写真を、色を加工せずに使う）、終了、今日のモザイクアートを新しい絵で始め直す |
+| テスト用のデータ | テスト用ユーザーが今日のお題に投稿し（写真は Unsplash の500枚から、お題に合うものを優先。一覧と撮影者は [assets/demo-photos/CREDITS.md](assets/demo-photos/CREDITS.md)）、いいね・コメント・フォロー・閲覧を付ける。自分の投稿への通報（自動非表示の確認）、まとめて削除 |
 | ユーザーの切り替え | ログインし直さずにテスト用ユーザー／テスト管理者として操作し、画面上部の「元に戻る」で戻る |
 | 端末・カメラ | ブラウザの対応機能の一覧、カメラの手動設定への対応の調査、疑似カメラ（Unsplash の写真を映し、カメラのない環境でも撮影の流れを確認）、サンプルのRAW（Unsplash の写真から作った DNG）、フィードの並び順の内訳表示 |
 | 仕様の確認リスト | 仕様書の17項目それぞれの確認のしかたと、確認済みの印（端末に保存） |
@@ -109,7 +108,71 @@ npm run dev                    # http://localhost:3000
 - アプリの中のカメラで撮った写真は、撮影枠で見えていたとおりに切り抜きます（現像の「切り抜き」で写真の全体にも戻せます）。
 - 対応状況は `/debug` の「端末・カメラ」→「カメラの手動設定への対応を調べる」で、その端末ごとに確認できます。
 
-## デプロイ（Vercel + Neon + Vercel Blob）
+## デプロイ（Render + Neon + Cloudflare R2）
+
+無料の枠で公開する構成です。アプリは [Render](https://render.com) の Web サービス、データベースは [Neon](https://neon.com)、
+画像の保存先は [Cloudflare R2](https://developers.cloudflare.com/r2/) を使います。どれも、無料の範囲を超えるまで料金はかかりません。
+
+### 1. Neon（データベース）
+
+1. Neon にサインアップし、「New Project」でプロジェクトを作ります。Region は **AWS Asia Pacific (Singapore)** にします
+   （Render と同じシンガポールにすると速く動きます。あとからは変えられません）。
+2. プロジェクトの画面の「Connect」を押し、表示された接続文字列をコピーします（Connection pooling がオンの、
+   ホスト名に `-pooler` が入っているもの。`postgresql://…-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require…`）。
+   これが `DATABASE_URL` です。
+
+### 2. Cloudflare R2（画像の保存先）
+
+1. Cloudflare にサインアップし、ダッシュボードの「R2 Object Storage」を開きます。初回は R2 の利用の手続き（checkout）があり、
+   支払い方法の登録を求められることがあります。無料の枠は、容量 10GB・書き込み 月100万回・読み出し 月1,000万回で、転送量は無料です。
+2. 「Create bucket」でバケットを作ります（名前の例: `frame-images`）。この名前が `S3_BUCKET` です。
+3. バケットの「Settings」の **Public Development URL** で「Enable」を押し、確認欄に `allow` と入れて「Allow」を押します。
+   表示された公開URL（`https://pub-….r2.dev`）が `S3_PUBLIC_URL` です。
+   （r2.dev の URL は、Cloudflare によると開発向けで、アクセスが多いと制限されます。独自ドメインがあれば「Custom Domains」で
+   つなぎ、その URL を `S3_PUBLIC_URL` にできます）
+4. R2 の「Overview」の **API Tokens** の「Manage」から「Create Account API token」を選び、Permissions を
+   **Object Read & Write**、「Apply to specific buckets only」で 2. のバケットを選んで作ります。
+   表示された **Access Key ID** が `S3_ACCESS_KEY_ID`、**Secret Access Key** が `S3_SECRET_ACCESS_KEY`（この画面でしか見られません）、
+   同じ画面の S3 の接続先（`https://<アカウントID>.r2.cloudflarestorage.com`）が `S3_ENDPOINT` です。
+
+支払い方法を登録したくない場合は、S3 互換の接続に対応した [Supabase Storage](https://supabase.com/docs/guides/storage/s3/authentication)
+（無料は 1GB まで。1週間使われないとプロジェクトが一時停止します）も使えます。公開（Public）のバケットを作り、
+`S3_ENDPOINT` に `https://<プロジェクトID>.storage.supabase.co/storage/v1/s3`、`S3_REGION` にプロジェクトのリージョン
+（例: `ap-southeast-1`）、`S3_PUBLIC_URL` に `https://<プロジェクトID>.supabase.co/storage/v1/object/public/<バケット名>`、
+アクセスキーに Storage の設定の「S3 Connection」で作ったものを使います（このアプリでは R2 の形でだけ動作を確認しています）。
+
+### 3. Render（アプリ）
+
+1. このリポジトリの `main` を GitHub に push しておきます（Render は `main` に push されるたびに自動で公開し直します）。
+2. Render に GitHub のアカウントでサインアップし、「New → Blueprint」でこのリポジトリを選びます。
+   `render.yaml` の設定（無料の Web サービス・シンガポール）でサービスが作られます。
+3. 入力を求められる値を入れます。`STORAGE_DRIVER=s3`・`S3_REGION=auto`・`DEBUG_MODE=true`・`NODE_VERSION=24` などは `render.yaml` で設定済みです。
+
+   | 名前 | 値 |
+   | --- | --- |
+   | `DATABASE_URL` | Neon の接続文字列 |
+   | `S3_ENDPOINT`・`S3_BUCKET`・`S3_ACCESS_KEY_ID`・`S3_SECRET_ACCESS_KEY`・`S3_PUBLIC_URL` | R2 で用意した値 |
+   | `ADMIN_NAME` | 初期管理者のユーザー名（ログインに使うので、推測されにくい名前にし、人に教えない） |
+
+4. 「Apply」すると最初のビルドが始まります（数分）。ビルドの中で、DBのテーブルの作成、お題の候補・初期管理者の登録、
+   デバッグ用の写真の縮小版の作成（`npm run render-build`）も行われます。
+5. 表示された `https://….onrender.com` を開き、初期管理者のユーザー名でログインします。`/debug` の「自己診断」で、
+   DB と R2 への保存、公開URLからの読み出しが「正常」になることを確認してください。
+6. 動作確認が終わって一般に公開するときは、Render の「Environment」で `DEBUG_MODE` を `false` にします。
+   `S3_PUBLIC_URL` を変えたときは、「Manual Deploy → Deploy latest commit」でビルドし直してください（画像の読み込みを許可する設定に使うため）。
+
+### Render の無料枠について
+
+- 15分アクセスがないと止まり、次に開いたときに起動まで1分ほどかかります。
+- CPU が 0.1 なので、写真の投稿の処理に10秒ほどかかることがあります（パソコンなら1秒ほどの処理です）。
+  デバッグ用の写真の縮小版は、開くたびに作ると遅いので、ビルドのときに作っておきます。
+- 転送量は月 5GB までで、支払い方法を登録していないと、超えた月の残りはサービスが止まります。
+  保存した画像はブラウザが R2 から直接読むので、Render の転送量はページとデータの分だけです。
+- ディスクは一時的なもので、止まったり公開し直したりすると消えます。画像は必ず R2 に保存します（`STORAGE_DRIVER=local` は使えません）。
+- 稼働は月750時間（1つのサービスを1か月動かせる量）、ビルドは月500分までです。
+- Render の無料の PostgreSQL は30日で期限が切れるので、データベースは Neon を使います。
+
+### Vercel で公開する場合（Vercel + Neon + Vercel Blob）
 
 1. このリポジトリを GitHub に push します。
 2. [Vercel](https://vercel.com) で「Add New → Project」からリポジトリを選びます（Framework は Next.js のまま）。
@@ -134,14 +197,37 @@ npm run dev                    # http://localhost:3000
 | --- | --- |
 | `DATABASE_URL` | PostgreSQL の接続文字列（ローカルは `npm run db` の組み込みPostgreSQL、本番は Neon） |
 | `TEST_DATABASE_URL` | 統合テスト用のDB |
-| `STORAGE_DRIVER` | 画像の保存先。`local`（`.data/uploads`）または `blob`（Vercel Blob） |
+| `STORAGE_DRIVER` | 画像の保存先。`local`（`.data/uploads`）、`blob`（Vercel Blob）、`s3`（Cloudflare R2 などの S3 互換ストレージ） |
 | `BLOB_READ_WRITE_TOKEN` | Vercel Blob のトークン（Storage の接続で自動設定） |
 | `BLOB_ACCESS` | Blob ストアの公開設定。`public`（既定）または `private`（ストアを private で作った場合） |
+| `S3_ENDPOINT` | `s3` のときの接続先。R2 は `https://<アカウントID>.r2.cloudflarestorage.com` |
+| `S3_REGION` | `s3` のときのリージョン。R2 は `auto`（既定）。Supabase Storage などはプロジェクトのリージョン |
+| `S3_BUCKET` | `s3` のときのバケット名 |
+| `S3_ACCESS_KEY_ID`・`S3_SECRET_ACCESS_KEY` | `s3` のときのアクセスキー（R2 は「Object Read & Write」の API トークンで作る） |
+| `S3_PUBLIC_URL` | バケットの公開URL（R2 は `https://pub-….r2.dev`）。設定すると、保存した画像をブラウザがそこから直接読みます。変えたらビルドし直す（画像の読み込みを許可する設定に使うため） |
 | `LOCAL_STORAGE_DIR` | `local` のときの保存先（既定は `.data/uploads`） |
+| `DEMO_MEDIA_DIR` | デバッグ用の写真の縮小版を作っておく場所（`npm run demo-media` で作る。無ければ開いたときに作る）。Render では `.data/demo-media` |
 | `ADMIN_NAME` | 初期管理者のユーザー名（`npm run seed` で、その名前のアカウントがなければ作成） |
 | `DEBUG_MODE` | `true` でデバッグモード |
 
-画像はどちらの保存先でも、同じオリジンの `/media/...` から配信します（位置情報などのメタデータは保存しません）。
+保存した画像は、同じオリジンの `/media/...` から配信します（位置情報などのメタデータは保存しません）。
+`s3` で `S3_PUBLIC_URL` を設定したときだけ、ブラウザがバケットの公開URLから直接読み込みます（アプリのサーバーの転送量を使いません）。
+
+### Vercel Blob の無料枠について
+
+Vercel Blob の無料プラン（Hobby）には月ごとの上限（アップロードなどの操作 2,000回・キャッシュにない読み出し 10,000回・容量 1GB・転送量 10GB）があり、
+超えるとストアが停止します（「Vercel Blob: This store has been suspended.」）。停止すると、30日たつか Pro プランに上げるまで再開しません
+（[Blocked store](https://vercel.com/docs/vercel-blob/blocked-store)、[Usage and pricing](https://vercel.com/docs/vercel-blob/usage-and-pricing)）。
+使用量は Vercel のダッシュボードの Usage で確認できます。
+
+このアプリでは、Blob の回数を次のように抑えています。
+
+- 写真の投稿は1件で3回（3つのサイズ）、アイコンの変更は1回アップロードします。
+- デバッグモードのダミー投稿・モザイクアートのマスを埋める写真・テスト用ユーザーのアイコンは、Blob にアップロードせず、
+  アプリに同梱した写真（`assets/demo-photos`）を `/media/demo/...` から配信します。
+- `/media` の画像は Vercel の CDN にも置きます（Blob の画像は1日、同梱の写真は1年）。CDN にある間は Blob から読み直しません。
+- ストアが停止しているときは、投稿・アイコンの変更で「画像の保存先（Vercel Blob）が停止している」ことを伝え、
+  `/debug` の「自己診断」に原因と確認する場所を表示します。
 
 ## テスト
 
@@ -149,6 +235,11 @@ npm run dev                    # http://localhost:3000
 npm test          # 単体・統合テスト（vitest、テスト用DBを使う。npm run db が起動している必要があります）
 npm run test:e2e  # ブラウザでのE2Eテスト（Playwright）
 ```
+
+vitest は `npm test`（監視するときは `npm run test:watch`）で起動してください。Windows では、ドライブ文字が小文字のフォルダ
+（`c:\…`。VS Code のターミナルはこの形で開くことが多い）から vitest を起動すると、vitest が二重に読み込まれてすべてのテストが
+「reading 'config'」で失敗します。`npm test` は `scripts/vitest.mjs` がドライブ文字を大文字にそろえて起動するので起きません。
+`npx vitest` を直接実行してこの状態になったときは、直し方を表示して止まります。
 
 E2Eテストは、スマートフォンを想定した3種類（Android の Chrome = Pixel 7、iPhone の Safari = iPhone 15 の WebKit、Firefox）で
 同じテストを実行します。Windows 版の WebKit にはカメラの機能がないため、iPhone ではカメラを使う3件のテストを省略しています。
@@ -175,7 +266,7 @@ E2E_BASE_URL=http://localhost:3100 npx playwright test
 ## 技術構成
 
 Next.js 16（App Router・Cache Components）／ React 19 ／ TypeScript ／ Tailwind CSS 4 ／ Drizzle ORM + PostgreSQL ／
-sharp（画像の処理）／ LibRaw（WebAssembly、RAWの現像）／ WebGL2（現像・表示テンプレートの効果）
+sharp（画像の処理）／ LibRaw（WebAssembly、RAWの現像）／ WebGL2（現像）
 
 ## ブランチ運用
 

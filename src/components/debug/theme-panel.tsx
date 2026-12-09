@@ -4,9 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { CalendarClock } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Select, TextField } from "@/components/ui/field";
+import { TextField } from "@/components/ui/field";
 import { api } from "@/lib/client/api";
-import { TEMPLATE_KEYS, TEMPLATES, type TemplateKey } from "@/lib/templates";
 import { formatJstDateTime } from "@/lib/time";
 import { THEME_LIMITS } from "@/lib/validation";
 import type { ThemeDTO } from "@/lib/types";
@@ -18,21 +17,14 @@ const SOURCE = { auto: "毎朝の自動出題", admin: "管理者", debug: "デ�
 export function ThemePanel({ status }: { status: DebugStatus }) {
   const { busy, run } = useDebugAction();
   const [title, setTitle] = useState("");
-  const [template, setTemplate] = useState<TemplateKey>("window");
   const t = status.theme;
 
   return (
-    <Panel
-      id="theme"
-      icon={<CalendarClock size={20} />}
-      title="お題"
-      description="任意のタイミング・内容でお題を始められます。表示テンプレートを選ぶと、投稿の見せ方（窓・額縁・水面など12種類）を確認できます。"
-    >
+    <Panel id="theme" icon={<CalendarClock size={20} />} title="お題" description="任意のタイミング・内容でお題を始められます。">
       <div>
         <InfoRow label="今のお題" testId="debug-theme-title">
           「{t.title}」
         </InfoRow>
-        <InfoRow label="表示テンプレート">{t.templateName}</InfoRow>
         <InfoRow label="出題">{SOURCE[t.source]}</InfoRow>
         <InfoRow label="期間">
           {formatJstDateTime(t.startsAt)} 〜 {formatJstDateTime(t.endsAt)}
@@ -47,19 +39,6 @@ export function ThemePanel({ status }: { status: DebugStatus }) {
           placeholder="例: ひかり"
           data-testid="debug-theme-input"
         />
-        <Select
-          label="表示テンプレート"
-          value={template}
-          onChange={(e) => setTemplate(e.target.value as TemplateKey)}
-          hint={TEMPLATES[template].description}
-          data-testid="debug-theme-template"
-        >
-          {TEMPLATE_KEYS.map((k) => (
-            <option key={k} value={k}>
-              {TEMPLATES[k].name}
-            </option>
-          ))}
-        </Select>
         <Button
           variant="accent"
           loading={busy === "start"}
@@ -69,9 +48,9 @@ export function ThemePanel({ status }: { status: DebugStatus }) {
               () =>
                 api<{ theme: ThemeDTO }>("/api/debug/themes", {
                   method: "POST",
-                  json: title.trim() ? { title, template } : { template },
+                  json: title.trim() ? { title } : {},
                 }),
-              (r) => `お題「${r.theme.title}」（${r.theme.templateName}）を開始しました`,
+              (r) => `お題「${r.theme.title}」を開始しました`,
             )
           }
           data-testid="debug-theme-start"
@@ -110,10 +89,7 @@ export function ThemePanel({ status }: { status: DebugStatus }) {
         </div>
       </div>
       <p className="text-xs text-ink-3">
-        <Link href="/design/templates" className="text-accent">
-          12種類の表示テンプレートを一覧で見る
-        </Link>
-        ・ 管理者による出題は
+        管理者による出題は
         <Link href="/admin/themes" className="ml-1 text-accent">
           管理画面
         </Link>

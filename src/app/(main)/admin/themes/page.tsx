@@ -16,7 +16,6 @@ import { ConfirmForm, StatusChip } from "@/components/admin/parts";
 import { PoolAddForm, ThemeCreateForm, ThemeEditForm } from "@/components/admin/theme-forms";
 import type { AdminThemes, PoolEntry } from "@/components/admin/types";
 import { api, ApiError } from "@/lib/client/api";
-import { TEMPLATES } from "@/lib/templates";
 import { formatJstDateTime } from "@/lib/time";
 import type { ThemeDTO } from "@/lib/types";
 
@@ -26,14 +25,12 @@ function ThemeRow({ t, actions }: { t: ThemeDTO; actions?: ReactNode }) {
   return (
     <div className="neu neu-sm flex flex-col gap-2 p-3" data-testid="admin-theme-row">
       <div className="flex items-center gap-3">
-        <span className="h-9 w-7 shrink-0 rounded-[3px]" style={{ background: t.accent }} aria-hidden="true" />
         <div className="min-w-0 flex-1">
           <p className="truncate font-bold text-ink">「{t.title}」</p>
           <p className="truncate text-xs text-ink-3">
             {formatJstDateTime(t.startsAt)} 〜 {formatJstDateTime(t.endsAt)}
           </p>
         </div>
-        <StatusChip>{t.templateName}</StatusChip>
         <StatusChip tone={t.source === "auto" ? "neutral" : "accent"}>{SOURCE[t.source]}</StatusChip>
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -86,7 +83,7 @@ function AdminThemesContent() {
                 「{current.title}」
               </p>
               <p className="truncate text-xs text-ink-3">
-                {TEMPLATES[current.template].name} ・ {SOURCE[current.source]} ・ {formatJstDateTime(current.startsAt)} 〜 {formatJstDateTime(current.endsAt)}
+                {SOURCE[current.source]} ・{formatJstDateTime(current.startsAt)} 〜 {formatJstDateTime(current.endsAt)}
               </p>
             </div>
           </div>
@@ -162,16 +159,8 @@ function AdminThemesContent() {
             </summary>
             <div className="mt-2">
               {pool?.items.map((p) => (
-                <div key={p.id} className="flex items-center gap-3 border-b border-[var(--line)] py-1 last:border-b-0">
-                  <span className="h-7 w-5 shrink-0 rounded-[3px]" style={{ background: p.accent }} aria-hidden="true" />
-                  <div className="min-w-0 flex-1">
-                    <Toggle
-                      checked={p.enabled}
-                      onChange={(v) => togglePool(p, v)}
-                      label={`「${p.title}」`}
-                      description={`${TEMPLATES[p.template].name} ・ ${p.timesUsed}回使用`}
-                    />
-                  </div>
+                <div key={p.id} className="border-b border-[var(--line)] py-1 last:border-b-0">
+                  <Toggle checked={p.enabled} onChange={(v) => togglePool(p, v)} label={`「${p.title}」`} description={`${p.timesUsed}回使用`} />
                 </div>
               ))}
             </div>

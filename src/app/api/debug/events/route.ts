@@ -5,7 +5,7 @@ import { assertSameOrigin } from "@/server/http/csrf";
 import { requireDebug } from "@/server/http/debug";
 import { now } from "@/server/clock";
 import { buildPreset, createEvent, DEFAULT_EVENT_HOURS, endActiveEvents, notifyEventStart, toEventDTO } from "@/server/services/events";
-import { PRESET_KEYS, PRESETS, type PixelArt } from "@/lib/pixel-art";
+import { PRESET_KEYS, PRESET_SIZE, PRESETS, type PixelArt } from "@/lib/pixel-art";
 
 const HOUR = 3600_000;
 
@@ -13,7 +13,8 @@ const schema = z.object({
   preset: z.enum(PRESET_KEYS as [string, ...string[]]).optional(),
   /** プリセットの代わりに色を直接指定する（市松模様の絵になる） */
   palette: z.array(z.object({ hex: z.string().regex(/^#[0-9a-fA-F]{6}$/), name: z.string().min(1).max(20) })).min(1).max(8).optional(),
-  size: z.number().int().min(2).max(48).default(6),
+  /** マス目の一辺。用意された絵は 8・16・24・32・40・48 にそろえる（色を直接指定するときは 2 から） */
+  size: z.number().int().min(2).max(48).default(PRESET_SIZE),
   hours: z.number().min(0.1).max(24 * 14).default(DEFAULT_EVENT_HOURS),
   threshold: z.number().min(0.01).max(1).default(0.25),
   title: z.string().max(40).optional(),
@@ -38,7 +39,7 @@ export const POST = route(async (req: NextRequest) => {
     title ??= "デバッグの絵";
   } else {
     const key = input.preset ?? PRESET_KEYS[0];
-    art = buildPreset(key, input.size, input.size);
+    art = buildPreset(key, input.size);
     title ??= PRESETS[key].name;
   }
   await endActiveEvents(at);

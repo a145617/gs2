@@ -1,8 +1,9 @@
 import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
+import { readdir } from "node:fs/promises";
 import { NextRequest } from "next/server";
 import { and, eq, inArray } from "drizzle-orm";
 import { closeDb, db } from "@/server/db/client";
-import { follows, notifications, posts, users } from "@/server/db/schema";
+import { eventCells, follows, notifications, posts, users } from "@/server/db/schema";
 import { now } from "@/server/clock";
 import { setSetting, SETTING_KEYS } from "@/server/settings";
 import { createThemePost } from "@/server/services/posts";
@@ -22,7 +23,7 @@ import {
   triggerDailyEvent,
 } from "@/server/services/debug";
 import { runSelfTests } from "@/server/services/selftest";
-import { photosNearColor } from "@/server/debug/demo-photos";
+import { DEMO_PHOTOS, photosWithColor, themeMatchScore } from "@/server/debug/demo-photos";
 import { themeDayKey } from "@/lib/time";
 import { resetDb } from "./support/db";
 import { makeImage, makeUser } from "./support/factories";
@@ -61,11 +62,11 @@ describe("デバッグモード（仕様: 任意のタイミング・内容で�
     expect(Math.abs((await now()).getTime() - Date.now())).toBeLessThan(2000);
   });
 
-  it("任意の内容・表示テンプレートのお題を今すぐ始め、終わらせられる", async () => {
+  it("任意の内容のお題を今すぐ始め、終わらせられる", async () => {
     const me = await makeUser("確認する人");
     const at = await now();
-    const t = await startDebugTheme(me.viewer, { title: "デバッグ空", template: "kaleido" }, at);
-    expect(await getCurrentTheme(at)).toMatchObject({ id: t.id, title: "デバッグ空", template: "kaleido", source: "debug" });
+    const t = await startDebugTheme(me.viewer, { title: "デバッグ空" }, at);
+    expect(await getCurrentTheme(at)).toMatchObject({ id: t.id, title: "デバッグ空", source: "debug" });
     const random = await startDebugTheme(me.viewer, {}, new Date(at.getTime() + 1000));
     expect(random.title).not.toBe("");
     const next = await endCurrentTheme(new Date(at.getTime() + 2000));
@@ -99,18 +100,46 @@ describe("デバッグモード（仕様: 任意のタイミング・内容で�
     expect(left.filter((n) => n.actorId !== null)).toHaveLength(0);
   });
 
+  it("ダミー投稿・マスの写真・テスト用ユーザーのアイコンは、保存先にアップロードせず同梱の写真を配信する", async () => {
+    const files = async () => (await readdir(".data/test-uploads", { recursive: true }).catch(() => [])).length;
+    const me = await makeUser("確認する人");
+    const at = await now();
+    const before = await files();
+    await seedDemoData(me.viewer, { users: 3, postsPerUser: 1 }, at);
+    await createEvent({
+      title: "保存しない絵",
+      art: { w: 2, h: 2, palette: [{ hex: "#12131c", name: "夜の黒" }, { hex: "#d64545", name: "赤" }], cells: [0, 1, 1, 0] },
+      startsAt: new Date(at.getTime() - HOUR),
+      endsAt: new Date(at.getTime() + HOUR),
+      source: "debug",
+    });
+    expect(await fillEventCells(null, "all", at)).toMatchObject({ filled: 4, completed: true });
+    expect(await files()).toBe(before);
+
+    const testUsers = await listTestUsers();
+    expect(testUsers.every((u) => u.avatarKey?.match(/^demo\/[\w-]+\/avatar\.webp$/))).toBe(true);
+    const rows = await db.select().from(posts).where(inArray(posts.userId, testUsers.map((u) => u.id)));
+    expect(rows).toHaveLength(7);
+    expect(rows.every((p) => /^demo\/[\w-]+$/.test(p.imageKey) && p.width > 600)).toBe(true);
+    // 削除しても、同梱の写真は消えない
+    await purgeTestData();
+    expect(await files()).toBe(before);
+  });
+
   it("ダミーの投稿には Unsplash の写真を使い、お題に合う写真を優先する（撮影者をキャプションに表示）", async () => {
     const me = await makeUser("確認する人");
     const at = await now();
-    await startDebugTheme(me.viewer, { title: "雨", template: "window" }, at);
+    await startDebugTheme(me.viewer, { title: "雨" }, at);
     const r = await seedDemoData(me.viewer, { users: 2, postsPerUser: 2 }, at);
-    // 「雨」のタグを持つ写真は3枚（窓の雨粒・雨の日の緑・雨の日の傘）。残りの1枚はほかの写真
-    expect(r).toMatchObject({ posts: 4, matched: 3 });
+    // 「雨」に合う写真（窓の雨粒・雨の日の傘など）は4枚より多いので、4枚とも合う写真になる
+    expect(r).toMatchObject({ posts: 4, matched: 4 });
+    const rainy = new Set(DEMO_PHOTOS.filter((p) => themeMatchScore(p, { title: "雨" }) > 0).map((p) => p.title));
+    expect(rainy.size).toBeGreaterThan(4);
     const testUsers = await listTestUsers();
     const rows = await db.select().from(posts).where(inArray(posts.userId, testUsers.map((u) => u.id)));
-    const titles = rows.map((p) => p.title);
-    expect(titles).toEqual(expect.arrayContaining(["窓の雨粒", "雨の日の緑", "雨の日の傘"]));
+    expect(rows).toHaveLength(4);
     for (const p of rows) {
+      expect(rainy.has(p.title), p.title).toBe(true);
       expect(p.caption).toMatch(/写真: .+（Unsplash）/);
       expect(p.caption).toContain("#雨");
       expect(p.width).toBeGreaterThan(600);
@@ -134,10 +163,12 @@ describe("デバッグモード（仕様: 任意のタイミング・内容で�
     const detail = await getEventDetail(me.viewer, ev.id, at);
     expect(detail.event.status).toBe("completed");
     expect(detail.cells.every((c) => c.postId && c.tile)).toBe(true);
-    // マスは、その色に近い Unsplash の写真で埋まる（撮影者をキャプションに表示）
+    // マスは、その色がたくさん写っている（イベントの判定に合格する）Unsplash の写真で埋まる（撮影者をキャプションに表示）
+    const filled = await db.select().from(eventCells).where(eq(eventCells.eventId, ev.id));
+    expect(filled.every((c) => (c.coverage ?? 0) >= ev.threshold)).toBe(true);
     const p = await db.query.posts.findFirst({ where: eq(posts.id, detail.cells[1].postId!) });
-    const nearRed = photosNearColor("#d64545").slice(0, 3).map((x) => x.title);
-    expect(nearRed).toContain(p?.title);
+    const reds = (await photosWithColor("#d64545")).map((x) => x.title);
+    expect(reds).toContain(p?.title);
     expect(p?.caption).toContain("「赤」の1ピクセルに");
     expect(p?.caption).toMatch(/写真: .+（Unsplash）/);
     await expect(fillEventCells(null, 1, new Date(at.getTime() + 2 * HOUR))).rejects.toMatchObject({ status: 400 });

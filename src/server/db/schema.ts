@@ -14,7 +14,6 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { sql, type SQL } from "drizzle-orm";
-import { TEMPLATE_KEYS } from "../../lib/templates";
 import type { ColorFeatures } from "../../lib/color";
 import type { PhotoMeta } from "../../lib/photo-meta";
 import type { PaletteColor } from "../../lib/pixel-art";
@@ -104,7 +103,6 @@ export type SessionRow = typeof sessions.$inferSelect;
 // ---------------------------------------------------------------------------
 // お題（毎朝5時に切り替わる）
 // ---------------------------------------------------------------------------
-export const themeTemplate = pgEnum("theme_template", TEMPLATE_KEYS);
 export const themeSource = pgEnum("theme_source", ["auto", "admin", "debug"]);
 
 /** 自動で選ばれるお題の候補 */
@@ -112,8 +110,6 @@ export const themePool = pgTable("theme_pool", {
   id: uuid("id").primaryKey().defaultRandom(),
   title: text("title").notNull().unique(),
   description: text("description").notNull().default(""),
-  template: themeTemplate("template").notNull(),
-  accent: text("accent").notNull(),
   enabled: boolean("enabled").notNull().default(true),
   timesUsed: integer("times_used").notNull().default(0),
   lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
@@ -128,8 +124,6 @@ export const themes = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     title: text("title").notNull(),
     description: text("description").notNull().default(""),
-    template: themeTemplate("template").notNull(),
-    accent: text("accent").notNull(),
     startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
     endsAt: timestamp("ends_at", { withTimezone: true }).notNull(),
     /** 自動出題のお題のみ: お題の日（YYYY-MM-DD）。1日1つに限定する */

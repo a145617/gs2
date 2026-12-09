@@ -59,7 +59,7 @@ export default function EventCameraPage() {
   const plate = (
     <Plate label="あなたの色" testId="event-color-chip">
       <span className="h-5 w-5 shrink-0 rounded-[2px] ring-1 ring-black/10" style={{ background: myColor.hex }} aria-hidden="true" />
-      <span className="min-w-0 flex-1 truncate">{myColor.name}</span>
+      <span className="min-w-0 truncate">{myColor.name}</span>
       <span className="shrink-0 font-sans text-[11px] font-medium tracking-normal text-ink-3">写真の{Math.round(event.threshold * 100)}%以上</span>
     </Plate>
   );
