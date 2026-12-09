@@ -54,7 +54,7 @@ function AdminHomeContent() {
               <span className="block truncate text-lg font-bold text-ink">{theme ? `「${theme.theme.title}」` : "…"}</span>
               {theme && (
                 <span className="block truncate text-xs text-ink-3">
-                  {theme.theme.templateName} ・ {formatJstDateTime(theme.theme.startsAt)} 〜 {formatJstDateTime(theme.theme.endsAt)} ・ 投稿 {theme.postCount}
+                  {formatJstDateTime(theme.theme.startsAt)} 〜 {formatJstDateTime(theme.theme.endsAt)} ・ 投稿 {theme.postCount}
                 </span>
               )}
             </span>

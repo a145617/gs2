@@ -29,16 +29,15 @@ test.describe("デバッグモード", () => {
     }
   });
 
-  test("任意の内容・表示テンプレートのお題を今すぐ開始し、終わらせられる", async ({ page }) => {
+  test("任意の内容のお題を今すぐ開始し、終わらせられる", async ({ page }) => {
     await signup(page, { name: "お題を出す人" });
     await open(page, "/debug");
     const title = `デバッグ${Date.now().toString(36).slice(-4)}`;
     await page.getByTestId("debug-theme-input").fill(title);
-    await page.getByTestId("debug-theme-template").selectOption("water");
     await page.getByTestId("debug-theme-start").click();
     await expect(page.getByTestId("debug-theme-title")).toHaveText(`「${title}」`);
     const current = await (await page.request.get("/api/themes/current")).json();
-    expect(current.theme).toMatchObject({ title, template: "water", source: "debug" });
+    expect(current.theme).toMatchObject({ title, source: "debug" });
 
     await open(page, "/");
     await expect(page.getByTestId("today-theme").getByTestId("theme-title")).toContainText(title);
@@ -122,7 +121,7 @@ test.describe("デバッグモード", () => {
 
     await expect(page.getByTestId("debug-capabilities").locator("li")).not.toHaveCount(0);
     await expect(page.getByTestId("debug-device")).not.toHaveText("…");
-    await expect(page.getByTestId("checklist-item")).toHaveCount(17);
+    await expect(page.getByTestId("checklist-item")).toHaveCount(16);
 
     // 確認済みの印は、この端末に保存される
     const first = page.getByTestId("checklist-item").first().getByRole("checkbox");

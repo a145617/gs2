@@ -6,7 +6,7 @@ import { requireAdmin } from "@/server/http/viewer";
 import { now } from "@/server/clock";
 import { audit } from "@/server/services/admin";
 import { deleteUpcomingTheme, endThemeNow, toThemeDTO, updateTheme } from "@/server/services/themes";
-import { hexColorSchema, isoDateSchema, templateKeySchema, themeDescriptionSchema, themeTitleSchema } from "@/lib/validation";
+import { isoDateSchema, themeDescriptionSchema, themeTitleSchema } from "@/lib/validation";
 
 type Ctx = RouteContext<"/api/admin/themes/[id]">;
 
@@ -19,8 +19,6 @@ async function themeId(ctx: Ctx) {
 const patchSchema = z.object({
   title: themeTitleSchema.optional(),
   description: themeDescriptionSchema.optional(),
-  template: templateKeySchema.optional(),
-  accent: hexColorSchema.optional(),
   startsAt: isoDateSchema.optional(),
   endsAt: isoDateSchema.optional(),
 });

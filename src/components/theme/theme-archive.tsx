@@ -49,11 +49,11 @@ export function ThemeArchive() {
                 <DayMark dayKey={t.dayKey} />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="font-display truncate text-lg leading-snug font-bold text-ink">{t.title}</span>
-                  <span className="text-xs text-ink-3">
+                  <span className="flex gap-2 text-xs text-ink-3">
                     <span className="sr-only">{formatDayKey(t.dayKey)} ・ </span>
-                    {t.templateName}の日
-                    {t.isCurrent && <span className="ml-2 font-bold text-accent">開催中</span>}
-                    {t.source !== "auto" && <span className="ml-2">（{t.source === "admin" ? "管理者" : "デバッグ"}）</span>}
+                    {t.description && <span className="truncate">{t.description}</span>}
+                    {t.isCurrent && <span className="shrink-0 font-bold text-accent">開催中</span>}
+                    {t.source !== "auto" && <span className="shrink-0">（{t.source === "admin" ? "管理者" : "デバッグ"}）</span>}
                   </span>
                 </span>
                 <ChevronRight size={18} className="shrink-0 text-ink-3" />

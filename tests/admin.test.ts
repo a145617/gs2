@@ -221,7 +221,6 @@ describe("管理者（仕様: 任意の投稿・コメントの編集と削除�
     const scheduled = await scheduleTheme({
       title: "管理者のお題",
       description: "",
-      template: "prism",
       startsAt: new Date(AT.getTime() + HOUR),
       endsAt: new Date(AT.getTime() + 3 * HOUR),
       source: "admin",

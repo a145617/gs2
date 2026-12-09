@@ -39,7 +39,7 @@ test.describe("管理者", () => {
     await open(page, "/admin");
     await expect(page.getByText("管理者のみ利用できます")).toBeVisible();
     expect((await page.request.get("/api/admin/stats")).status()).toBe(403);
-    expect((await page.request.post("/api/admin/themes", { data: { mode: "now", title: "乗っ取り", template: "window" } })).status()).toBe(403);
+    expect((await page.request.post("/api/admin/themes", { data: { mode: "now", title: "乗っ取り" } })).status()).toBe(403);
   });
 
   test("任意の投稿を編集・非表示・削除でき、投稿者にお知らせが届く", async ({ page, browser }) => {
@@ -181,13 +181,12 @@ test.describe("管理者", () => {
     await open(page, "/admin/themes");
     const create = page.getByTestId("theme-create");
     await create.getByTestId("theme-title").fill(theme);
-    await create.getByTestId("theme-template").selectOption("prism");
     await create.getByTestId("theme-submit").click();
     await expect(page.getByTestId("admin-current-theme-title")).toHaveText(`「${theme}」`);
     await open(page, "/");
     await expect(page.getByTestId("today-theme").getByTestId("theme-title")).toContainText(theme);
     const current = await (await page.request.get("/api/themes/current")).json();
-    expect(current.theme).toMatchObject({ title: theme, template: "prism", source: "admin" });
+    expect(current.theme).toMatchObject({ title: theme, source: "admin" });
 
     // 今すぐ終了すると、いつものお題に戻る
     await open(page, "/admin/themes");

@@ -18,7 +18,6 @@ import { colorCoverage } from "@/lib/color";
 import { collectTags, extractTags } from "@/lib/hashtags";
 import { PRESET_SIZE, PRESETS, PRESET_KEYS } from "@/lib/pixel-art";
 import { normalizeForSearch, splitQuery } from "@/lib/search";
-import { isTemplateKey } from "@/lib/templates";
 import { nextThemeChange, themeDayKey } from "@/lib/time";
 
 // =============================================================================
@@ -143,8 +142,8 @@ const CHECKS: Check[] = [
       const at = await now();
       const t = await getCurrentTheme(at);
       assert(t.startsAt <= at && t.endsAt > at, "今の時刻を含むお題がありません");
-      assert(isTemplateKey(t.template), `表示テンプレートが正しくありません（${t.template}）`);
-      return `「${t.title}」（${t.template}・${t.source}）`;
+      assert(t.title.trim().length > 0, "お題が空になっています");
+      return `「${t.title}」（${t.source}）`;
     },
   },
   {

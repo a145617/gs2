@@ -179,9 +179,6 @@ export async function hydratePosts(
         ? {
             id: theme.id,
             title: theme.title,
-            template: theme.template,
-            templateName: theme.templateName,
-            accent: theme.accent,
             dayKey: theme.dayKey,
           }
         : null,

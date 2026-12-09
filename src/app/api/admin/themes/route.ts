@@ -43,7 +43,7 @@ export const POST = route(async (req: NextRequest) => {
   const admin = await requireAdmin(req);
   const input = schema.parse(await readJson(req));
   const at = await now();
-  const content = { title: input.title, description: input.description, template: input.template, accent: input.accent };
+  const content = { title: input.title, description: input.description };
   let row;
   if (input.mode === "now") {
     row = await startThemeNow({ ...content, endsAt: input.endsAt, source: "admin", createdById: admin.id }, at);
@@ -59,7 +59,6 @@ export const POST = route(async (req: NextRequest) => {
   }
   await audit(admin.id, input.mode === "now" ? "theme.start" : "theme.schedule", "theme", row.id, {
     title: row.title,
-    template: row.template,
     startsAt: row.startsAt.toISOString(),
     endsAt: row.endsAt.toISOString(),
   });

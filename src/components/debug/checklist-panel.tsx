@@ -40,13 +40,6 @@ const ITEMS: Item[] = [
     links: [{ href: "/", label: "ホーム" }, { href: "/bookmarks", label: "ブックマーク" }],
   },
   {
-    id: "templates",
-    group: "機能",
-    title: "お題ごとに投稿の見せ方が変わる",
-    how: "お題の表示テンプレート（窓・額縁・水面など12種類）を選んで開始し、投稿の見え方が変わることを確認します。",
-    links: [{ href: "#theme", label: "お題" }, { href: "/design/templates", label: "12種類の見本" }],
-  },
-  {
     id: "event",
     group: "機能",
     title: "毎日のモザイクアートで、色を集めて1枚の絵を完成させる",

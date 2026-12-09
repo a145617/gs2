@@ -1,6 +1,6 @@
 import { and, desc, eq, gte, inArray, lte, ne, notInArray, sql } from "drizzle-orm";
 import { db } from "../db/client";
-import { bookmarks, comments, follows, hashtags, likes, mutes, postHashtags, postViews, posts, themes, users } from "../db/schema";
+import { bookmarks, comments, follows, hashtags, likes, mutes, postHashtags, postViews, posts, users } from "../db/schema";
 import { getCurrentTheme } from "./themes";
 import { getGateInfo, hydratePosts, isLocked, type ViewerCtx } from "./posts";
 import { mediaUrl } from "../storage";
@@ -48,7 +48,6 @@ function random01(seed: number): number {
 export type Preference = {
   tags: Map<string, number>;
   authors: Map<string, number>;
-  templates: Map<string, number>;
   color: ColorFeatures | null;
   /** 好みの元になった操作の数 */
   signals: number;
@@ -62,7 +61,7 @@ function normalize(m: Map<string, number>) {
 
 /**
  * 閲覧者の好み: いいね・ブックマーク・コメント・閲覧した投稿から、
- * よく反応するハッシュタグ・作者・表示テンプレート・色合いを求める。
+ * よく反応するハッシュタグ・作者・色合いを求める。
  */
 export async function buildPreference(viewerId: string, at: Date): Promise<Preference> {
   const since = new Date(at.getTime() - 60 * DAY);
@@ -81,15 +80,14 @@ export async function buildPreference(viewerId: string, at: Date): Promise<Prefe
   add(commented, 2);
   add(viewed, 0.5);
 
-  const pref: Preference = { tags: new Map(), authors: new Map(), templates: new Map(), color: null, signals: weight.size };
+  const pref: Preference = { tags: new Map(), authors: new Map(), color: null, signals: weight.size };
   if (weight.size === 0) return pref;
 
   const ids = [...weight.keys()];
   const [postRows, tagRows] = await Promise.all([
     db
-      .select({ id: posts.id, userId: posts.userId, colors: posts.colors, template: themes.template })
+      .select({ id: posts.id, userId: posts.userId, colors: posts.colors })
       .from(posts)
-      .leftJoin(themes, eq(themes.id, posts.themeId))
       .where(inArray(posts.id, ids)),
     db
       .select({ postId: postHashtags.postId, name: hashtags.name })
@@ -105,7 +103,6 @@ export async function buildPreference(viewerId: string, at: Date): Promise<Prefe
   for (const p of postRows) {
     const w = weight.get(p.id) ?? 0;
     if (p.userId !== viewerId) pref.authors.set(p.userId, (pref.authors.get(p.userId) ?? 0) + w);
-    if (p.template) pref.templates.set(p.template, (pref.templates.get(p.template) ?? 0) + w);
     if (p.colors) {
       for (let i = 0; i < 12; i++) hue[i] += (p.colors.hue[i] ?? 0) * w;
       light += p.colors.lightness * w;
@@ -116,7 +113,6 @@ export async function buildPreference(viewerId: string, at: Date): Promise<Prefe
   for (const t of tagRows) pref.tags.set(t.name, (pref.tags.get(t.name) ?? 0) + (weight.get(t.postId) ?? 0));
   normalize(pref.tags);
   normalize(pref.authors);
-  normalize(pref.templates);
   if (total > 0) {
     const sum = hue.reduce((a, b) => a + b, 0) || 1;
     pref.color = { dominant: [], hue: hue.map((v) => v / sum), lightness: light / total, chroma: chroma / total };
@@ -129,7 +125,6 @@ type Candidate = {
   id: string;
   userId: string;
   themeId: string | null;
-  template: string | null;
   colors: ColorFeatures;
   likeCount: number;
   commentCount: number;
@@ -153,13 +148,12 @@ export function popularity(c: Pick<Candidate, "likeCount" | "commentCount" | "bo
   return Math.log1p(engagement) / Math.pow(1 + ageHours / 36, 0.6);
 }
 
-export function preferenceScore(c: Pick<Candidate, "tags" | "userId" | "template" | "colors">, pref: Preference) {
-  if (pref.signals === 0) return { tag: 0, author: 0, template: 0, color: 0, total: 0.35 };
+export function preferenceScore(c: Pick<Candidate, "tags" | "userId" | "colors">, pref: Preference) {
+  if (pref.signals === 0) return { tag: 0, author: 0, color: 0, total: 0.35 };
   const tag = c.tags.length ? Math.max(...c.tags.map((t) => pref.tags.get(t) ?? 0)) : 0;
   const author = pref.authors.get(c.userId) ?? 0;
-  const template = c.template ? (pref.templates.get(c.template) ?? 0) : 0;
   const color = pref.color ? colorSimilarity(c.colors, pref.color) : 0.5;
-  return { tag, author, template, color, total: 0.35 * tag + 0.25 * author + 0.1 * template + 0.3 * color };
+  return { tag, author, color, total: 0.4 * tag + 0.25 * author + 0.35 * color };
 }
 
 /**
@@ -182,7 +176,6 @@ export async function buildFeedOrder(viewer: ViewerCtx, at: Date, seed: string):
     id: posts.id,
     userId: posts.userId,
     themeId: posts.themeId,
-    template: themes.template,
     colors: posts.colors,
     likeCount: posts.likeCount,
     commentCount: posts.commentCount,
@@ -197,7 +190,6 @@ export async function buildFeedOrder(viewer: ViewerCtx, at: Date, seed: string):
     .select(select)
     .from(posts)
     .innerJoin(users, eq(users.id, posts.userId))
-    .leftJoin(themes, eq(themes.id, posts.themeId))
     .where(and(base, inArray(posts.userId, followingSub), gte(posts.createdAt, new Date(at.getTime() - FOLLOW_WINDOW))))
     .orderBy(desc(posts.createdAt))
     .limit(MAX_FOLLOWING);
@@ -209,7 +201,6 @@ export async function buildFeedOrder(viewer: ViewerCtx, at: Date, seed: string):
     .select(select)
     .from(posts)
     .innerJoin(users, eq(users.id, posts.userId))
-    .leftJoin(themes, eq(themes.id, posts.themeId))
     .where(
       and(
         base,
@@ -254,7 +245,6 @@ export async function buildFeedOrder(viewer: ViewerCtx, at: Date, seed: string):
       preference: {
         tag: Number(pref_.tag.toFixed(3)),
         author: Number(pref_.author.toFixed(3)),
-        template: Number(pref_.template.toFixed(3)),
         color: Number(pref_.color.toFixed(3)),
         total: Number(pref_.total.toFixed(3)),
       },
@@ -273,7 +263,7 @@ export async function buildFeedOrder(viewer: ViewerCtx, at: Date, seed: string):
     debug.set(r.id, {
       section: "following",
       popularity: 0,
-      preference: { tag: 0, author: 0, template: 0, color: 0, total: 0 },
+      preference: { tag: 0, author: 0, color: 0, total: 0 },
       themeBonus: 0,
       seen: Boolean(r.seen),
       weight: 0,

@@ -1,20 +1,20 @@
 "use client";
 
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { Camera } from "lucide-react";
 import { EventStage } from "@/components/event/event-stage";
-import { ThemeStage } from "@/components/stage/theme-stage";
 import { LinkButton } from "@/components/ui/button";
-import { formatDayKey } from "@/lib/time";
 import type { PostDTO } from "@/lib/types";
 import { LockedImage } from "./post-parts";
 
 /**
- * 投稿の写真。お題の投稿は、その日のお題の表示テンプレート（窓・額縁・フィルムなど）で表示する。
+ * 投稿の写真。写真はそのまま（飾りや効果を付けず、元の縦横比で）表示する。
+ * モザイクアートの投稿には、どの絵のどの色の1マスかを添える。
  * 今日のお題にまだ投稿していない人には、ぼかして表示する。
  */
 export function PostPhoto({ post, variant = "card" }: { post: PostDTO; variant?: "card" | "detail" }) {
-  const { image, event, theme } = post;
+  const { image, event } = post;
   if (post.locked || !image) {
     return (
       <LockedImage post={post} className="aspect-[4/5] w-full">
@@ -26,23 +26,12 @@ export function PostPhoto({ post, variant = "card" }: { post: PostDTO; variant?:
     );
   }
   const src = variant === "detail" ? image.lg : image.md;
-  const photo = event ? (
-    <EventStage post={{ ...post, image, event }} src={src} />
-  ) : theme ? (
-    <ThemeStage
-      template={theme.template}
-      accent={theme.accent}
-      src={src}
-      width={image.width}
-      height={image.height}
-      title={post.title}
-      authorName={post.author.displayName}
-      dayLabel={formatDayKey(theme.dayKey)}
-      variant={variant}
-    />
-  ) : (
-    <Link href={`/p/${post.id}`} className="block" aria-label={post.title}>
-      {/* eslint-disable-next-line @next/next/no-img-element -- 同一オリジンで配信する画像 */}
+  let photo: ReactNode;
+  if (event) {
+    photo = <EventStage post={{ ...post, image, event }} src={src} />;
+  } else {
+    const img = (
+      // eslint-disable-next-line @next/next/no-img-element -- 同一オリジンで配信する画像
       <img
         src={src}
         alt={post.title}
@@ -52,8 +41,18 @@ export function PostPhoto({ post, variant = "card" }: { post: PostDTO; variant?:
         decoding="async"
         className="w-full object-cover"
         style={{ aspectRatio: `${image.width} / ${image.height}`, background: `url(${post.placeholder}) center/cover` }}
+        data-testid="post-photo"
       />
-    </Link>
-  );
+    );
+    // フィードでは、写真を押すと投稿の画面を開く
+    photo =
+      variant === "card" ? (
+        <Link href={`/p/${post.id}`} className="block" aria-label={post.title}>
+          {img}
+        </Link>
+      ) : (
+        img
+      );
+  }
   return variant === "detail" ? <div data-testid="post-image">{photo}</div> : photo;
 }

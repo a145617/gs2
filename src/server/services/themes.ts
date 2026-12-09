@@ -4,7 +4,6 @@ import { themePool, themes, type ThemeRow } from "../db/schema";
 import { DEFAULT_THEME_POOL } from "../seed/theme-pool";
 import { badRequest, notFound } from "../http/respond";
 import { nextThemeChange, themeDayKey, themeDayStart } from "@/lib/time";
-import { TEMPLATES, type TemplateKey } from "@/lib/templates";
 import type { ThemeDTO } from "@/lib/types";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -14,9 +13,6 @@ export function toThemeDTO(t: ThemeRow, at: Date): ThemeDTO {
     id: t.id,
     title: t.title,
     description: t.description,
-    template: t.template,
-    templateName: TEMPLATES[t.template].name,
-    accent: t.accent,
     startsAt: t.startsAt.toISOString(),
     endsAt: t.endsAt.toISOString(),
     dayKey: t.dayKey ?? themeDayKey(t.startsAt),
@@ -35,8 +31,8 @@ export async function seedThemePool(): Promise<number> {
   return rows.length;
 }
 
-/** 候補から次のお題を選ぶ（使われた回数が少ないものを優先し、前日と同じ表示テンプレートは避ける） */
-async function pickFromPool(avoidTemplate?: TemplateKey) {
+/** 候補から次のお題を選ぶ（使われた回数が少ないものを優先する） */
+async function pickFromPool() {
   let candidates = await db
     .select()
     .from(themePool)
@@ -52,9 +48,7 @@ async function pickFromPool(avoidTemplate?: TemplateKey) {
       .orderBy(asc(themePool.timesUsed), sql`random()`)
       .limit(12);
   }
-  const preferred = candidates.filter((c) => c.template !== avoidTemplate);
-  const list = preferred.length > 0 ? preferred : candidates;
-  return list[Math.floor(Math.random() * Math.min(list.length, 6))] ?? null;
+  return candidates[Math.floor(Math.random() * Math.min(candidates.length, 6))] ?? null;
 }
 
 async function findActiveAt(at: Date): Promise<ThemeRow | null> {
@@ -72,13 +66,7 @@ async function ensureDailyTheme(at: Date): Promise<void> {
   const dayKey = themeDayKey(at);
   const exists = await db.query.themes.findFirst({ where: eq(themes.dayKey, dayKey), columns: { id: true } });
   if (exists) return;
-  const prev = await db
-    .select({ template: themes.template })
-    .from(themes)
-    .where(lt(themes.startsAt, themeDayStart(dayKey)))
-    .orderBy(desc(themes.startsAt))
-    .limit(1);
-  const pick = await pickFromPool(prev[0]?.template);
+  const pick = await pickFromPool();
   const startsAt = themeDayStart(dayKey);
   const fallback = DEFAULT_THEME_POOL[0];
   const inserted = await db
@@ -86,8 +74,6 @@ async function ensureDailyTheme(at: Date): Promise<void> {
     .values({
       title: pick?.title ?? fallback.title,
       description: pick?.description ?? fallback.description,
-      template: pick?.template ?? fallback.template,
-      accent: pick?.accent ?? fallback.accent,
       startsAt,
       endsAt: new Date(startsAt.getTime() + DAY),
       dayKey,
@@ -122,8 +108,6 @@ export async function getCurrentTheme(at: Date): Promise<ThemeRow> {
     .values({
       title: pick?.title ?? fallback.title,
       description: pick?.description ?? fallback.description,
-      template: pick?.template ?? fallback.template,
-      accent: pick?.accent ?? fallback.accent,
       startsAt: at,
       endsAt: nextThemeChange(at),
       source: "auto",
@@ -149,8 +133,6 @@ export async function getNextChangeAt(current: ThemeRow, at: Date): Promise<Date
 export type ThemeInput = {
   title: string;
   description?: string;
-  template: TemplateKey;
-  accent?: string;
 };
 
 /** 管理者・デバッグ: 任意のお題を今すぐ開始する（既定では次の朝5時まで） */
@@ -165,8 +147,6 @@ export async function startThemeNow(
     .values({
       title: input.title,
       description: input.description ?? "",
-      template: input.template,
-      accent: input.accent ?? TEMPLATES[input.template].accent,
       startsAt: at,
       endsAt,
       source: input.source,
@@ -186,8 +166,6 @@ export async function scheduleTheme(
     .values({
       title: input.title,
       description: input.description ?? "",
-      template: input.template,
-      accent: input.accent ?? TEMPLATES[input.template].accent,
       startsAt: input.startsAt,
       endsAt: input.endsAt,
       source: input.source,
@@ -207,8 +185,6 @@ export async function updateTheme(id: string, patch: Partial<ThemeInput> & { sta
   const values: Partial<ThemeRow> = {};
   if (patch.title !== undefined) values.title = patch.title;
   if (patch.description !== undefined) values.description = patch.description;
-  if (patch.template !== undefined) values.template = patch.template;
-  if (patch.accent !== undefined) values.accent = patch.accent;
   if (patch.startsAt !== undefined) values.startsAt = patch.startsAt;
   if (patch.endsAt !== undefined) values.endsAt = patch.endsAt;
   const [row] = await db.update(themes).set(values).where(eq(themes.id, id)).returning();
@@ -255,7 +231,7 @@ export async function deleteUpcomingTheme(id: string, at: Date) {
 
 // ------------------------------------------------------------- お題の候補
 export async function listPool() {
-  return db.select().from(themePool).orderBy(asc(themePool.template), asc(themePool.title));
+  return db.select().from(themePool).orderBy(asc(themePool.title));
 }
 
 export async function addPoolEntry(input: ThemeInput) {
@@ -264,8 +240,6 @@ export async function addPoolEntry(input: ThemeInput) {
     .values({
       title: input.title,
       description: input.description ?? "",
-      template: input.template,
-      accent: input.accent ?? TEMPLATES[input.template].accent,
     })
     .onConflictDoNothing({ target: themePool.title })
     .returning();

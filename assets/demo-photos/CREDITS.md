@@ -11,7 +11,7 @@
 - テスト用ユーザーのアイコン
 - 疑似カメラの映像（写真をゆっくり動かしたもの。イベントでは担当の色に近い写真）
 - サンプルのRAW（DNG）: #16「湖の朝」をリニアRGBの DNG に変換したもの（撮影情報は RAW 現像の画面の確認用の値）
-- 表示テンプレートの見本（`public/samples/sunset-sea.jpg`）: #3「海に沈む夕日」
+- デザインの見本（`/design` のすりガラスの背景、`public/samples/sunset-sea.jpg`）: #3「海に沈む夕日」
 - 自動テストで投稿する写真（`e2e/fixtures/photo.jpg`: #1「夏の入道雲」、`red.jpg`: #24「赤の中の一輪」、`sample.dng`、
   `tests/support/factories.ts`、自己診断）
 

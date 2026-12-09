@@ -62,11 +62,11 @@ describe("デバッグモード（仕様: 任意のタイミング・内容で�
     expect(Math.abs((await now()).getTime() - Date.now())).toBeLessThan(2000);
   });
 
-  it("任意の内容・表示テンプレートのお題を今すぐ始め、終わらせられる", async () => {
+  it("任意の内容のお題を今すぐ始め、終わらせられる", async () => {
     const me = await makeUser("確認する人");
     const at = await now();
-    const t = await startDebugTheme(me.viewer, { title: "デバッグ空", template: "kaleido" }, at);
-    expect(await getCurrentTheme(at)).toMatchObject({ id: t.id, title: "デバッグ空", template: "kaleido", source: "debug" });
+    const t = await startDebugTheme(me.viewer, { title: "デバッグ空" }, at);
+    expect(await getCurrentTheme(at)).toMatchObject({ id: t.id, title: "デバッグ空", source: "debug" });
     const random = await startDebugTheme(me.viewer, {}, new Date(at.getTime() + 1000));
     expect(random.title).not.toBe("");
     const next = await endCurrentTheme(new Date(at.getTime() + 2000));
@@ -129,7 +129,7 @@ describe("デバッグモード（仕様: 任意のタイミング・内容で�
   it("ダミーの投稿には Unsplash の写真を使い、お題に合う写真を優先する（撮影者をキャプションに表示）", async () => {
     const me = await makeUser("確認する人");
     const at = await now();
-    await startDebugTheme(me.viewer, { title: "雨", template: "window" }, at);
+    await startDebugTheme(me.viewer, { title: "雨" }, at);
     const r = await seedDemoData(me.viewer, { users: 2, postsPerUser: 2 }, at);
     // 「雨」のタグを持つ写真は3枚（窓の雨粒・雨の日の緑・雨の日の傘）。残りの1枚はほかの写真
     expect(r).toMatchObject({ posts: 4, matched: 3 });

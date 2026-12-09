@@ -6,13 +6,12 @@ import { requireDebug } from "@/server/http/debug";
 import { now } from "@/server/clock";
 import { endCurrentTheme, startDebugTheme } from "@/server/services/debug";
 import { toThemeDTO } from "@/server/services/themes";
-import { isoDateSchema, templateKeySchema, themeDescriptionSchema, themeTitleSchema } from "@/lib/validation";
+import { isoDateSchema, themeDescriptionSchema, themeTitleSchema } from "@/lib/validation";
 
 const schema = z.object({
   /** 省略すると、お題の候補からランダムに選ぶ */
   title: themeTitleSchema.optional(),
   description: themeDescriptionSchema.optional(),
-  template: templateKeySchema.optional(),
   endsAt: isoDateSchema.optional(),
 });
 

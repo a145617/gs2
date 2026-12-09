@@ -95,11 +95,6 @@ export type ThemeDTO = {
   id: string;
   title: string;
   description: string;
-  template: import("./templates").TemplateKey;
-  /** 表示テンプレートの名前（窓・額縁 など） */
-  templateName: string;
-  /** お題の色（写真の表示テンプレートの効果に使う） */
-  accent: string;
   startsAt: string;
   endsAt: string;
   /** お題の日（YYYY-MM-DD、朝5時切り替え） */
@@ -148,7 +143,7 @@ export type PostDTO = {
   caption: string;
   tags: string[];
   meta: import("./photo-meta").PhotoMeta | null;
-  theme: Pick<ThemeDTO, "id" | "title" | "template" | "templateName" | "accent" | "dayKey"> | null;
+  theme: Pick<ThemeDTO, "id" | "title" | "dayKey"> | null;
   eventId: string | null;
   /** イベントの投稿なら、イベント名と担当した色 */
   event: { id: string; title: string; colorHex: string; colorName: string } | null;
@@ -167,8 +162,8 @@ export type FeedItemDebug = {
   section: "following" | "discover";
   /** その時点での人気（閲覧数・いいね等、0〜1に正規化） */
   popularity: number;
-  /** 好みとの近さ（ハッシュタグ・作者・表示テンプレート・色合い） */
-  preference: { tag: number; author: number; template: number; color: number; total: number };
+  /** 好みとの近さ（ハッシュタグ・作者・色合い） */
+  preference: { tag: number; author: number; color: number; total: number };
   /** 今日のお題の投稿への加点 */
   themeBonus: number;
   /** 閲覧済みか（閲覧済みは出にくくする） */
