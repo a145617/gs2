@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { TEMPLATE_KEYS } from "./templates";
 
 // クライアントとサーバーで共有する入力チェック
 
@@ -112,15 +111,9 @@ export const themeDescriptionSchema = z
   .transform(cleanText)
   .pipe(z.string().max(THEME_LIMITS.description, `説明は${THEME_LIMITS.description}文字以内にしてください`));
 
-export const templateKeySchema = z.enum(TEMPLATE_KEYS, "表示テンプレートを選んでください");
-
-export const hexColorSchema = z.string().regex(/^#[0-9a-fA-F]{6}$/, "色は #RRGGBB の形式で指定してください");
-
 export const themeInputSchema = z.object({
   title: themeTitleSchema,
   description: themeDescriptionSchema.default(""),
-  template: templateKeySchema,
-  accent: hexColorSchema.optional(),
 });
 
 /** 日時（ISO 8601、タイムゾーン付き） */

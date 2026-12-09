@@ -32,8 +32,6 @@ export type PoolEntry = {
   id: string;
   title: string;
   description: string;
-  template: ThemeDTO["template"];
-  accent: string;
   enabled: boolean;
   timesUsed: number;
   lastUsedAt: string | null;

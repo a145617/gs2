@@ -23,7 +23,6 @@ import { endThemeNow, getCurrentTheme, getNextChangeAt, startThemeNow, toThemeDT
 import { createUser, deleteAccount, setBundledAvatar } from "./users";
 import { recordViews } from "./views";
 import { nextThemeChange } from "@/lib/time";
-import type { TemplateKey } from "@/lib/templates";
 import { colorCoverage } from "@/lib/color";
 
 // =============================================================================
@@ -72,25 +71,16 @@ export async function shiftClock(action: ClockAction) {
 /** 任意の内容（省略時は候補からランダム）のお題を今すぐ始める */
 export async function startDebugTheme(
   viewer: ViewerCtx,
-  input: { title?: string; description?: string; template?: TemplateKey; endsAt?: Date },
+  input: { title?: string; description?: string; endsAt?: Date },
   at: Date,
 ) {
   let { title, description } = input;
-  let template = input.template;
-  let accent: string | undefined;
   if (!title) {
     const [p] = await db.select().from(themePool).where(eq(themePool.enabled, true)).orderBy(sql`random()`).limit(1);
     title = p?.title ?? "デバッグのお題";
     description ??= p?.description ?? "";
-    if (!template) {
-      template = p?.template ?? "window";
-      accent = p?.accent;
-    }
   }
-  return startThemeNow(
-    { title, description: description ?? "", template: template ?? "window", accent, endsAt: input.endsAt, source: "debug", createdById: viewer.id },
-    at,
-  );
+  return startThemeNow({ title, description: description ?? "", endsAt: input.endsAt, source: "debug", createdById: viewer.id }, at);
 }
 
 /** 現在のお題を今すぐ終了する（いつものお題、またはその日の臨時のお題に切り替わる） */
