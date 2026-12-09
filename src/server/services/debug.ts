@@ -1,4 +1,3 @@
-import { randomBytes } from "node:crypto";
 import { and, asc, count, desc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import { db } from "../db/client";
 import { eventCells, eventParticipants, posts, themePool, users, type UserRow } from "../db/schema";
@@ -6,7 +5,6 @@ import { badRequest, HttpError } from "../http/respond";
 import { getClockOffsetMs, setClockOffsetMs } from "../clock";
 import { mosaicTileWidth, processPostImage, type ProcessedPostImage } from "../images";
 import { mediaUrl } from "../storage";
-import { randomId } from "../auth/tokens";
 import { avatarPhoto, loadDemoPhoto, photoForColor, pickDemoPhotos, requireDemoPhoto } from "../debug/demo-photos";
 import { purgeUserContent } from "./admin";
 import {
@@ -114,15 +112,19 @@ export async function listTestUsers(): Promise<UserRow[]> {
     .orderBy(asc(users.createdAt));
 }
 
+/** テスト用のアカウントを作る（その名前をほかの人が使っていれば、「テスト・ハル（2）」のように番号を付ける） */
+async function createTestAccount(displayName: string, role: "user" | "admin"): Promise<UserRow> {
+  for (let k = 1; ; k++) {
+    try {
+      return await createUser({ displayName: k === 1 ? displayName : `${displayName}（${k}）`, role, isTestUser: true });
+    } catch (e) {
+      if (!(e instanceof HttpError && e.code === "name_taken") || k >= 20) throw e;
+    }
+  }
+}
+
 async function makeTestUser(displayName: string, seed: number, role: "user" | "admin" = "user") {
-  const u = await createUser({
-    email: `debug-${randomId(10).toLowerCase()}@hitokoma.test`,
-    // テスト用ユーザーには「切り替え」でだけ入れる（パスワードは誰にも分からない値にする）
-    password: randomBytes(24).toString("base64url"),
-    displayName,
-    role,
-    isTestUser: true,
-  });
+  const u = await createTestAccount(displayName, role);
   const image = await loadDemoPhoto(avatarPhoto(seed));
   return image ? setAvatar(u.id, image) : u;
 }

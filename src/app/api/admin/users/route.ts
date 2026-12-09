@@ -3,7 +3,7 @@ import { route, json } from "@/server/http/respond";
 import { requireAdmin } from "@/server/http/viewer";
 import { adminListUsers } from "@/server/services/admin";
 
-/** アカウントの一覧（q=ユーザー名・ユーザーID・メールアドレス） */
+/** アカウントの一覧（q=ユーザー名・ユーザーID） */
 export const GET = route(async (req: NextRequest) => {
   await requireAdmin(req);
   const sp = req.nextUrl.searchParams;

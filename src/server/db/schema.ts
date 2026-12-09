@@ -13,6 +13,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import { sql, type SQL } from "drizzle-orm";
 import { TEMPLATE_KEYS } from "../../lib/templates";
 import type { ColorFeatures } from "../../lib/color";
 import type { PhotoMeta } from "../../lib/photo-meta";
@@ -37,16 +38,24 @@ export const appSettings = pgTable("app_settings", {
 export const userRole = pgEnum("user_role", ["user", "admin"]);
 export const userStatus = pgEnum("user_status", ["active", "deleted"]);
 
+/**
+ * ユーザー名を比べるときの形（全角・半角、英字の大文字・小文字、空白の続き方のゆれをそろえる）。
+ * 新規登録・ログイン・名前の変更で「同じユーザー名か」を判定するのに使う。
+ * 保存されている名前（users.name_key）も入力された名前も DB の中で同じ式で計算するので、判定が食い違わない。
+ */
+export const nameKeySql = (value: SQL) =>
+  sql`btrim(regexp_replace(lower(normalize(${value}, NFKC)), '[[:space:]]+', ' ', 'g'))`;
+
 export const users = pgTable(
   "users",
   {
     id: uuid("id").primaryKey().defaultRandom(),
     /** アカウント作成時に自動で割り振るユーザーID（変更不可） */
     handle: text("handle").notNull().unique(),
-    email: text("email").notNull().unique(),
-    passwordHash: text("password_hash").notNull(),
-    /** ユーザー名（本人が変更できる表示名） */
+    /** ユーザー名（本人が変更できる表示名）。ログインにも使い、削除されていないアカウントの間で重ならない */
     displayName: text("display_name").notNull(),
+    /** ユーザー名を比べるときの形（display_name から自動で計算される） */
+    nameKey: text("name_key").generatedAlwaysAs(nameKeySql(sql.raw(`"display_name"`))),
     bio: text("bio").notNull().default(""),
     /** アイコン画像の保存キー（未設定なら null） */
     avatarKey: text("avatar_key"),
@@ -58,7 +67,11 @@ export const users = pgTable(
     updatedAt: updatedAt(),
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
   },
-  (t) => [index("users_created_idx").on(t.createdAt)],
+  (t) => [
+    index("users_created_idx").on(t.createdAt),
+    // 削除されたアカウント（名前は「削除されたユーザー」になる）は除いて、同じユーザー名を使えないようにする
+    uniqueIndex("users_name_key_idx").on(t.nameKey).where(sql`${t.status} = 'active'`),
+  ],
 );
 
 export const sessions = pgTable(

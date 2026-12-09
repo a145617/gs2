@@ -23,14 +23,14 @@ async function quickPost(page: Page, title: string, caption = "", fixture = "pho
 
 test.describe("いいね・コメント・ブックマーク・フォロー・お知らせ・ハッシュタグ", () => {
   test("ほかのユーザーの投稿にいいね・コメント・ブックマークし、相手にお知らせが届く", async ({ page, browser }) => {
-    const author = await signup(page, { name: "投稿した人" });
+    await signup(page, { name: "投稿した人" });
     const tag = `タグ${Date.now().toString(36)}`;
     const post = await quickPost(page, "ひとこまの空", `雲がきれい #${tag}`);
     const authorHandle = (await (await page.request.get("/api/me")).json()).user.handle as string;
 
     const ctx = await browser.newContext({ ...test.info().project.use });
     const other = await ctx.newPage();
-    await signup(other, { name: "見た人" });
+    const viewer = await signup(other, { name: "見た人" });
     await quickPost(other, "わたしの空", "", "red.jpg");
 
     await other.bringToFront();
@@ -65,11 +65,10 @@ test.describe("いいね・コメント・ブックマーク・フォロー・�
     await page.getByRole("link", { name: /お知らせ/ }).click();
     const list = page.getByTestId("notification-text");
     await expect(list).toHaveCount(3);
-    await expect(page.getByTestId("notifications")).toContainText("見た人さんにフォローされました");
-    await expect(page.getByTestId("notifications")).toContainText("見た人さんがコメントしました");
-    await expect(page.getByTestId("notifications")).toContainText("見た人さんがあなたの投稿にいいねしました");
+    await expect(page.getByTestId("notifications")).toContainText(`${viewer.name}さんにフォローされました`);
+    await expect(page.getByTestId("notifications")).toContainText(`${viewer.name}さんがコメントしました`);
+    await expect(page.getByTestId("notifications")).toContainText(`${viewer.name}さんがあなたの投稿にいいねしました`);
     await expect(page.getByTestId("unread-badge")).toHaveCount(0);
-    expect(author.email).toBeTruthy();
     await ctx.close();
   });
 });

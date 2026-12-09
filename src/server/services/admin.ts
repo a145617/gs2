@@ -176,7 +176,7 @@ export async function adminListUsers(q: string, cursor: string | null) {
   const term = q.trim().replace(/^@/, "");
   if (term) {
     const like = `%${escapeLike(term)}%`;
-    conds.push(or(ilike(users.displayName, like), ilike(users.handle, like), ilike(users.email, like))!);
+    conds.push(or(ilike(users.displayName, like), ilike(users.handle, like))!);
   }
   if (c) conds.push(or(lt(users.createdAt, c.createdAt), and(eq(users.createdAt, c.createdAt), lt(users.id, c.id)))!);
   const rows = await db.select().from(users).where(and(...conds)).orderBy(desc(users.createdAt), desc(users.id)).limit(PAGE + 1);
@@ -214,7 +214,6 @@ function adminUserSummary(u: UserRow) {
     id: u.id,
     handle: u.handle,
     displayName: u.displayName,
-    email: u.email,
     avatarUrl: mediaUrl(u.avatarKey),
     bio: u.bio,
     role: u.role,

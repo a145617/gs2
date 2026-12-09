@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useSWRConfig } from "swr";
-import { ImageUp, KeyRound, LogOut, Trash } from "lucide-react";
+import { ImageUp, LogOut, Trash } from "lucide-react";
 import { AvatarPicker } from "@/components/profile/avatar-picker";
 import { ProfileForm } from "@/components/profile/profile-form";
 import { PageHeader } from "@/components/shell/page-header";
@@ -18,10 +18,9 @@ import { PageSpinner } from "@/components/ui/spinner";
 import { Toggle } from "@/components/ui/toggle";
 import { useToast } from "@/components/ui/toast";
 import { requestMotionPermission } from "@/components/shell/light-source";
-import { api, ApiError, fieldErrors } from "@/lib/client/api";
+import { api, ApiError } from "@/lib/client/api";
 import { useDynamicLight } from "@/lib/client/prefs";
 import { useMe, useUpdateMe } from "@/lib/client/session";
-import { LIMITS } from "@/lib/validation";
 import type { Me } from "@/lib/types";
 
 export default function SettingsPage() {
@@ -108,7 +107,6 @@ function AccountSection({ me }: { me: Me }) {
   const router = useRouter();
   const { mutate } = useSWRConfig();
   const toast = useToast();
-  const [pwOpen, setPwOpen] = useState(false);
   const [delOpen, setDelOpen] = useState(false);
 
   async function logout() {
@@ -122,12 +120,10 @@ function AccountSection({ me }: { me: Me }) {
     <section>
       <SectionTitle>アカウント</SectionTitle>
       <Card className="flex flex-col gap-3">
-        <p className="px-1 text-sm text-ink-2">
-          メールアドレス: <span className="break-all text-ink">{me.email}</span>
+        <p className="px-1 text-sm text-ink-2" data-testid="login-name-note">
+          ログインには、ユーザー名「<span className="font-bold break-all text-ink">{me.displayName}</span>
+          」を使います（パスワードはありません）。ユーザー名を変えたら、次からは新しいユーザー名でログインしてください。
         </p>
-        <Button icon={<KeyRound size={16} />} onClick={() => setPwOpen(true)}>
-          パスワードを変更
-        </Button>
         <Button icon={<LogOut size={16} />} onClick={logout}>
           ログアウト
         </Button>
@@ -135,68 +131,13 @@ function AccountSection({ me }: { me: Me }) {
           アカウントを削除
         </Button>
       </Card>
-      <PasswordSheet open={pwOpen} onClose={() => setPwOpen(false)} />
-      <DeleteSheet open={delOpen} onClose={() => setDelOpen(false)} />
+      <DeleteSheet me={me} open={delOpen} onClose={() => setDelOpen(false)} />
     </section>
   );
 }
 
-function PasswordSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const [currentPassword, setCurrent] = useState("");
-  const [newPassword, setNext] = useState("");
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [saving, setSaving] = useState(false);
-  const toast = useToast();
-
-  async function onSubmit(e: FormEvent) {
-    e.preventDefault();
-    setSaving(true);
-    setErrors({});
-    try {
-      await api("/api/me/password", { method: "POST", json: { currentPassword, newPassword } });
-      toast.success("パスワードを変更しました");
-      setCurrent("");
-      setNext("");
-      onClose();
-    } catch (err) {
-      const fields = fieldErrors(err);
-      setErrors(fields);
-      if (!Object.keys(fields).length) toast.error(err instanceof ApiError ? err.message : "変更できませんでした");
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  return (
-    <Sheet open={open} onClose={onClose} title="パスワードを変更">
-      <form onSubmit={onSubmit} className="flex flex-col gap-4">
-        <TextField
-          label="現在のパスワード"
-          type="password"
-          autoComplete="current-password"
-          value={currentPassword}
-          onChange={(e) => setCurrent(e.target.value)}
-          error={errors.currentPassword}
-        />
-        <TextField
-          label="新しいパスワード"
-          type="password"
-          autoComplete="new-password"
-          value={newPassword}
-          onChange={(e) => setNext(e.target.value)}
-          error={errors.newPassword}
-          hint={`${LIMITS.passwordMin}文字以上`}
-        />
-        <Button type="submit" variant="accent" loading={saving}>
-          変更する
-        </Button>
-      </form>
-    </Sheet>
-  );
-}
-
-function DeleteSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const [password, setPassword] = useState("");
+function DeleteSheet({ me, open, onClose }: { me: Me; open: boolean; onClose: () => void }) {
+  const [confirmName, setConfirmName] = useState("");
   const [error, setError] = useState<string>();
   const [saving, setSaving] = useState(false);
   const router = useRouter();
@@ -208,7 +149,7 @@ function DeleteSheet({ open, onClose }: { open: boolean; onClose: () => void }) 
     setSaving(true);
     setError(undefined);
     try {
-      await api("/api/me", { method: "DELETE", json: { password } });
+      await api("/api/me", { method: "DELETE", json: { confirmName } });
       await mutate(() => true, undefined, { revalidate: false });
       toast.show("アカウントを削除しました");
       router.replace("/signup");
@@ -223,14 +164,14 @@ function DeleteSheet({ open, onClose }: { open: boolean; onClose: () => void }) 
     <Sheet open={open} onClose={onClose} title="アカウントを削除">
       <form onSubmit={onSubmit} className="flex flex-col gap-4">
         <p className="text-sm text-ink-2">
-          削除すると、プロフィールとこれまでの投稿は表示されなくなり、元に戻せません。確認のためパスワードを入力してください。
+          削除すると、プロフィールとこれまでの投稿は表示されなくなり、元に戻せません。確認のため、ユーザー名「
+          <span className="font-bold break-all text-ink">{me.displayName}</span>」を入力してください。
         </p>
         <TextField
-          label="パスワード"
-          type="password"
-          autoComplete="current-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          label="ユーザー名"
+          autoComplete="off"
+          value={confirmName}
+          onChange={(e) => setConfirmName(e.target.value)}
           error={error}
         />
         <Button type="submit" variant="danger" loading={saving}>

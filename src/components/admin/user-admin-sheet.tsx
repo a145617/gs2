@@ -56,6 +56,7 @@ function ProfileForm({ detail, onSaved, onCancel }: { detail: AdminUserDetail; o
         onChange={(e) => setDisplayName(e.target.value)}
         maxLength={LIMITS.displayName}
         error={errors.displayName}
+        hint="ユーザー名はログインにも使われます。変えると、本人は次から新しいユーザー名でログインします"
       />
       <TextArea label="自己紹介" value={bio} onChange={(e) => setBio(e.target.value)} maxLength={LIMITS.bio} error={errors.bio} rows={3} />
       {u.avatarUrl && (
@@ -177,7 +178,7 @@ function UserAdminPanel({ userId, onChanged, onClose }: { userId: string; onChan
         <div className="min-w-0 flex-1">
           <p className="truncate font-bold text-ink">{u.displayName}</p>
           <p className="truncate text-xs text-ink-3">
-            @{u.handle} ・ {u.email}
+            @{u.handle}
           </p>
           <div className="mt-1 flex flex-wrap gap-1.5">
             {u.role === "admin" && <StatusChip tone="accent">管理者</StatusChip>}

@@ -45,6 +45,7 @@ export function ProfileForm({ me, onSaved, children }: { me: Me; onSaved?: () =>
         maxLength={LIMITS.displayName}
         counter={`${displayName.length} / ${LIMITS.displayName}`}
         error={errors.displayName}
+        hint="ログインにも使います。ほかの人と同じ名前は使えません"
       />
       {children}
       <TextArea

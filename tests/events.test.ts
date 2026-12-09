@@ -259,7 +259,7 @@ describe("イベント（仕様: 特定の色を指定され、その色を多�
       // 最近2週間に40人が投稿していれば、1人2枚ほどで埋まる 9×9
       const people = await db
         .insert(users)
-        .values(Array.from({ length: 40 }, (_, i) => ({ email: `grid${i}@example.com`, passwordHash: "x", handle: `grid${i}`, displayName: `人${i}` })))
+        .values(Array.from({ length: 40 }, (_, i) => ({ handle: `grid${i}`, displayName: `人${i}` })))
         .returning({ id: users.id });
       await db.insert(posts).values(
         people.map((p) => ({

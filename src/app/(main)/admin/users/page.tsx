@@ -22,7 +22,7 @@ function AdminUsersContent() {
   return (
     <div className="flex flex-col gap-4 animate-fade-up">
       <PageHeader title="アカウント" subtitle="警告・プロフィールの修正・削除ができます" back="/admin" />
-      <AdminSearch placeholder="ユーザー名・ユーザーID・メールアドレスで検索" onSearch={setQ} />
+      <AdminSearch placeholder="ユーザー名・ユーザーIDで検索" onSearch={setQ} />
       {list.isLoading ? (
         <PageSpinner />
       ) : list.items.length === 0 ? (
@@ -41,7 +41,7 @@ function AdminUsersContent() {
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[15px] font-bold text-ink">{u.displayName}</span>
                   <span className="block truncate text-xs text-ink-3">
-                    @{u.handle} ・ {u.email} ・ {formatJstDate(u.createdAt)}登録
+                    @{u.handle} ・ {formatJstDate(u.createdAt)}登録
                   </span>
                   <span className="mt-1 flex flex-wrap gap-1.5">
                     {u.role === "admin" && <StatusChip tone="accent">管理者</StatusChip>}

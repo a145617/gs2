@@ -3,11 +3,8 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { login, open, signup } from "./helpers";
 
-// 初期管理者（npm run seed で .env.local の ADMIN_EMAIL / ADMIN_PASSWORD から作られる）
-const ADMIN = {
-  email: process.env.ADMIN_EMAIL ?? "admin@example.com",
-  password: process.env.ADMIN_PASSWORD ?? "change-me-please",
-};
+// 初期管理者のユーザー名（npm run seed で .env.local の ADMIN_NAME から作られる）
+const ADMIN_NAME = process.env.ADMIN_NAME ?? "管理者";
 
 const uid = () => Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36);
 
@@ -50,7 +47,7 @@ test.describe("管理者", () => {
     const title = `管理テスト${uid()}`;
     const post = await quickPost(author.page, title, "#元のタグ");
 
-    await login(page, ADMIN.email, ADMIN.password);
+    await login(page, ADMIN_NAME);
     await open(page, `/p/${post.id}`);
     await expect(page.getByTestId("post-title")).toHaveText(title);
 
@@ -97,7 +94,7 @@ test.describe("管理者", () => {
       (await b.page.request.post("/api/reports", { data: { targetType: "post", targetId: post.id, reason: "spam", detail: "宣伝です" } })).status(),
     ).toBe(201);
 
-    await login(page, ADMIN.email, ADMIN.password);
+    await login(page, ADMIN_NAME);
     await open(page, `/p/${post.id}`);
     // コメントの編集
     await page.getByTestId("admin-comment-menu").click();
@@ -135,9 +132,9 @@ test.describe("管理者", () => {
   test("アカウントへの警告は本人が確認するまで表示され続け、アカウントを削除するとログインできなくなる", async ({ page, browser }) => {
     const target = await another(browser, `警告される人${uid()}`);
 
-    await login(page, ADMIN.email, ADMIN.password);
+    await login(page, ADMIN_NAME);
     await open(page, "/admin/users");
-    await page.getByRole("searchbox").fill(target.creds.email);
+    await page.getByRole("searchbox").fill(target.creds.name);
     await page.getByRole("searchbox").press("Enter");
     const row = page.getByTestId("admin-user-row").filter({ hasText: target.creds.name });
     await expect(row).toHaveCount(1);
@@ -166,7 +163,7 @@ test.describe("管理者", () => {
 
     expect((await target.page.request.get("/api/me")).status()).toBe(401);
     const relogin = await target.page.request.post("/api/auth/login", {
-      data: { email: target.creds.email, password: target.creds.password },
+      data: { displayName: target.creds.name },
     });
     expect(relogin.status()).toBe(401);
 
@@ -177,7 +174,7 @@ test.describe("管理者", () => {
   });
 
   test("任意のタイミング・内容で、お題とイベントを開催・終了できる", async ({ page }) => {
-    await login(page, ADMIN.email, ADMIN.password);
+    await login(page, ADMIN_NAME);
 
     // お題を今すぐ開始
     const theme = `E2Eお題${uid()}`.slice(0, 20);

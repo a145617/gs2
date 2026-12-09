@@ -9,12 +9,7 @@ let n = 0;
 /** テスト用ユーザーを作る */
 export async function makeUser(name = "ユーザー", role: "user" | "admin" = "user") {
   n++;
-  const u = await createUser({
-    email: `user${n}-${Date.now()}@example.com`,
-    password: "password1",
-    displayName: `${name}${n}`,
-    role,
-  });
+  const u = await createUser({ displayName: `${name}${n}`, role });
   const viewer: ViewerCtx = { id: u.id, role: u.role };
   return { ...u, viewer };
 }
