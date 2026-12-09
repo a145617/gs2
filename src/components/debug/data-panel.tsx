@@ -21,7 +21,7 @@ export function DataPanel({ status, impersonating }: { status: DebugStatus; impe
       id="data"
       icon={<Database size={20} />}
       title="テスト用のデータ"
-      description="ほかの人の投稿がないと確認できない機能（投稿後の閲覧・いいね・コメント・フィードの並び・検索・お知らせなど）のために、テスト用ユーザーとその投稿を作ります。写真は Unsplash の100枚から、今日のお題に合うものを優先して使います（撮影者はキャプションに表示）。"
+      description="ほかの人の投稿がないと確認できない機能（投稿後の閲覧・いいね・コメント・フィードの並び・検索・お知らせなど）のために、テスト用ユーザーとその投稿を作ります。写真は Unsplash の500枚から、今日のお題に合うものを優先して使います（撮影者はキャプションに表示）。"
     >
       <div>
         <InfoRow label="テスト用ユーザー" testId="debug-test-users">

@@ -23,7 +23,7 @@ import {
   triggerDailyEvent,
 } from "@/server/services/debug";
 import { runSelfTests } from "@/server/services/selftest";
-import { photosWithColor } from "@/server/debug/demo-photos";
+import { DEMO_PHOTOS, photosWithColor, themeMatchScore } from "@/server/debug/demo-photos";
 import { themeDayKey } from "@/lib/time";
 import { resetDb } from "./support/db";
 import { makeImage, makeUser } from "./support/factories";
@@ -131,13 +131,15 @@ describe("デバッグモード（仕様: 任意のタイミング・内容で�
     const at = await now();
     await startDebugTheme(me.viewer, { title: "雨" }, at);
     const r = await seedDemoData(me.viewer, { users: 2, postsPerUser: 2 }, at);
-    // 「雨」のタグを持つ写真は3枚（窓の雨粒・雨の日の緑・雨の日の傘）。残りの1枚はほかの写真
-    expect(r).toMatchObject({ posts: 4, matched: 3 });
+    // 「雨」に合う写真（窓の雨粒・雨の日の傘など）は4枚より多いので、4枚とも合う写真になる
+    expect(r).toMatchObject({ posts: 4, matched: 4 });
+    const rainy = new Set(DEMO_PHOTOS.filter((p) => themeMatchScore(p, { title: "雨" }) > 0).map((p) => p.title));
+    expect(rainy.size).toBeGreaterThan(4);
     const testUsers = await listTestUsers();
     const rows = await db.select().from(posts).where(inArray(posts.userId, testUsers.map((u) => u.id)));
-    const titles = rows.map((p) => p.title);
-    expect(titles).toEqual(expect.arrayContaining(["窓の雨粒", "雨の日の緑", "雨の日の傘"]));
+    expect(rows).toHaveLength(4);
     for (const p of rows) {
+      expect(rainy.has(p.title), p.title).toBe(true);
       expect(p.caption).toMatch(/写真: .+（Unsplash）/);
       expect(p.caption).toContain("#雨");
       expect(p.width).toBeGreaterThan(600);
