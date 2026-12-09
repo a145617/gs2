@@ -112,7 +112,7 @@ function AdminSettingsContent() {
   if (!data) return <PageSpinner />;
   return (
     <div className="flex flex-col gap-4 animate-fade-up">
-      <PageHeader title="設定" subtitle="アプリ全体の設定（イベントの自動開催はイベントの画面で）" back="/admin" />
+      <PageHeader title="設定" subtitle="アプリ全体の設定（毎日のモザイクアートの設定はイベントの画面で）" back="/admin" />
       <SettingsForm
         key={`${data.dailyPostLimit}-${data.autoHideReports}`}
         data={data}

@@ -8,8 +8,9 @@ import { PageHeader } from "@/components/shell/page-header";
 import { Card, SectionTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty";
 import { PageSpinner } from "@/components/ui/spinner";
+import { useCurrentEvent } from "@/lib/client/event";
 import { formatJstDateTime } from "@/lib/time";
-import type { CurrentEventResponse, EventDTO } from "@/lib/types";
+import type { EventDTO } from "@/lib/types";
 
 function PastEvents({ excludeId }: { excludeId?: string }) {
   const { data } = useSWR<{ items: EventDTO[] }>("/api/events");
@@ -42,9 +43,9 @@ function PastEvents({ excludeId }: { excludeId?: string }) {
   );
 }
 
-/** イベント（開催中のものを表示。無ければ次の予定とこれまでのイベント） */
+/** モザイクアート（開催中のものを表示。無ければ次の予定とこれまでの絵） */
 export default function EventPage() {
-  const { data, error } = useSWR<CurrentEventResponse>("/api/events/current");
+  const { data, error } = useCurrentEvent();
   if (error) return <EmptyState title="イベントを読み込めませんでした" />;
   if (!data) return <PageSpinner />;
   return (
@@ -55,8 +56,8 @@ export default function EventPage() {
       ) : (
         <Card className="flex flex-col items-center gap-3 py-8 text-center" data-testid="no-event">
           <Palette size={28} className="text-accent" />
-          <p className="font-bold text-ink">いまは開催中のイベントはありません</p>
-          <p className="text-sm text-ink-2">イベントは1週間に1度ほど、不定期に始まります。始まったらお知らせでお届けします。</p>
+          <p className="font-bold text-ink">いまは開催中のモザイクアートはありません</p>
+          {data.nextDailyAt && <p className="text-sm text-ink-2">次のモザイクアートは {formatJstDateTime(data.nextDailyAt)} に始まります。</p>}
           {data.upcoming && (
             <p className="inline-flex items-center gap-1 text-xs text-ink-3">
               <CalendarClock size={13} /> 次のイベント「{data.upcoming.title}」: {formatJstDateTime(data.upcoming.startsAt)}〜

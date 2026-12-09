@@ -1,6 +1,7 @@
 import sharp from "sharp";
 import { badRequest } from "./http/respond";
 import { analyzeColors, type ColorFeatures } from "@/lib/color";
+import { CELL_ASPECT } from "@/lib/pixel-art";
 
 /** 受け付ける画像形式（ファイル先頭のバイトで判定） */
 export function sniffImageType(buf: Uint8Array): "jpeg" | "png" | "webp" | null {
@@ -56,8 +57,8 @@ export type ProcessedPostImage = {
   lg: Buffer;
   md: Buffer;
   sm: Buffer;
-  /** イベントのピクセルアートに使う正方形の小さな画像（data URL） */
-  tile: string;
+  /** モザイクアートのマスに使う縦長の小さな画像（data URL、tileWidth を指定したときだけ作る） */
+  tile: string | null;
   placeholder: string;
   width: number;
   height: number;
@@ -66,11 +67,14 @@ export type ProcessedPostImage = {
   analysis: { data: Buffer; width: number; height: number };
 };
 
+/** マスの画像の横幅。全部並べると横 720px になる大きさにし、マス目が細かくても全体の容量が増えないようにする */
+export const mosaicTileWidth = (gridW: number) => Math.max(24, Math.min(120, Math.round(720 / gridW)));
+
 /**
  * 投稿画像を処理する: 向きを補正し、3サイズの WebP・ぼかし用プレビュー・色の特徴量を作る。
  * メタデータ（位置情報など）は書き出さない。
  */
-export async function processPostImage(buf: Buffer): Promise<ProcessedPostImage> {
+export async function processPostImage(buf: Buffer, opts: { tileWidth?: number } = {}): Promise<ProcessedPostImage> {
   try {
     const [lg, md, sm, ph, tile, small] = await Promise.all([
       pipeline(buf)
@@ -80,7 +84,12 @@ export async function processPostImage(buf: Buffer): Promise<ProcessedPostImage>
       pipeline(buf).resize(1080, 1080, { fit: "inside", withoutEnlargement: true }).webp({ quality: 80 }).toBuffer(),
       pipeline(buf).resize(480, 480, { fit: "inside", withoutEnlargement: true }).webp({ quality: 76 }).toBuffer(),
       pipeline(buf).resize(24, 24, { fit: "inside" }).webp({ quality: 45 }).toBuffer(),
-      pipeline(buf).resize(24, 24, { fit: "cover", position: "attention" }).webp({ quality: 60 }).toBuffer(),
+      opts.tileWidth
+        ? pipeline(buf)
+            .resize(opts.tileWidth, Math.round(opts.tileWidth / CELL_ASPECT), { fit: "cover", position: "attention" })
+            .webp({ quality: 60 })
+            .toBuffer()
+        : null,
       pipeline(buf).resize(96, 96, { fit: "inside" }).removeAlpha().raw().toBuffer({ resolveWithObject: true }),
     ]);
     const colors = analyzeColors(small.data, 3);
@@ -88,7 +97,7 @@ export async function processPostImage(buf: Buffer): Promise<ProcessedPostImage>
       lg: lg.data,
       md,
       sm,
-      tile: `data:image/webp;base64,${tile.toString("base64")}`,
+      tile: tile && `data:image/webp;base64,${tile.toString("base64")}`,
       placeholder: `data:image/webp;base64,${ph.toString("base64")}`,
       width: lg.info.width,
       height: lg.info.height,

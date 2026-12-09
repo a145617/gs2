@@ -8,7 +8,6 @@ import { CircleStop, ExternalLink, Pencil, Trash } from "lucide-react";
 import { PageHeader } from "@/components/shell/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, SectionTitle } from "@/components/ui/card";
-import { TextField } from "@/components/ui/field";
 import { Sheet } from "@/components/ui/sheet";
 import { PageSpinner } from "@/components/ui/spinner";
 import { Toggle } from "@/components/ui/toggle";
@@ -17,11 +16,11 @@ import { ConfirmForm, StatusChip } from "@/components/admin/parts";
 import { EventCreateForm, EventEditForm } from "@/components/admin/event-forms";
 import type { AdminEvents } from "@/components/admin/types";
 import { api, ApiError } from "@/lib/client/api";
-import { formatJstDateTime, fromJstInputValue, toJstInputValue } from "@/lib/time";
+import { formatJstDateTime, MOSAIC_DUE_HOUR } from "@/lib/time";
 import type { EventDTO } from "@/lib/types";
 
 const STATUS = { upcoming: "予定", active: "開催中", completed: "完成", ended: "終了" } as const;
-const SOURCE = { auto: "自動", admin: "管理者", debug: "デバッグ" } as const;
+const SOURCE = { auto: "毎日", admin: "管理者", debug: "デバッグ" } as const;
 
 function EventCard({ ev, onEdit, onEnd, onCancel }: { ev: EventDTO; onEdit: () => void; onEnd: () => void; onCancel: () => void }) {
   const pct = ev.totalCells > 0 ? Math.round((ev.filledCells / ev.totalCells) * 100) : 0;
@@ -79,16 +78,15 @@ function EventCard({ ev, onEdit, onEnd, onCancel }: { ev: EventDTO; onEdit: () =
   );
 }
 
-function AutoSchedule({ data, onChanged }: { data: AdminEvents; onChanged: () => void }) {
-  const [next, setNext] = useState(data.auto.nextAutoAt ? toJstInputValue(data.auto.nextAutoAt) : "");
+function DailyMosaicSetting({ data, onChanged }: { data: AdminEvents; onChanged: () => void }) {
   const [busy, setBusy] = useState(false);
   const toast = useToast();
 
-  async function save(patch: { eventAutoEnabled?: boolean; eventNextAutoAt?: string | null }, message: string) {
+  async function save(enabled: boolean) {
     setBusy(true);
     try {
-      await api("/api/admin/settings", { method: "PATCH", json: patch });
-      toast.success(message);
+      await api("/api/admin/settings", { method: "PATCH", json: { dailyMosaic: enabled } });
+      toast.success(enabled ? "毎日の開催をオンにしました" : "毎日の開催をオフにしました");
       onChanged();
     } catch (err) {
       toast.error(err instanceof ApiError ? err.message : "変更できませんでした");
@@ -100,38 +98,22 @@ function AutoSchedule({ data, onChanged }: { data: AdminEvents; onChanged: () =>
   return (
     <Card className="flex flex-col gap-3 p-4">
       <Toggle
-        checked={data.auto.enabled}
+        checked={data.daily.enabled}
         disabled={busy}
-        onChange={(v) => save({ eventAutoEnabled: v }, v ? "自動開催をオンにしました" : "自動開催をオフにしました")}
-        label="イベントを自動で開催する"
-        description="1週間に1度ほど、不定期に用意された絵のイベントが始まります"
+        onChange={save}
+        label="モザイクアートを毎日開催する"
+        description={`毎朝5時に新しい絵で始まります（完成予定は${MOSAIC_DUE_HOUR}時、受け付けは翌朝5時まで）`}
       />
-      {data.auto.enabled && (
-        <>
-          <p className="text-sm text-ink-2">
-            次の自動開催: <strong>{data.auto.nextAutoAt ? formatJstDateTime(data.auto.nextAutoAt, true) : "まだ決まっていません"}</strong>
-          </p>
-          <div className="flex items-end gap-2">
-            <div className="flex-1">
-              <TextField type="datetime-local" label="日時を変更（日本時間）" value={next} onChange={(e) => setNext(e.target.value)} />
-            </div>
-            <Button
-              disabled={busy || !fromJstInputValue(next)}
-              onClick={() => save({ eventNextAutoAt: fromJstInputValue(next) }, "次の自動開催の日時を変更しました")}
-            >
-              変更
-            </Button>
-          </div>
-          <Button size="sm" variant="ghost" disabled={busy} onClick={() => save({ eventNextAutoAt: null }, "次の自動開催の日時を決め直します")}>
-            日時を自動で決め直す
-          </Button>
-        </>
+      {data.daily.nextAt && (
+        <p className="text-sm text-ink-2">
+          次の開催: <strong>{formatJstDateTime(data.daily.nextAt)}</strong>
+        </p>
       )}
     </Card>
   );
 }
 
-/** イベントの管理（任意の絵・タイミングで開催、予約・終了・取り消し、自動開催の設定） */
+/** イベントの管理（任意の絵・タイミングで開催、予約・終了・取り消し、毎日のモザイクアートの設定） */
 function AdminEventsContent() {
   const { data, mutate } = useSWR<AdminEvents>("/api/admin/events");
   const { mutate: globalMutate } = useSWRConfig();
@@ -174,8 +156,8 @@ function AdminEventsContent() {
       </section>
 
       <section>
-        <SectionTitle>自動開催</SectionTitle>
-        <AutoSchedule key={`${data.auto.enabled}-${data.auto.nextAutoAt}`} data={data} onChanged={refresh} />
+        <SectionTitle>毎日のモザイクアート</SectionTitle>
+        <DailyMosaicSetting data={data} onChanged={refresh} />
       </section>
 
       {past.length > 0 && (
