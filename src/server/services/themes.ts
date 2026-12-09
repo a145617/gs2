@@ -203,17 +203,32 @@ export async function endThemeNow(id: string, at: Date) {
   return row ?? null;
 }
 
-/** これまでのお題（開始済みのもの、新しい順） */
-export async function listPastThemes(at: Date, opts: { before?: Date; limit?: number } = {}) {
+/** これまでのお題（開始済みのもの、新しい順）。excludeId のお題は含めない */
+export async function listPastThemes(at: Date, opts: { before?: Date; limit?: number; excludeId?: string } = {}) {
   const limit = Math.min(opts.limit ?? 30, 100);
   const conds = [lte(themes.startsAt, at)];
   if (opts.before) conds.push(lt(themes.startsAt, opts.before));
+  if (opts.excludeId) conds.push(ne(themes.id, opts.excludeId));
   return db
     .select()
     .from(themes)
     .where(and(...conds))
     .orderBy(desc(themes.startsAt))
     .limit(limit);
+}
+
+/**
+ * 「これまでのお題」の一覧。最初のページは開催中のお題を必ず先頭に置き、残りを始まった新しい順に並べる。
+ * 開催中のお題のあとに始まって、もう終わったお題（デバッグで短く開いたお題など）がどれだけ多くても、
+ * 開催中のお題が2ページ目以降に回らないようにする。続きのページ（before を指定）には開催中のお題を含めない。
+ * nextCursor は続きを読むときの before（続きが無ければ null）。
+ */
+export async function listThemeArchive(at: Date, opts: { before?: Date; limit?: number } = {}) {
+  const limit = Math.min(opts.limit ?? 30, 100);
+  const current = await getCurrentTheme(at); // 今日のお題が未確定ならここで確定させる
+  const rows = await listPastThemes(at, { before: opts.before, limit, excludeId: current.id });
+  const nextCursor = rows.length === limit ? rows[rows.length - 1].startsAt : null;
+  return { rows: opts.before ? rows : [current, ...rows], nextCursor };
 }
 
 /** 管理者: 予約中（まだ始まっていない）のお題 */
