@@ -1,4 +1,5 @@
 import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
+import { readdir } from "node:fs/promises";
 import { NextRequest } from "next/server";
 import { and, eq, inArray } from "drizzle-orm";
 import { closeDb, db } from "@/server/db/client";
@@ -97,6 +98,32 @@ describe("デバッグモード（仕様: 任意のタイミング・内容で�
     // テスト用ユーザーからのお知らせも消える
     const left = await db.select().from(notifications).where(eq(notifications.userId, me.id));
     expect(left.filter((n) => n.actorId !== null)).toHaveLength(0);
+  });
+
+  it("ダミー投稿・マスの写真・テスト用ユーザーのアイコンは、保存先にアップロードせず同梱の写真を配信する", async () => {
+    const files = async () => (await readdir(".data/test-uploads", { recursive: true }).catch(() => [])).length;
+    const me = await makeUser("確認する人");
+    const at = await now();
+    const before = await files();
+    await seedDemoData(me.viewer, { users: 3, postsPerUser: 1 }, at);
+    await createEvent({
+      title: "保存しない絵",
+      art: { w: 2, h: 2, palette: [{ hex: "#12131c", name: "夜の黒" }, { hex: "#d64545", name: "赤" }], cells: [0, 1, 1, 0] },
+      startsAt: new Date(at.getTime() - HOUR),
+      endsAt: new Date(at.getTime() + HOUR),
+      source: "debug",
+    });
+    expect(await fillEventCells(null, "all", at)).toMatchObject({ filled: 4, completed: true });
+    expect(await files()).toBe(before);
+
+    const testUsers = await listTestUsers();
+    expect(testUsers.every((u) => u.avatarKey?.match(/^demo\/[\w-]+\/avatar\.webp$/))).toBe(true);
+    const rows = await db.select().from(posts).where(inArray(posts.userId, testUsers.map((u) => u.id)));
+    expect(rows).toHaveLength(7);
+    expect(rows.every((p) => /^demo\/[\w-]+$/.test(p.imageKey) && p.width > 600)).toBe(true);
+    // 削除しても、同梱の写真は消えない
+    await purgeTestData();
+    expect(await files()).toBe(before);
   });
 
   it("ダミーの投稿には Unsplash の写真を使い、お題に合う写真を優先する（撮影者をキャプションに表示）", async () => {

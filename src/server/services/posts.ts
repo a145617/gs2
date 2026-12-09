@@ -4,7 +4,7 @@ import { db } from "../db/client";
 import { bookmarks, eventCells, events, hashtags, likes, mutes, postHashtags, posts, themes, users, type PostRow } from "../db/schema";
 import { conflict, forbidden, notFound, tooMany, badRequest } from "../http/respond";
 import { deleteObjects, mediaUrl, putObject } from "../storage";
-import { processPostImage, type ProcessedPostImage } from "../images";
+import { isBundledImage, processPostImage, type BundledPostImage, type PostImage, type ProcessedPostImage } from "../images";
 import { randomId } from "../auth/tokens";
 import { getSetting, SETTING_KEYS } from "../settings";
 import { getCurrentTheme, toThemeDTO } from "./themes";
@@ -265,22 +265,28 @@ export type CreatePostInput = {
 };
 
 async function storeImages(key: string, img: ProcessedPostImage) {
-  await Promise.all([
-    putObject(`${key}/lg.webp`, img.lg, "image/webp"),
-    putObject(`${key}/md.webp`, img.md, "image/webp"),
-    putObject(`${key}/sm.webp`, img.sm, "image/webp"),
-  ]);
+  try {
+    await Promise.all([
+      putObject(`${key}/lg.webp`, img.lg, "image/webp"),
+      putObject(`${key}/md.webp`, img.md, "image/webp"),
+      putObject(`${key}/sm.webp`, img.sm, "image/webp"),
+    ]);
+  } catch (e) {
+    // 一部だけ保存できたサイズを残さない
+    await deletePostImages(key);
+    throw e;
+  }
 }
 
 export async function deletePostImages(imageKey: string) {
   await deleteObjects(VARIANTS.map((v) => `${imageKey}/${v}.webp`));
 }
 
-/** 今日のお題への投稿を作成する */
+/** 今日のお題への投稿を作成する（image は撮った写真、またはデバッグ用に同梱の写真） */
 export async function createThemePost(
   viewer: ViewerCtx,
   input: CreatePostInput,
-  image: Buffer,
+  image: Buffer | BundledPostImage,
   at: Date,
 ): Promise<{ post: PostDTO; row: PostRow }> {
   const theme = await getCurrentTheme(at);
@@ -292,22 +298,26 @@ export async function createThemePost(
     const mine = await countPostsForTheme(theme.id, viewer.id);
     if (mine >= limit) throw tooMany(60, `このお題への投稿は1日${limit}件までです`);
   }
-  const processed = await processPostImage(image);
+  const processed = Buffer.isBuffer(image) ? await processPostImage(image) : image;
   const row = await insertPost(viewer, { ...input, kind: "theme", themeId: theme.id, eventId: null }, processed, at);
   const [post] = await hydratePosts([row], viewer, at);
   return { post, row };
 }
 
-/** 投稿を保存する（画像の保存・ハッシュタグの登録を含む）。イベント投稿からも使う */
+/**
+ * 投稿を保存する（画像の保存・ハッシュタグの登録を含む）。イベント投稿からも使う。
+ * 同梱の写真（デバッグ用）は保存先にアップロードせず、そのキーをそのまま使う。
+ */
 export async function insertPost(
   viewer: ViewerCtx,
   input: CreatePostInput & { kind: "theme" | "event"; themeId: string | null; eventId: string | null },
-  processed: ProcessedPostImage,
+  processed: PostImage,
   at: Date,
 ): Promise<PostRow> {
   const id = randomUUID();
-  const imageKey = `posts/${id}-${randomId(12)}`;
-  await storeImages(imageKey, processed);
+  const bundled = isBundledImage(processed);
+  const imageKey = bundled ? processed.bundledKey : `posts/${id}-${randomId(12)}`;
+  if (!bundled) await storeImages(imageKey, processed);
   const tags = collectTags(input.tags, input.caption);
   try {
     return await db.transaction(async (tx) => {
